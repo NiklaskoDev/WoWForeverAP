@@ -53,10 +53,25 @@ def test_dispatch_takes_a_required_version_and_a_mode_that_defaults_to_dry_run()
     assert inputs["mode"]["default"] == "dry-run"
 
 
+CONCURRENCY_GROUP = "release-${{ inputs.version && format('v{0}', inputs.version) || github.ref_name }}"
+
+
 def test_concurrency_queues_runs_of_the_same_version():
     concurrency = _load_release_workflow()["concurrency"]
-    assert "inputs.version" in concurrency["group"]
+    assert concurrency["group"] == CONCURRENCY_GROUP
     assert concurrency["cancel-in-progress"] is False
+
+
+def _concurrency_group(version_input, ref_name):
+    # Python equivalent of CONCURRENCY_GROUP: a dispatch carries the bare version, a tag push the `v`-prefixed ref.
+    return f"release-{'v' + version_input if version_input else ref_name}"
+
+
+def test_dispatch_and_tag_push_of_the_same_version_share_a_concurrency_group():
+    dispatch = _concurrency_group("1.2.3", "main")
+    tag_push = _concurrency_group("", "v1.2.3")
+    assert dispatch == tag_push == "release-v1.2.3"
+    assert _concurrency_group("1.2.4", "main") != tag_push
 
 
 def test_release_permissions_are_read_only_except_publish():
@@ -135,8 +150,8 @@ def test_no_run_block_interpolates_an_expression():
 
 def test_publish_attaches_the_built_files_to_a_verified_or_newly_created_tag():
     run = "\n".join(step.get("run", "") for step in _load_release_workflow()["jobs"]["publish"]["steps"])
-    for expected in ("gh release create", "--verify-tag", '--target "$SHA"', "gh api", "release/wow_forever.apworld",
-                     "release/WoWForeverAP-$VERSION.zip", "release/SHA256SUMS"):
+    for expected in ("gh release create", "--verify-tag", '--target "$SHA"', "gh api", "HTTP 404", "already exists",
+                     "release/wow_forever.apworld", "release/WoWForeverAP-$VERSION.zip", "release/SHA256SUMS"):
         assert expected in run
 
 
