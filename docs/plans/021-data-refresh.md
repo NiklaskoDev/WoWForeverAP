@@ -1,6 +1,6 @@
 # 021 — Data refresh: newer AllTheThings commit and the flagged zone level ranges
 
-Status: approved (amended 2026-11-29: D1 rule gets an outlier window, programmer chose "ignore far outliers"; recipe re-import recorded after review)
+Status: implemented (live-client check of the zone ranges pending; amended 2026-11-29: D1 outlier window, programmer chose "ignore far outliers"; recipe re-import recorded after review)
 Type: feature (data)
 Version impact: minor — new seeds get new Forever quests (and lose quests ATT removed), and changed zone level ranges change the logic of new seeds. The recipe data (017) is re-imported from the same ATT pin, so new seeds with `recipe_checks` on get the refreshed recipe list. Location and item ids keep their scheme; running multiworlds are unaffected (see Risks). No format change.
 
@@ -82,3 +82,6 @@ Resolved 2026-11-29: the programmer accepted every recommendation below.
 - Seed impact: the same seed number and options generate a different world after this change (quest pool, quest sampling, zone brackets, early-zone pick at level 11, the zones a low `goal_level` leaves out). Hosts must generate and play with one apworld version, as always.
 - ATT's Forever data is community-maintained; the new ranges stay "provisional" until the live-client check.
 - 020 also regenerates `Generated.lua`; resolve a merge conflict by re-running `python tools/gen_addon_data.py`.
+- Result (ATT b6c3d54, build 1.60.1.71139): quests read 4016 → 4071, kept 1725 → 1729 (16 added, 12 removed, all listed in the PR); recipes 906 → 974 (88 added, 20 removed, 27 with a lower `learned_at`), source rows 1168 → 1184. 13 zone ranges changed (Known effect); section 4 has no `FLAG` afterwards.
+- Deviations: work stayed on the session branch (no `feat/data-refresh`). Only one zone-default quest (92811, Desolace) took a new `min_level`, not 82. The zone step left the default-seed digests unchanged; the earlier data step re-pinned them (goal-level default and recipe digests). `tests/test_existing_character.py` accepts Tanaris (now 40-55) as a level zone for a level-50 character.
+- Accepted minor review notes: `_zone_level_lines` computes the window twice per zone; the "none in the window" report branch has no test.
