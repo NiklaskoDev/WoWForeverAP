@@ -5,7 +5,15 @@ from typing import TYPE_CHECKING
 from BaseClasses import CollectionState
 from worlds.generic.Rules import set_rule
 
-from .data_loader import GameData, MaterialBracket, Profession, ProfessionMaterial, ProfessionTier, Zone
+from .data_loader import (
+    GameData,
+    MaterialBracket,
+    Profession,
+    ProfessionMaterial,
+    ProfessionTier,
+    RecipeSource,
+    Zone,
+)
 from .locations import GOAL_LOCATION_NAME, LocationKind, LocationSpec
 from .options import goal_includes_level, goal_includes_professions
 
@@ -168,6 +176,26 @@ def _reputation_rule(world: "WoWForeverWorld", spec: LocationSpec):
                           and can_reach_level(state, world, reputation.required_level))
 
 
+def _recipe_rule(world: "WoWForeverWorld", spec: LocationSpec):
+    """The profession is trained far enough, materials are within reach, and one of the ways to learn the recipe
+    works: a trainer or a city is always open, a vendor or drop needs its zone, an instance drop its entrance zone
+    and level."""
+    recipe = world.data.recipes_by_id[spec.native]
+    skill = max(1, recipe.learned_at)
+    sources = world.recipe_sources_by_spell[recipe.spell_id]
+
+    def source_open(state: CollectionState, source: RecipeSource) -> bool:
+        if source.instance_id:
+            instance = world.data.instances_by_id[source.instance_id]
+            return (has_zone(state, world, instance.entrance_ui_map_id)
+                    and can_reach_level(state, world, instance.min_level))
+        return source.ui_map_id == 0 or has_zone(state, world, source.ui_map_id)
+
+    return lambda state: (has_profession_tier(state, world, recipe.skill_line_id, skill)
+                          and has_material_access(state, world, recipe.skill_line_id, skill)
+                          and any(source_open(state, source) for source in sources))
+
+
 def _rule_for(world: "WoWForeverWorld", spec: LocationSpec):
     if spec.kind is LocationKind.QUEST:
         return _quest_rule(world, spec)
@@ -183,6 +211,8 @@ def _rule_for(world: "WoWForeverWorld", spec: LocationSpec):
     if spec.kind is LocationKind.PVP:
         required_level = world.data.pvp_by_id[spec.native].required_level
         return lambda state: can_reach_level(state, world, required_level)
+    if spec.kind is LocationKind.RECIPE:
+        return _recipe_rule(world, spec)
     return lambda state: (has_profession_tier(state, world, spec.skill_line_id, spec.skill)
                           and has_material_access(state, world, spec.skill_line_id, spec.skill))
 

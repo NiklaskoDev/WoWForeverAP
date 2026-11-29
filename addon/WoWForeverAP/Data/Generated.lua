@@ -4324,6 +4324,4538 @@ ns.Data = {
 		[99233] = 1444,
 		[99411] = 1412,
 	},
+	["recipes"] = {
+		[2153] = {
+			["at"] = 15,
+			["line"] = 165,
+			["name"] = "Handstitched Leather Pants",
+		},
+		[2159] = {
+			["at"] = 50,
+			["line"] = 165,
+			["name"] = "Fine Leather Cloak",
+		},
+		[2160] = {
+			["at"] = 35,
+			["line"] = 165,
+			["name"] = "Embossed Leather Vest",
+		},
+		[2161] = {
+			["at"] = 50,
+			["line"] = 165,
+			["name"] = "Embossed Leather Boots",
+		},
+		[2162] = {
+			["at"] = 40,
+			["line"] = 165,
+			["name"] = "Embossed Leather Cloak",
+		},
+		[2165] = {
+			["at"] = 75,
+			["line"] = 165,
+			["name"] = "Medium Armor Kit",
+		},
+		[2166] = {
+			["at"] = 95,
+			["line"] = 165,
+			["name"] = "Toughened Leather Armor",
+		},
+		[2167] = {
+			["at"] = 75,
+			["line"] = 165,
+			["name"] = "Gray Leather Boots",
+		},
+		[2168] = {
+			["at"] = 85,
+			["line"] = 165,
+			["name"] = "Dark Leather Cloak",
+		},
+		[2329] = {
+			["at"] = 15,
+			["line"] = 171,
+			["name"] = "Elixir of Minor Strength",
+		},
+		[2331] = {
+			["at"] = 25,
+			["line"] = 171,
+			["name"] = "Minor Mana Potion",
+		},
+		[2332] = {
+			["at"] = 40,
+			["line"] = 171,
+			["name"] = "Minor Rejuvenation Potion",
+		},
+		[2334] = {
+			["at"] = 50,
+			["line"] = 171,
+			["name"] = "Elixir of Minor Fortitude",
+		},
+		[2385] = {
+			["at"] = 10,
+			["line"] = 197,
+			["name"] = "Brown Linen Vest",
+		},
+		[2386] = {
+			["at"] = 40,
+			["line"] = 197,
+			["name"] = "Linen Boots",
+		},
+		[2392] = {
+			["at"] = 25,
+			["line"] = 197,
+			["name"] = "Red Linen Shirt",
+		},
+		[2393] = {
+			["at"] = 1,
+			["line"] = 197,
+			["name"] = "White Linen Shirt",
+		},
+		[2394] = {
+			["at"] = 25,
+			["line"] = 197,
+			["name"] = "Blue Linen Shirt",
+		},
+		[2395] = {
+			["at"] = 40,
+			["line"] = 197,
+			["name"] = "Barbaric Linen Vest",
+		},
+		[2396] = {
+			["at"] = 40,
+			["line"] = 197,
+			["name"] = "Green Linen Shirt",
+		},
+		[2397] = {
+			["at"] = 35,
+			["line"] = 197,
+			["name"] = "Reinforced Linen Cape",
+		},
+		[2399] = {
+			["at"] = 60,
+			["line"] = 197,
+			["name"] = "Green Woolen Vest",
+		},
+		[2401] = {
+			["at"] = 70,
+			["line"] = 197,
+			["name"] = "Woolen Boots",
+		},
+		[2402] = {
+			["at"] = 55,
+			["line"] = 197,
+			["name"] = "Woolen Cape",
+		},
+		[2406] = {
+			["at"] = 80,
+			["line"] = 197,
+			["name"] = "Gray Woolen Shirt",
+		},
+		[2539] = {
+			["at"] = 10,
+			["line"] = 185,
+			["name"] = "Spiced Wolf Meat",
+		},
+		[2541] = {
+			["at"] = 50,
+			["line"] = 185,
+			["name"] = "Coyote Steak",
+		},
+		[2542] = {
+			["at"] = 50,
+			["line"] = 185,
+			["name"] = "Goretusk Liver Pie",
+		},
+		[2543] = {
+			["at"] = 75,
+			["line"] = 185,
+			["name"] = "Westfall Stew",
+		},
+		[2544] = {
+			["at"] = 75,
+			["line"] = 185,
+			["name"] = "Crab Cake",
+		},
+		[2545] = {
+			["at"] = 85,
+			["line"] = 185,
+			["name"] = "Cooked Crab Claw",
+		},
+		[2546] = {
+			["at"] = 80,
+			["line"] = 185,
+			["name"] = "Dry Pork Ribs",
+		},
+		[2547] = {
+			["at"] = 100,
+			["line"] = 185,
+			["name"] = "Redridge Goulash",
+		},
+		[2548] = {
+			["at"] = 110,
+			["line"] = 185,
+			["name"] = "Succulent Pork Ribs",
+		},
+		[2549] = {
+			["at"] = 100,
+			["line"] = 185,
+			["name"] = "Seasoned Wolf Kabob",
+		},
+		[2658] = {
+			["at"] = 75,
+			["line"] = 186,
+			["name"] = "Smelt Silver",
+		},
+		[2659] = {
+			["at"] = 65,
+			["line"] = 186,
+			["name"] = "Smelt Bronze",
+		},
+		[2661] = {
+			["at"] = 30,
+			["line"] = 164,
+			["name"] = "Copper Chain Belt",
+		},
+		[2662] = {
+			["at"] = 15,
+			["line"] = 164,
+			["name"] = "Copper Chain Pants",
+		},
+		[2664] = {
+			["at"] = 65,
+			["line"] = 164,
+			["name"] = "Runed Copper Bracers",
+		},
+		[2665] = {
+			["at"] = 40,
+			["line"] = 164,
+			["name"] = "Coarse Sharpening Stone",
+		},
+		[2666] = {
+			["at"] = 45,
+			["line"] = 164,
+			["name"] = "Runed Copper Belt",
+		},
+		[2668] = {
+			["at"] = 80,
+			["line"] = 164,
+			["name"] = "Rough Bronze Leggings",
+		},
+		[2670] = {
+			["at"] = 80,
+			["line"] = 164,
+			["name"] = "Rough Bronze Cuirass",
+		},
+		[2672] = {
+			["at"] = 95,
+			["line"] = 164,
+			["name"] = "Patterned Bronze Bracers",
+		},
+		[2674] = {
+			["at"] = 100,
+			["line"] = 164,
+			["name"] = "Heavy Sharpening Stone",
+		},
+		[2675] = {
+			["at"] = 120,
+			["line"] = 164,
+			["name"] = "Shining Silver Breastplate",
+		},
+		[2737] = {
+			["at"] = 15,
+			["line"] = 164,
+			["name"] = "Copper Mace",
+		},
+		[2738] = {
+			["at"] = 20,
+			["line"] = 164,
+			["name"] = "Copper Axe",
+		},
+		[2739] = {
+			["at"] = 25,
+			["line"] = 164,
+			["name"] = "Copper Shortsword",
+		},
+		[2740] = {
+			["at"] = 85,
+			["line"] = 164,
+			["name"] = "Bronze Mace",
+		},
+		[2741] = {
+			["at"] = 90,
+			["line"] = 164,
+			["name"] = "Bronze Axe",
+		},
+		[2742] = {
+			["at"] = 95,
+			["line"] = 164,
+			["name"] = "Bronze Shortsword",
+		},
+		[2795] = {
+			["at"] = 25,
+			["line"] = 185,
+			["name"] = "Beer Basted Boar Ribs",
+		},
+		[2964] = {
+			["at"] = 55,
+			["line"] = 197,
+			["name"] = "Bolt of Woolen Cloth",
+		},
+		[3116] = {
+			["at"] = 40,
+			["line"] = 164,
+			["name"] = "Coarse Weightstone",
+		},
+		[3117] = {
+			["at"] = 100,
+			["line"] = 164,
+			["name"] = "Heavy Weightstone",
+		},
+		[3170] = {
+			["at"] = 15,
+			["line"] = 171,
+			["name"] = "Minor Troll's Blood Elixir",
+		},
+		[3171] = {
+			["at"] = 90,
+			["line"] = 171,
+			["name"] = "Elixir of Wisdom",
+		},
+		[3173] = {
+			["at"] = 120,
+			["line"] = 171,
+			["name"] = "Lesser Mana Potion",
+		},
+		[3176] = {
+			["at"] = 125,
+			["line"] = 171,
+			["name"] = "Lesser Troll's Blood Elixir",
+		},
+		[3177] = {
+			["at"] = 130,
+			["line"] = 171,
+			["name"] = "Elixir of Lesser Defense",
+		},
+		[3188] = {
+			["at"] = 150,
+			["line"] = 171,
+			["name"] = "Elixir of Ogre Strength",
+		},
+		[3276] = {
+			["at"] = 40,
+			["line"] = 129,
+			["name"] = "Heavy Linen Bandage",
+		},
+		[3277] = {
+			["at"] = 80,
+			["line"] = 129,
+			["name"] = "Wool Bandage",
+		},
+		[3278] = {
+			["at"] = 115,
+			["line"] = 129,
+			["name"] = "Heavy Wool Bandage",
+		},
+		[3292] = {
+			["at"] = 70,
+			["line"] = 164,
+			["name"] = "Heavy Copper Broadsword",
+		},
+		[3293] = {
+			["at"] = 30,
+			["line"] = 164,
+			["name"] = "Copper Battle Axe",
+		},
+		[3294] = {
+			["at"] = 45,
+			["line"] = 164,
+			["name"] = "Thick War Axe",
+		},
+		[3296] = {
+			["at"] = 105,
+			["line"] = 164,
+			["name"] = "Heavy Bronze Mace",
+		},
+		[3304] = {
+			["at"] = 65,
+			["line"] = 186,
+			["name"] = "Smelt Tin",
+		},
+		[3307] = {
+			["at"] = 125,
+			["line"] = 186,
+			["name"] = "Smelt Iron",
+		},
+		[3308] = {
+			["at"] = 155,
+			["line"] = 186,
+			["name"] = "Smelt Gold",
+		},
+		[3319] = {
+			["at"] = 20,
+			["line"] = 164,
+			["name"] = "Copper Chain Boots",
+		},
+		[3320] = {
+			["at"] = 25,
+			["line"] = 164,
+			["name"] = "Rough Grinding Stone",
+		},
+		[3323] = {
+			["at"] = 35,
+			["line"] = 164,
+			["name"] = "Runed Copper Gauntlets",
+		},
+		[3324] = {
+			["at"] = 35,
+			["line"] = 164,
+			["name"] = "Runed Copper Pants",
+		},
+		[3326] = {
+			["at"] = 50,
+			["line"] = 164,
+			["name"] = "Coarse Grinding Stone",
+		},
+		[3328] = {
+			["at"] = 85,
+			["line"] = 164,
+			["name"] = "Rough Bronze Shoulders",
+		},
+		[3331] = {
+			["at"] = 105,
+			["line"] = 164,
+			["name"] = "Silvered Bronze Boots",
+		},
+		[3333] = {
+			["at"] = 110,
+			["line"] = 164,
+			["name"] = "Silvered Bronze Gauntlets",
+		},
+		[3337] = {
+			["at"] = 100,
+			["line"] = 164,
+			["name"] = "Heavy Grinding Stone",
+		},
+		[3370] = {
+			["at"] = 80,
+			["line"] = 185,
+			["name"] = "Crocolisk Steak",
+		},
+		[3371] = {
+			["at"] = 60,
+			["line"] = 185,
+			["name"] = "Blood Sausage",
+		},
+		[3372] = {
+			["at"] = 90,
+			["line"] = 185,
+			["name"] = "Murloc Fin Soup",
+		},
+		[3373] = {
+			["at"] = 120,
+			["line"] = 185,
+			["name"] = "Crocolisk Gumbo",
+		},
+		[3376] = {
+			["at"] = 130,
+			["line"] = 185,
+			["name"] = "Curiously Tasty Omelet",
+		},
+		[3377] = {
+			["at"] = 110,
+			["line"] = 185,
+			["name"] = "Gooey Spider Cake",
+		},
+		[3397] = {
+			["at"] = 110,
+			["line"] = 185,
+			["name"] = "Big Bear Steak",
+		},
+		[3398] = {
+			["at"] = 125,
+			["line"] = 185,
+			["name"] = "Hot Lion Chops",
+		},
+		[3448] = {
+			["at"] = 165,
+			["line"] = 171,
+			["name"] = "Lesser Invisibility Potion",
+		},
+		[3449] = {
+			["at"] = 165,
+			["line"] = 171,
+			["name"] = "Shadow Oil",
+		},
+		[3452] = {
+			["at"] = 160,
+			["line"] = 171,
+			["name"] = "Mana Potion",
+		},
+		[3454] = {
+			["at"] = 200,
+			["line"] = 171,
+			["name"] = "Frost Oil",
+		},
+		[3491] = {
+			["at"] = 80,
+			["line"] = 164,
+			["name"] = "Big Bronze Knife",
+		},
+		[3492] = {
+			["at"] = 160,
+			["line"] = 164,
+			["name"] = "Hardened Iron Shortsword",
+		},
+		[3494] = {
+			["at"] = 155,
+			["line"] = 164,
+			["name"] = "Solid Iron Maul",
+		},
+		[3496] = {
+			["at"] = 180,
+			["line"] = 164,
+			["name"] = "Moonsteel Broadsword",
+		},
+		[3498] = {
+			["at"] = 185,
+			["line"] = 164,
+			["name"] = "Massive Iron Axe",
+		},
+		[3501] = {
+			["at"] = 140,
+			["line"] = 164,
+			["name"] = "Green Iron Bracers",
+		},
+		[3502] = {
+			["at"] = 145,
+			["line"] = 164,
+			["name"] = "Green Iron Helm",
+		},
+		[3503] = {
+			["at"] = 190,
+			["line"] = 164,
+			["name"] = "Golden Scale Coif",
+		},
+		[3506] = {
+			["at"] = 130,
+			["line"] = 164,
+			["name"] = "Green Iron Leggings",
+		},
+		[3508] = {
+			["at"] = 155,
+			["line"] = 164,
+			["name"] = "Green Iron Hauberk",
+		},
+		[3569] = {
+			["at"] = 165,
+			["line"] = 186,
+			["name"] = "Smelt Steel",
+		},
+		[3753] = {
+			["at"] = 25,
+			["line"] = 165,
+			["name"] = "Handstitched Leather Belt",
+		},
+		[3756] = {
+			["at"] = 40,
+			["line"] = 165,
+			["name"] = "Embossed Leather Gloves",
+		},
+		[3757] = {
+			["at"] = 50,
+			["line"] = 197,
+			["name"] = "Woolen Bag",
+		},
+		[3759] = {
+			["at"] = 50,
+			["line"] = 165,
+			["name"] = "Embossed Leather Pants",
+		},
+		[3760] = {
+			["at"] = 125,
+			["line"] = 165,
+			["name"] = "Hillman's Cloak",
+		},
+		[3761] = {
+			["at"] = 60,
+			["line"] = 165,
+			["name"] = "Fine Leather Tunic",
+		},
+		[3763] = {
+			["at"] = 55,
+			["line"] = 165,
+			["name"] = "Fine Leather Belt",
+		},
+		[3764] = {
+			["at"] = 120,
+			["line"] = 165,
+			["name"] = "Hillman's Leather Gloves",
+		},
+		[3766] = {
+			["at"] = 100,
+			["line"] = 165,
+			["name"] = "Dark Leather Belt",
+		},
+		[3768] = {
+			["at"] = 105,
+			["line"] = 165,
+			["name"] = "Hillman's Shoulders",
+		},
+		[3770] = {
+			["at"] = 110,
+			["line"] = 165,
+			["name"] = "Toughened Leather Gloves",
+		},
+		[3772] = {
+			["at"] = 130,
+			["line"] = 165,
+			["name"] = "Green Leather Armor",
+		},
+		[3774] = {
+			["at"] = 135,
+			["line"] = 165,
+			["name"] = "Green Leather Belt",
+		},
+		[3776] = {
+			["at"] = 155,
+			["line"] = 165,
+			["name"] = "Green Leather Bracers",
+		},
+		[3778] = {
+			["at"] = 160,
+			["line"] = 165,
+			["name"] = "Gem-studded Leather Belt",
+		},
+		[3780] = {
+			["at"] = 125,
+			["line"] = 165,
+			["name"] = "Heavy Armor Kit",
+		},
+		[3813] = {
+			["at"] = 125,
+			["line"] = 197,
+			["name"] = "Small Silk Pack",
+		},
+		[3816] = {
+			["at"] = 30,
+			["line"] = 165,
+			["name"] = "Cured Light Hide",
+		},
+		[3817] = {
+			["at"] = 75,
+			["line"] = 165,
+			["name"] = "Cured Medium Hide",
+		},
+		[3818] = {
+			["at"] = 125,
+			["line"] = 165,
+			["name"] = "Cured Heavy Hide",
+		},
+		[3839] = {
+			["at"] = 100,
+			["line"] = 197,
+			["name"] = "Bolt of Silk Cloth",
+		},
+		[3840] = {
+			["at"] = 25,
+			["line"] = 197,
+			["name"] = "Heavy Linen Gloves",
+		},
+		[3841] = {
+			["at"] = 35,
+			["line"] = 197,
+			["name"] = "Green Linen Bracers",
+		},
+		[3842] = {
+			["at"] = 45,
+			["line"] = 197,
+			["name"] = "Handstitched Linen Britches",
+		},
+		[3843] = {
+			["at"] = 60,
+			["line"] = 197,
+			["name"] = "Heavy Woolen Gloves",
+		},
+		[3845] = {
+			["at"] = 55,
+			["line"] = 197,
+			["name"] = "Soft-soled Linen Boots",
+		},
+		[3848] = {
+			["at"] = 85,
+			["line"] = 197,
+			["name"] = "Double-stitched Woolen Shoulders",
+		},
+		[3850] = {
+			["at"] = 85,
+			["line"] = 197,
+			["name"] = "Heavy Woolen Pants",
+		},
+		[3852] = {
+			["at"] = 105,
+			["line"] = 197,
+			["name"] = "Gloves of Meditation",
+		},
+		[3854] = {
+			["at"] = 120,
+			["line"] = 197,
+			["name"] = "Azure Silk Gloves",
+		},
+		[3855] = {
+			["at"] = 100,
+			["line"] = 197,
+			["name"] = "Spidersilk Boots",
+		},
+		[3857] = {
+			["at"] = 130,
+			["line"] = 197,
+			["name"] = "Enchanter's Cowl",
+		},
+		[3859] = {
+			["at"] = 125,
+			["line"] = 197,
+			["name"] = "Azure Silk Vest",
+		},
+		[3861] = {
+			["at"] = 150,
+			["line"] = 197,
+			["name"] = "Long Silken Cloak",
+		},
+		[3862] = {
+			["at"] = 165,
+			["line"] = 197,
+			["name"] = "Icy Cloak",
+		},
+		[3865] = {
+			["at"] = 140,
+			["line"] = 197,
+			["name"] = "Bolt of Mageweave",
+		},
+		[3866] = {
+			["at"] = 85,
+			["line"] = 197,
+			["name"] = "Stylish Red Shirt",
+		},
+		[3869] = {
+			["at"] = 110,
+			["line"] = 197,
+			["name"] = "Bright Yellow Shirt",
+		},
+		[3870] = {
+			["at"] = 120,
+			["line"] = 197,
+			["name"] = "Dark Silk Shirt",
+		},
+		[3871] = {
+			["at"] = 135,
+			["line"] = 197,
+			["name"] = "Formal White Shirt",
+		},
+		[3873] = {
+			["at"] = 165,
+			["line"] = 197,
+			["name"] = "Black Swashbuckler's Shirt",
+		},
+		[3914] = {
+			["at"] = 25,
+			["line"] = 197,
+			["name"] = "Brown Linen Pants",
+		},
+		[3922] = {
+			["at"] = 30,
+			["line"] = 202,
+			["name"] = "Handful of Copper Bolts",
+		},
+		[3923] = {
+			["at"] = 30,
+			["line"] = 202,
+			["name"] = "Rough Copper Bomb",
+		},
+		[3924] = {
+			["at"] = 50,
+			["line"] = 202,
+			["name"] = "Copper Tube",
+		},
+		[3925] = {
+			["at"] = 50,
+			["line"] = 202,
+			["name"] = "Rough Boomstick",
+		},
+		[3926] = {
+			["at"] = 65,
+			["line"] = 202,
+			["name"] = "Copper Modulator",
+		},
+		[3928] = {
+			["at"] = 75,
+			["line"] = 202,
+			["name"] = "Mechanical Squirrel",
+		},
+		[3929] = {
+			["at"] = 75,
+			["line"] = 202,
+			["name"] = "Coarse Blasting Powder",
+		},
+		[3930] = {
+			["at"] = 75,
+			["line"] = 202,
+			["name"] = "Crafted Heavy Shot",
+		},
+		[3931] = {
+			["at"] = 75,
+			["line"] = 202,
+			["name"] = "Coarse Dynamite",
+		},
+		[3932] = {
+			["at"] = 85,
+			["line"] = 202,
+			["name"] = "Target Dummy",
+		},
+		[3933] = {
+			["at"] = 100,
+			["line"] = 202,
+			["name"] = "Small Seaforium Charge",
+		},
+		[3934] = {
+			["at"] = 100,
+			["line"] = 202,
+			["name"] = "Flying Tiger Goggles",
+		},
+		[3936] = {
+			["at"] = 105,
+			["line"] = 202,
+			["name"] = "Deadly Blunderbuss",
+		},
+		[3937] = {
+			["at"] = 105,
+			["line"] = 202,
+			["name"] = "Large Copper Bomb",
+		},
+		[3938] = {
+			["at"] = 105,
+			["line"] = 202,
+			["name"] = "Bronze Tube",
+		},
+		[3939] = {
+			["at"] = 120,
+			["line"] = 202,
+			["name"] = "Lovingly Crafted Boomstick",
+		},
+		[3940] = {
+			["at"] = 120,
+			["line"] = 202,
+			["name"] = "Shadow Goggles",
+		},
+		[3941] = {
+			["at"] = 120,
+			["line"] = 202,
+			["name"] = "Small Bronze Bomb",
+		},
+		[3942] = {
+			["at"] = 125,
+			["line"] = 202,
+			["name"] = "Whirring Bronze Gizmo",
+		},
+		[3944] = {
+			["at"] = 125,
+			["line"] = 202,
+			["name"] = "Flame Deflector",
+		},
+		[3945] = {
+			["at"] = 125,
+			["line"] = 202,
+			["name"] = "Heavy Blasting Powder",
+		},
+		[3946] = {
+			["at"] = 125,
+			["line"] = 202,
+			["name"] = "Heavy Dynamite",
+		},
+		[3947] = {
+			["at"] = 125,
+			["line"] = 202,
+			["name"] = "Crafted Solid Shot",
+		},
+		[3949] = {
+			["at"] = 130,
+			["line"] = 202,
+			["name"] = "Silver-plated Shotgun",
+		},
+		[3950] = {
+			["at"] = 140,
+			["line"] = 202,
+			["name"] = "Big Bronze Bomb",
+		},
+		[3952] = {
+			["at"] = 140,
+			["line"] = 202,
+			["name"] = "Minor Recombobulator",
+		},
+		[3953] = {
+			["at"] = 145,
+			["line"] = 202,
+			["name"] = "Bronze Framework",
+		},
+		[3954] = {
+			["at"] = 145,
+			["line"] = 202,
+			["name"] = "Moonsight Rifle",
+		},
+		[3955] = {
+			["at"] = 150,
+			["line"] = 202,
+			["name"] = "Explosive Sheep",
+		},
+		[3956] = {
+			["at"] = 150,
+			["line"] = 202,
+			["name"] = "Green Tinted Goggles",
+		},
+		[3957] = {
+			["at"] = 155,
+			["line"] = 202,
+			["name"] = "Ice Deflector",
+		},
+		[3958] = {
+			["at"] = 160,
+			["line"] = 202,
+			["name"] = "Iron Strut",
+		},
+		[3959] = {
+			["at"] = 160,
+			["line"] = 202,
+			["name"] = "Discombobulator Ray",
+		},
+		[3960] = {
+			["at"] = 165,
+			["line"] = 202,
+			["name"] = "Portable Bronze Mortar",
+		},
+		[3961] = {
+			["at"] = 170,
+			["line"] = 202,
+			["name"] = "Gyrochronatom",
+		},
+		[3962] = {
+			["at"] = 175,
+			["line"] = 202,
+			["name"] = "Iron Grenade",
+		},
+		[3963] = {
+			["at"] = 175,
+			["line"] = 202,
+			["name"] = "Compact Harvest Reaper Kit",
+		},
+		[3965] = {
+			["at"] = 185,
+			["line"] = 202,
+			["name"] = "Advanced Target Dummy",
+		},
+		[3966] = {
+			["at"] = 185,
+			["line"] = 202,
+			["name"] = "Craftsman's Monocle",
+		},
+		[3967] = {
+			["at"] = 190,
+			["line"] = 202,
+			["name"] = "Big Iron Bomb",
+		},
+		[3968] = {
+			["at"] = 195,
+			["line"] = 202,
+			["name"] = "Goblin Land Mine",
+		},
+		[3969] = {
+			["at"] = 200,
+			["line"] = 202,
+			["name"] = "Mechanical Dragonling",
+		},
+		[3971] = {
+			["at"] = 200,
+			["line"] = 202,
+			["name"] = "Gnomish Cloaking Device",
+		},
+		[3972] = {
+			["at"] = 200,
+			["line"] = 202,
+			["name"] = "Large Seaforium Charge",
+		},
+		[3973] = {
+			["at"] = 90,
+			["line"] = 202,
+			["name"] = "Silver Contact",
+		},
+		[3977] = {
+			["at"] = 60,
+			["line"] = 202,
+			["name"] = "Crude Scope",
+		},
+		[3978] = {
+			["at"] = 110,
+			["line"] = 202,
+			["name"] = "Standard Scope",
+		},
+		[3979] = {
+			["at"] = 180,
+			["line"] = 202,
+			["name"] = "Accurate Scope",
+		},
+		[4094] = {
+			["at"] = 175,
+			["line"] = 185,
+			["name"] = "Barbecued Buzzard Wing",
+		},
+		[4096] = {
+			["at"] = 140,
+			["line"] = 165,
+			["name"] = "Raptor Hide Harness",
+		},
+		[4097] = {
+			["at"] = 140,
+			["line"] = 165,
+			["name"] = "Raptor Hide Belt",
+		},
+		[6413] = {
+			["at"] = 20,
+			["line"] = 185,
+			["name"] = "Scorpid Surprise",
+		},
+		[6414] = {
+			["at"] = 35,
+			["line"] = 185,
+			["name"] = "Roasted Kodo Meat",
+		},
+		[6415] = {
+			["at"] = 50,
+			["line"] = 185,
+			["name"] = "Fillet of Frenzy",
+		},
+		[6416] = {
+			["at"] = 50,
+			["line"] = 185,
+			["name"] = "Strider Stew",
+		},
+		[6418] = {
+			["at"] = 100,
+			["line"] = 185,
+			["name"] = "Crispy Lizard Tail",
+		},
+		[6419] = {
+			["at"] = 110,
+			["line"] = 185,
+			["name"] = "Lean Venison",
+		},
+		[6458] = {
+			["at"] = 135,
+			["line"] = 202,
+			["name"] = "Ornate Spyglass",
+		},
+		[6499] = {
+			["at"] = 50,
+			["line"] = 185,
+			["name"] = "Boiled Clams",
+		},
+		[6500] = {
+			["at"] = 125,
+			["line"] = 185,
+			["name"] = "Goblin Deviled Clams",
+		},
+		[6501] = {
+			["at"] = 90,
+			["line"] = 185,
+			["name"] = "Clam Chowder",
+		},
+		[6517] = {
+			["at"] = 85,
+			["line"] = 164,
+			["name"] = "Pearl-handled Dagger",
+		},
+		[6521] = {
+			["at"] = 70,
+			["line"] = 197,
+			["name"] = "Pearl-clasped Cloak",
+		},
+		[6617] = {
+			["at"] = 60,
+			["line"] = 171,
+			["name"] = "Rage Potion",
+		},
+		[6618] = {
+			["at"] = 175,
+			["line"] = 171,
+			["name"] = "Great Rage Potion",
+		},
+		[6624] = {
+			["at"] = 150,
+			["line"] = 171,
+			["name"] = "Free Action Potion",
+		},
+		[6661] = {
+			["at"] = 165,
+			["line"] = 165,
+			["name"] = "Barbaric Harness",
+		},
+		[6686] = {
+			["at"] = 50,
+			["line"] = 197,
+			["name"] = "Red Linen Bag",
+		},
+		[6688] = {
+			["at"] = 90,
+			["line"] = 197,
+			["name"] = "Red Woolen Bag",
+		},
+		[6690] = {
+			["at"] = 110,
+			["line"] = 197,
+			["name"] = "Lesser Wizard's Robe",
+		},
+		[6692] = {
+			["at"] = 125,
+			["line"] = 197,
+			["name"] = "Robes of Arcana",
+		},
+		[6695] = {
+			["at"] = 150,
+			["line"] = 197,
+			["name"] = "Black Silk Pack",
+		},
+		[6702] = {
+			["at"] = 65,
+			["line"] = 165,
+			["name"] = "Murloc Scale Belt",
+		},
+		[6703] = {
+			["at"] = 70,
+			["line"] = 165,
+			["name"] = "Murloc Scale Breastplate",
+		},
+		[6704] = {
+			["at"] = 145,
+			["line"] = 165,
+			["name"] = "Thick Murloc Armor",
+		},
+		[6705] = {
+			["at"] = 165,
+			["line"] = 165,
+			["name"] = "Murloc Scale Bracers",
+		},
+		[7135] = {
+			["at"] = 90,
+			["line"] = 165,
+			["name"] = "Dark Leather Pants",
+		},
+		[7147] = {
+			["at"] = 135,
+			["line"] = 165,
+			["name"] = "Guardian Pants",
+		},
+		[7149] = {
+			["at"] = 145,
+			["line"] = 165,
+			["name"] = "Barbaric Leggings",
+		},
+		[7151] = {
+			["at"] = 150,
+			["line"] = 165,
+			["name"] = "Barbaric Shoulders",
+		},
+		[7156] = {
+			["at"] = 165,
+			["line"] = 165,
+			["name"] = "Guardian Gloves",
+		},
+		[7179] = {
+			["at"] = 90,
+			["line"] = 171,
+			["name"] = "Draught of Water Breathing",
+		},
+		[7213] = {
+			["at"] = 175,
+			["line"] = 185,
+			["name"] = "Giant Clam Scorcho",
+		},
+		[7223] = {
+			["at"] = 160,
+			["line"] = 164,
+			["name"] = "Golden Scale Bracers",
+		},
+		[7255] = {
+			["at"] = 100,
+			["line"] = 171,
+			["name"] = "Holy Protection Potion",
+		},
+		[7256] = {
+			["at"] = 135,
+			["line"] = 171,
+			["name"] = "Shadow Protection Potion",
+		},
+		[7257] = {
+			["at"] = 165,
+			["line"] = 171,
+			["name"] = "Fire Protection Potion",
+		},
+		[7258] = {
+			["at"] = 190,
+			["line"] = 171,
+			["name"] = "Frost Protection Potion",
+		},
+		[7259] = {
+			["at"] = 190,
+			["line"] = 171,
+			["name"] = "Nature Protection Potion",
+		},
+		[7408] = {
+			["at"] = 40,
+			["line"] = 164,
+			["name"] = "Heavy Copper Maul",
+		},
+		[7420] = {
+			["at"] = 15,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Inferior Stamina",
+		},
+		[7426] = {
+			["at"] = 40,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Minor Absorption",
+		},
+		[7430] = {
+			["at"] = 50,
+			["line"] = 202,
+			["name"] = "Arclight Spanner",
+		},
+		[7443] = {
+			["at"] = 20,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Minor Intellect",
+		},
+		[7454] = {
+			["at"] = 45,
+			["line"] = 333,
+			["name"] = "Enchant Cloak - Minor Resistance",
+		},
+		[7457] = {
+			["at"] = 50,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Minor Stamina",
+		},
+		[7623] = {
+			["at"] = 25,
+			["line"] = 197,
+			["name"] = "Brown Linen Robe",
+		},
+		[7624] = {
+			["at"] = 25,
+			["line"] = 197,
+			["name"] = "White Linen Robe",
+		},
+		[7630] = {
+			["at"] = 35,
+			["line"] = 197,
+			["name"] = "Blue Linen Vest",
+		},
+		[7633] = {
+			["at"] = 45,
+			["line"] = 197,
+			["name"] = "Blue Linen Robe",
+		},
+		[7639] = {
+			["at"] = 75,
+			["line"] = 197,
+			["name"] = "Blue Overalls",
+		},
+		[7643] = {
+			["at"] = 90,
+			["line"] = 197,
+			["name"] = "Greater Adept's Robe",
+		},
+		[7745] = {
+			["at"] = 100,
+			["line"] = 333,
+			["name"] = "Enchant 2H Weapon - Minor Impact",
+		},
+		[7748] = {
+			["at"] = 60,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Lesser Stamina",
+		},
+		[7751] = {
+			["at"] = 1,
+			["line"] = 185,
+			["name"] = "Brilliant Smallfish",
+		},
+		[7752] = {
+			["at"] = 1,
+			["line"] = 185,
+			["name"] = "Slitherskin Mackerel",
+		},
+		[7753] = {
+			["at"] = 50,
+			["line"] = 185,
+			["name"] = "Longjaw Mud Snapper",
+		},
+		[7754] = {
+			["at"] = 50,
+			["line"] = 185,
+			["name"] = "Loch Frenzy Delight",
+		},
+		[7755] = {
+			["at"] = 100,
+			["line"] = 185,
+			["name"] = "Bristle Whisker Catfish",
+		},
+		[7771] = {
+			["at"] = 70,
+			["line"] = 333,
+			["name"] = "Enchant Cloak - Minor Protection",
+		},
+		[7776] = {
+			["at"] = 80,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Lesser Intellect",
+		},
+		[7779] = {
+			["at"] = 80,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Minor Agility",
+		},
+		[7788] = {
+			["at"] = 90,
+			["line"] = 333,
+			["name"] = "Enchant Weapon - Minor Striking",
+		},
+		[7793] = {
+			["at"] = 100,
+			["line"] = 333,
+			["name"] = "Enchant 2H Weapon - Lesser Intellect",
+		},
+		[7795] = {
+			["at"] = 100,
+			["line"] = 333,
+			["name"] = "Runed Silver Rod",
+		},
+		[7817] = {
+			["at"] = 70,
+			["line"] = 164,
+			["name"] = "Rough Bronze Boots",
+		},
+		[7818] = {
+			["at"] = 75,
+			["line"] = 164,
+			["name"] = "Silver Rod",
+		},
+		[7827] = {
+			["at"] = 50,
+			["line"] = 185,
+			["name"] = "Rainbow Fin Albacore",
+		},
+		[7828] = {
+			["at"] = 175,
+			["line"] = 185,
+			["name"] = "Rockscale Cod",
+		},
+		[7836] = {
+			["at"] = 80,
+			["line"] = 171,
+			["name"] = "Blackmouth Oil",
+		},
+		[7837] = {
+			["at"] = 130,
+			["line"] = 171,
+			["name"] = "Fire Oil",
+		},
+		[7841] = {
+			["at"] = 100,
+			["line"] = 171,
+			["name"] = "Swim Speed Potion",
+		},
+		[7845] = {
+			["at"] = 140,
+			["line"] = 171,
+			["name"] = "Elixir of Fire Power",
+		},
+		[7857] = {
+			["at"] = 120,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Stamina",
+		},
+		[7861] = {
+			["at"] = 125,
+			["line"] = 333,
+			["name"] = "Enchant Cloak - Lesser Fire Resistance",
+		},
+		[7863] = {
+			["at"] = 125,
+			["line"] = 333,
+			["name"] = "Enchant Boots - Minor Stamina",
+		},
+		[7867] = {
+			["at"] = 125,
+			["line"] = 333,
+			["name"] = "Enchant Boots - Minor Agility",
+		},
+		[7928] = {
+			["at"] = 150,
+			["line"] = 129,
+			["name"] = "Silk Bandage",
+		},
+		[7929] = {
+			["at"] = 180,
+			["line"] = 129,
+			["name"] = "Heavy Silk Bandage",
+		},
+		[7934] = {
+			["at"] = 80,
+			["line"] = 129,
+			["name"] = "Anti-Venom",
+		},
+		[7953] = {
+			["at"] = 65,
+			["line"] = 165,
+			["name"] = "Deviate Scale Cloak",
+		},
+		[7954] = {
+			["at"] = 80,
+			["line"] = 165,
+			["name"] = "Deviate Scale Gloves",
+		},
+		[8238] = {
+			["at"] = 85,
+			["line"] = 185,
+			["name"] = "Savory Deviate Delight",
+		},
+		[8240] = {
+			["at"] = 90,
+			["line"] = 171,
+			["name"] = "Elixir of Giant Growth",
+		},
+		[8243] = {
+			["at"] = 185,
+			["line"] = 202,
+			["name"] = "Flash Bomb",
+		},
+		[8334] = {
+			["at"] = 100,
+			["line"] = 202,
+			["name"] = "Practice Lock",
+		},
+		[8339] = {
+			["at"] = 100,
+			["line"] = 202,
+			["name"] = "EZ-Thro Dynamite",
+		},
+		[8465] = {
+			["at"] = 25,
+			["line"] = 197,
+			["name"] = "Simple Dress",
+		},
+		[8467] = {
+			["at"] = 85,
+			["line"] = 197,
+			["name"] = "White Woolen Dress",
+		},
+		[8483] = {
+			["at"] = 125,
+			["line"] = 197,
+			["name"] = "White Swashbuckler's Shirt",
+		},
+		[8489] = {
+			["at"] = 140,
+			["line"] = 197,
+			["name"] = "Red Swashbuckler's Shirt",
+		},
+		[8607] = {
+			["at"] = 40,
+			["line"] = 185,
+			["name"] = "Smoked Bear Meat",
+		},
+		[8758] = {
+			["at"] = 115,
+			["line"] = 197,
+			["name"] = "Azure Silk Pants",
+		},
+		[8760] = {
+			["at"] = 120,
+			["line"] = 197,
+			["name"] = "Azure Silk Hood",
+		},
+		[8762] = {
+			["at"] = 125,
+			["line"] = 197,
+			["name"] = "Silk Headband",
+		},
+		[8764] = {
+			["at"] = 135,
+			["line"] = 197,
+			["name"] = "Earthen Vest",
+		},
+		[8766] = {
+			["at"] = 140,
+			["line"] = 197,
+			["name"] = "Azure Silk Belt",
+		},
+		[8768] = {
+			["at"] = 125,
+			["line"] = 164,
+			["name"] = "Iron Buckle",
+		},
+		[8770] = {
+			["at"] = 155,
+			["line"] = 197,
+			["name"] = "Robe of Power",
+		},
+		[8772] = {
+			["at"] = 140,
+			["line"] = 197,
+			["name"] = "Crimson Silk Belt",
+		},
+		[8774] = {
+			["at"] = 145,
+			["line"] = 197,
+			["name"] = "Green Silken Shoulders",
+		},
+		[8776] = {
+			["at"] = 15,
+			["line"] = 197,
+			["name"] = "Linen Belt",
+		},
+		[8782] = {
+			["at"] = 125,
+			["line"] = 197,
+			["name"] = "Truefaith Gloves",
+		},
+		[8786] = {
+			["at"] = 140,
+			["line"] = 197,
+			["name"] = "Azure Silk Cloak",
+		},
+		[8789] = {
+			["at"] = 145,
+			["line"] = 197,
+			["name"] = "Crimson Silk Cloak",
+		},
+		[8791] = {
+			["at"] = 150,
+			["line"] = 197,
+			["name"] = "Crimson Silk Vest",
+		},
+		[8799] = {
+			["at"] = 160,
+			["line"] = 197,
+			["name"] = "Crimson Silk Pantaloons",
+		},
+		[8802] = {
+			["at"] = 170,
+			["line"] = 197,
+			["name"] = "Crimson Silk Robe",
+		},
+		[8804] = {
+			["at"] = 175,
+			["line"] = 197,
+			["name"] = "Crimson Silk Gloves",
+		},
+		[8880] = {
+			["at"] = 25,
+			["line"] = 164,
+			["name"] = "Copper Dagger",
+		},
+		[8895] = {
+			["at"] = 225,
+			["line"] = 202,
+			["name"] = "Goblin Rocket Boots",
+		},
+		[9060] = {
+			["at"] = 25,
+			["line"] = 165,
+			["name"] = "Light Leather Quiver",
+		},
+		[9062] = {
+			["at"] = 25,
+			["line"] = 165,
+			["name"] = "Small Leather Ammo Pouch",
+		},
+		[9065] = {
+			["at"] = 45,
+			["line"] = 165,
+			["name"] = "Light Leather Bracers",
+		},
+		[9068] = {
+			["at"] = 70,
+			["line"] = 165,
+			["name"] = "Light Leather Pants",
+		},
+		[9070] = {
+			["at"] = 75,
+			["line"] = 165,
+			["name"] = "Black Whelp Cloak",
+		},
+		[9072] = {
+			["at"] = 95,
+			["line"] = 165,
+			["name"] = "Red Whelp Gloves",
+		},
+		[9074] = {
+			["at"] = 95,
+			["line"] = 165,
+			["name"] = "Nimble Leather Gloves",
+		},
+		[9145] = {
+			["at"] = 100,
+			["line"] = 165,
+			["name"] = "Fletcher's Gloves",
+		},
+		[9146] = {
+			["at"] = 110,
+			["line"] = 165,
+			["name"] = "Herbalist's Gloves",
+		},
+		[9147] = {
+			["at"] = 110,
+			["line"] = 165,
+			["name"] = "Earthen Leather Shoulders",
+		},
+		[9193] = {
+			["at"] = 125,
+			["line"] = 165,
+			["name"] = "Heavy Quiver",
+		},
+		[9194] = {
+			["at"] = 125,
+			["line"] = 165,
+			["name"] = "Heavy Leather Ammo Pouch",
+		},
+		[9196] = {
+			["at"] = 150,
+			["line"] = 165,
+			["name"] = "Dusky Leather Armor",
+		},
+		[9198] = {
+			["at"] = 155,
+			["line"] = 165,
+			["name"] = "Frost Leather Cloak",
+		},
+		[9201] = {
+			["at"] = 160,
+			["line"] = 165,
+			["name"] = "Dusky Bracers",
+		},
+		[9202] = {
+			["at"] = 165,
+			["line"] = 165,
+			["name"] = "Green Whelp Bracers",
+		},
+		[9206] = {
+			["at"] = 170,
+			["line"] = 165,
+			["name"] = "Dusky Belt",
+		},
+		[9269] = {
+			["at"] = 125,
+			["line"] = 202,
+			["name"] = "Gnomish Universal Remote",
+		},
+		[9271] = {
+			["at"] = 150,
+			["line"] = 202,
+			["name"] = "Aquadynamic Fish Attractor",
+		},
+		[9273] = {
+			["at"] = 165,
+			["line"] = 202,
+			["name"] = "Goblin Jumper Cables",
+		},
+		[9916] = {
+			["at"] = 175,
+			["line"] = 164,
+			["name"] = "Steel Breastplate",
+		},
+		[9918] = {
+			["at"] = 175,
+			["line"] = 164,
+			["name"] = "Solid Sharpening Stone",
+		},
+		[9920] = {
+			["at"] = 175,
+			["line"] = 164,
+			["name"] = "Solid Grinding Stone",
+		},
+		[9921] = {
+			["at"] = 175,
+			["line"] = 164,
+			["name"] = "Solid Weightstone",
+		},
+		[9926] = {
+			["at"] = 180,
+			["line"] = 164,
+			["name"] = "Heavy Mithril Shoulder",
+		},
+		[9928] = {
+			["at"] = 180,
+			["line"] = 164,
+			["name"] = "Heavy Mithril Gauntlet",
+		},
+		[9931] = {
+			["at"] = 185,
+			["line"] = 164,
+			["name"] = "Mithril Plate Pants",
+		},
+		[9935] = {
+			["at"] = 190,
+			["line"] = 164,
+			["name"] = "Steel Plate Helm",
+		},
+		[9937] = {
+			["at"] = 215,
+			["line"] = 164,
+			["name"] = "Mithril Plate Bracers",
+		},
+		[9959] = {
+			["at"] = 205,
+			["line"] = 164,
+			["name"] = "Heavy Mithril Breastplate",
+		},
+		[9961] = {
+			["at"] = 205,
+			["line"] = 164,
+			["name"] = "Mithril Coif",
+		},
+		[9968] = {
+			["at"] = 210,
+			["line"] = 164,
+			["name"] = "Heavy Mithril Boots",
+		},
+		[9983] = {
+			["at"] = 25,
+			["line"] = 164,
+			["name"] = "Copper Claymore",
+		},
+		[9985] = {
+			["at"] = 100,
+			["line"] = 164,
+			["name"] = "Bronze Warhammer",
+		},
+		[9986] = {
+			["at"] = 105,
+			["line"] = 164,
+			["name"] = "Bronze Greatsword",
+		},
+		[9987] = {
+			["at"] = 110,
+			["line"] = 164,
+			["name"] = "Bronze Battle Axe",
+		},
+		[9993] = {
+			["at"] = 185,
+			["line"] = 164,
+			["name"] = "Heavy Mithril Axe",
+		},
+		[10001] = {
+			["at"] = 205,
+			["line"] = 164,
+			["name"] = "Big Black Mace",
+		},
+		[10013] = {
+			["at"] = 255,
+			["line"] = 164,
+			["name"] = "Ebon Shiv",
+		},
+		[10097] = {
+			["at"] = 175,
+			["line"] = 186,
+			["name"] = "Smelt Mithril",
+		},
+		[10098] = {
+			["at"] = 230,
+			["line"] = 186,
+			["name"] = "Smelt Truesilver",
+		},
+		[10482] = {
+			["at"] = 175,
+			["line"] = 165,
+			["name"] = "Cured Thick Hide",
+		},
+		[10487] = {
+			["at"] = 175,
+			["line"] = 165,
+			["name"] = "Thick Armor Kit",
+		},
+		[10499] = {
+			["at"] = 180,
+			["line"] = 165,
+			["name"] = "Nightscape Tunic",
+		},
+		[10507] = {
+			["at"] = 180,
+			["line"] = 165,
+			["name"] = "Nightscape Headband",
+		},
+		[10509] = {
+			["at"] = 180,
+			["line"] = 165,
+			["name"] = "Turtle Scale Gloves",
+		},
+		[10511] = {
+			["at"] = 185,
+			["line"] = 165,
+			["name"] = "Turtle Scale Breastplate",
+		},
+		[10516] = {
+			["at"] = 185,
+			["line"] = 165,
+			["name"] = "Nightscape Shoulders",
+		},
+		[10518] = {
+			["at"] = 185,
+			["line"] = 165,
+			["name"] = "Turtle Scale Bracers",
+		},
+		[10525] = {
+			["at"] = 195,
+			["line"] = 165,
+			["name"] = "Tough Scorpid Breastplate",
+		},
+		[10533] = {
+			["at"] = 195,
+			["line"] = 165,
+			["name"] = "Tough Scorpid Bracers",
+		},
+		[10542] = {
+			["at"] = 200,
+			["line"] = 165,
+			["name"] = "Tough Scorpid Gloves",
+		},
+		[10548] = {
+			["at"] = 205,
+			["line"] = 165,
+			["name"] = "Nightscape Pants",
+		},
+		[10552] = {
+			["at"] = 205,
+			["line"] = 165,
+			["name"] = "Turtle Scale Helm",
+		},
+		[10554] = {
+			["at"] = 210,
+			["line"] = 165,
+			["name"] = "Tough Scorpid Boots",
+		},
+		[10556] = {
+			["at"] = 210,
+			["line"] = 165,
+			["name"] = "Turtle Scale Leggings",
+		},
+		[10558] = {
+			["at"] = 210,
+			["line"] = 165,
+			["name"] = "Nightscape Boots",
+		},
+		[10564] = {
+			["at"] = 215,
+			["line"] = 165,
+			["name"] = "Tough Scorpid Shoulders",
+		},
+		[10568] = {
+			["at"] = 220,
+			["line"] = 165,
+			["name"] = "Tough Scorpid Leggings",
+		},
+		[10570] = {
+			["at"] = 225,
+			["line"] = 165,
+			["name"] = "Tough Scorpid Helm",
+		},
+		[10840] = {
+			["at"] = 210,
+			["line"] = 129,
+			["name"] = "Mageweave Bandage",
+		},
+		[10841] = {
+			["at"] = 240,
+			["line"] = 129,
+			["name"] = "Heavy Mageweave Bandage",
+		},
+		[11448] = {
+			["at"] = 205,
+			["line"] = 171,
+			["name"] = "Greater Mana Potion",
+		},
+		[11449] = {
+			["at"] = 185,
+			["line"] = 171,
+			["name"] = "Elixir of Agility",
+		},
+		[11450] = {
+			["at"] = 195,
+			["line"] = 171,
+			["name"] = "Elixir of Defense",
+		},
+		[11451] = {
+			["at"] = 205,
+			["line"] = 171,
+			["name"] = "Oil of Immolation",
+		},
+		[11458] = {
+			["at"] = 225,
+			["line"] = 171,
+			["name"] = "Wildvine Potion",
+		},
+		[11459] = {
+			["at"] = 225,
+			["line"] = 171,
+			["name"] = "Philosopher's Stone",
+		},
+		[11460] = {
+			["at"] = 230,
+			["line"] = 171,
+			["name"] = "Draught of Detect Undead",
+		},
+		[11461] = {
+			["at"] = 235,
+			["line"] = 171,
+			["name"] = "Arcane Elixir",
+		},
+		[11465] = {
+			["at"] = 235,
+			["line"] = 171,
+			["name"] = "Elixir of Greater Intellect",
+		},
+		[11466] = {
+			["at"] = 240,
+			["line"] = 171,
+			["name"] = "Gift of Arthas",
+		},
+		[11467] = {
+			["at"] = 240,
+			["line"] = 171,
+			["name"] = "Elixir of Greater Agility",
+		},
+		[11473] = {
+			["at"] = 245,
+			["line"] = 171,
+			["name"] = "Ghost Dye",
+		},
+		[11476] = {
+			["at"] = 250,
+			["line"] = 171,
+			["name"] = "Elixir of Shadow Power",
+		},
+		[11477] = {
+			["at"] = 250,
+			["line"] = 171,
+			["name"] = "Potion of Demon Slaying",
+		},
+		[11478] = {
+			["at"] = 250,
+			["line"] = 171,
+			["name"] = "Draught of Detect Demon",
+		},
+		[11479] = {
+			["at"] = 225,
+			["line"] = 171,
+			["name"] = "Transmute: Iron to Gold",
+		},
+		[11480] = {
+			["at"] = 225,
+			["line"] = 171,
+			["name"] = "Transmute: Mithril to Truesilver",
+		},
+		[12045] = {
+			["at"] = 20,
+			["line"] = 197,
+			["name"] = "Simple Linen Boots",
+		},
+		[12046] = {
+			["at"] = 50,
+			["line"] = 197,
+			["name"] = "Simple Kilt",
+		},
+		[12048] = {
+			["at"] = 170,
+			["line"] = 197,
+			["name"] = "Black Mageweave Vest",
+		},
+		[12049] = {
+			["at"] = 170,
+			["line"] = 197,
+			["name"] = "Black Mageweave Leggings",
+		},
+		[12050] = {
+			["at"] = 175,
+			["line"] = 197,
+			["name"] = "Black Mageweave Robe",
+		},
+		[12052] = {
+			["at"] = 190,
+			["line"] = 197,
+			["name"] = "Shadoweave Pants",
+		},
+		[12053] = {
+			["at"] = 180,
+			["line"] = 197,
+			["name"] = "Black Mageweave Gloves",
+		},
+		[12055] = {
+			["at"] = 195,
+			["line"] = 197,
+			["name"] = "Shadoweave Robe",
+		},
+		[12061] = {
+			["at"] = 180,
+			["line"] = 197,
+			["name"] = "Orange Mageweave Shirt",
+		},
+		[12064] = {
+			["at"] = 185,
+			["line"] = 197,
+			["name"] = "Orange Martial Shirt",
+		},
+		[12065] = {
+			["at"] = 190,
+			["line"] = 197,
+			["name"] = "Mageweave Bag",
+		},
+		[12067] = {
+			["at"] = 190,
+			["line"] = 197,
+			["name"] = "Dreamweave Gloves",
+		},
+		[12069] = {
+			["at"] = 190,
+			["line"] = 197,
+			["name"] = "Cindercloth Robe",
+		},
+		[12070] = {
+			["at"] = 190,
+			["line"] = 197,
+			["name"] = "Dreamweave Vest",
+		},
+		[12071] = {
+			["at"] = 205,
+			["line"] = 197,
+			["name"] = "Shadoweave Gloves",
+		},
+		[12072] = {
+			["at"] = 205,
+			["line"] = 197,
+			["name"] = "Black Mageweave Headband",
+		},
+		[12073] = {
+			["at"] = 205,
+			["line"] = 197,
+			["name"] = "Black Mageweave Boots",
+		},
+		[12074] = {
+			["at"] = 205,
+			["line"] = 197,
+			["name"] = "Black Mageweave Shoulders",
+		},
+		[12075] = {
+			["at"] = 190,
+			["line"] = 197,
+			["name"] = "Lavender Mageweave Shirt",
+		},
+		[12076] = {
+			["at"] = 210,
+			["line"] = 197,
+			["name"] = "Shadoweave Shoulders",
+		},
+		[12077] = {
+			["at"] = 200,
+			["line"] = 197,
+			["name"] = "Simple Black Dress",
+		},
+		[12079] = {
+			["at"] = 210,
+			["line"] = 197,
+			["name"] = "Red Mageweave Bag",
+		},
+		[12080] = {
+			["at"] = 195,
+			["line"] = 197,
+			["name"] = "Pink Mageweave Shirt",
+		},
+		[12081] = {
+			["at"] = 240,
+			["line"] = 197,
+			["name"] = "Admiral's Hat",
+		},
+		[12082] = {
+			["at"] = 215,
+			["line"] = 197,
+			["name"] = "Shadoweave Boots",
+		},
+		[12085] = {
+			["at"] = 200,
+			["line"] = 197,
+			["name"] = "Tuxedo Shirt",
+		},
+		[12088] = {
+			["at"] = 215,
+			["line"] = 197,
+			["name"] = "Cindercloth Boots",
+		},
+		[12089] = {
+			["at"] = 140,
+			["line"] = 197,
+			["name"] = "Tuxedo Pants",
+		},
+		[12091] = {
+			["at"] = 140,
+			["line"] = 197,
+			["name"] = "White Wedding Dress",
+		},
+		[12092] = {
+			["at"] = 220,
+			["line"] = 197,
+			["name"] = "Dreamweave Circlet",
+		},
+		[12093] = {
+			["at"] = 140,
+			["line"] = 197,
+			["name"] = "Tuxedo Jacket",
+		},
+		[12584] = {
+			["at"] = 150,
+			["line"] = 202,
+			["name"] = "Gold Power Core",
+		},
+		[12585] = {
+			["at"] = 175,
+			["line"] = 202,
+			["name"] = "Solid Blasting Powder",
+		},
+		[12586] = {
+			["at"] = 175,
+			["line"] = 202,
+			["name"] = "Solid Dynamite",
+		},
+		[12589] = {
+			["at"] = 195,
+			["line"] = 202,
+			["name"] = "Mithril Tube",
+		},
+		[12590] = {
+			["at"] = 175,
+			["line"] = 202,
+			["name"] = "Gyromatic Micro-Adjustor",
+		},
+		[12591] = {
+			["at"] = 200,
+			["line"] = 202,
+			["name"] = "Unstable Trigger",
+		},
+		[12594] = {
+			["at"] = 205,
+			["line"] = 202,
+			["name"] = "Fire Goggles",
+		},
+		[12595] = {
+			["at"] = 205,
+			["line"] = 202,
+			["name"] = "Mithril Blunderbuss",
+		},
+		[12596] = {
+			["at"] = 210,
+			["line"] = 202,
+			["name"] = "Hi-Impact Mithril Slugs",
+		},
+		[12597] = {
+			["at"] = 210,
+			["line"] = 202,
+			["name"] = "Deadly Scope",
+		},
+		[12599] = {
+			["at"] = 215,
+			["line"] = 202,
+			["name"] = "Mithril Casing",
+		},
+		[12603] = {
+			["at"] = 215,
+			["line"] = 202,
+			["name"] = "Mithril Frag Bomb",
+		},
+		[12609] = {
+			["at"] = 200,
+			["line"] = 171,
+			["name"] = "Catseye Draught",
+		},
+		[12617] = {
+			["at"] = 230,
+			["line"] = 202,
+			["name"] = "Deepdive Helmet",
+		},
+		[12618] = {
+			["at"] = 230,
+			["line"] = 202,
+			["name"] = "Rose Colored Goggles",
+		},
+		[12619] = {
+			["at"] = 235,
+			["line"] = 202,
+			["name"] = "Hi-Explosive Bomb",
+		},
+		[12621] = {
+			["at"] = 245,
+			["line"] = 202,
+			["name"] = "Mithril Gyro-Shot",
+		},
+		[12622] = {
+			["at"] = 245,
+			["line"] = 202,
+			["name"] = "Green Lens",
+		},
+		[12624] = {
+			["at"] = 250,
+			["line"] = 202,
+			["name"] = "Mithril Mechanical Dragonling",
+		},
+		[12716] = {
+			["at"] = 205,
+			["line"] = 202,
+			["name"] = "Goblin Mortar",
+		},
+		[13378] = {
+			["at"] = 105,
+			["line"] = 333,
+			["name"] = "Enchant Shield - Minor Stamina",
+		},
+		[13419] = {
+			["at"] = 110,
+			["line"] = 333,
+			["name"] = "Enchant Cloak - Minor Agility",
+		},
+		[13421] = {
+			["at"] = 115,
+			["line"] = 333,
+			["name"] = "Enchant Cloak - Lesser Protection",
+		},
+		[13485] = {
+			["at"] = 130,
+			["line"] = 333,
+			["name"] = "Enchant Shield - Lesser Spirit",
+		},
+		[13501] = {
+			["at"] = 130,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Lesser Stamina",
+		},
+		[13503] = {
+			["at"] = 140,
+			["line"] = 333,
+			["name"] = "Enchant Weapon - Lesser Striking",
+		},
+		[13529] = {
+			["at"] = 145,
+			["line"] = 333,
+			["name"] = "Enchant 2H Weapon - Lesser Impact",
+		},
+		[13536] = {
+			["at"] = 140,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Lesser Strength",
+		},
+		[13538] = {
+			["at"] = 140,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Lesser Absorption",
+		},
+		[13607] = {
+			["at"] = 145,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Intellect",
+		},
+		[13612] = {
+			["at"] = 145,
+			["line"] = 333,
+			["name"] = "Enchant Gloves - Mining",
+		},
+		[13617] = {
+			["at"] = 145,
+			["line"] = 333,
+			["name"] = "Enchant Gloves - Herbalism",
+		},
+		[13620] = {
+			["at"] = 145,
+			["line"] = 333,
+			["name"] = "Enchant Gloves - Fishing",
+		},
+		[13622] = {
+			["at"] = 150,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Lesser Intellect",
+		},
+		[13626] = {
+			["at"] = 150,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Minor Stats",
+		},
+		[13628] = {
+			["at"] = 150,
+			["line"] = 333,
+			["name"] = "Runed Golden Rod",
+		},
+		[13631] = {
+			["at"] = 155,
+			["line"] = 333,
+			["name"] = "Enchant Shield - Lesser Stamina",
+		},
+		[13635] = {
+			["at"] = 155,
+			["line"] = 333,
+			["name"] = "Enchant Cloak - Defense",
+		},
+		[13637] = {
+			["at"] = 160,
+			["line"] = 333,
+			["name"] = "Enchant Boots - Lesser Agility",
+		},
+		[13640] = {
+			["at"] = 160,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Greater Stamina",
+		},
+		[13642] = {
+			["at"] = 165,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Spirit",
+		},
+		[13644] = {
+			["at"] = 170,
+			["line"] = 333,
+			["name"] = "Enchant Boots - Lesser Stamina",
+		},
+		[13646] = {
+			["at"] = 170,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Lesser Deflection",
+		},
+		[13648] = {
+			["at"] = 170,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Stamina",
+		},
+		[13657] = {
+			["at"] = 175,
+			["line"] = 333,
+			["name"] = "Enchant Cloak - Fire Resistance",
+		},
+		[13659] = {
+			["at"] = 180,
+			["line"] = 333,
+			["name"] = "Enchant Shield - Spirit",
+		},
+		[13661] = {
+			["at"] = 180,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Strength",
+		},
+		[13663] = {
+			["at"] = 185,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Greater Intellect",
+		},
+		[13693] = {
+			["at"] = 195,
+			["line"] = 333,
+			["name"] = "Enchant Weapon - Striking",
+		},
+		[13695] = {
+			["at"] = 200,
+			["line"] = 333,
+			["name"] = "Enchant 2H Weapon - Impact",
+		},
+		[13698] = {
+			["at"] = 200,
+			["line"] = 333,
+			["name"] = "Enchant Gloves - Skinning",
+		},
+		[13700] = {
+			["at"] = 200,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Lesser Stats",
+		},
+		[13702] = {
+			["at"] = 200,
+			["line"] = 333,
+			["name"] = "Runed Truesilver Rod",
+		},
+		[13746] = {
+			["at"] = 205,
+			["line"] = 333,
+			["name"] = "Enchant Cloak - Greater Defense",
+		},
+		[13794] = {
+			["at"] = 205,
+			["line"] = 333,
+			["name"] = "Enchant Cloak - Resistance",
+		},
+		[13815] = {
+			["at"] = 210,
+			["line"] = 333,
+			["name"] = "Enchant Gloves - Agility",
+		},
+		[13822] = {
+			["at"] = 210,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Intellect",
+		},
+		[13836] = {
+			["at"] = 215,
+			["line"] = 333,
+			["name"] = "Enchant Boots - Stamina",
+		},
+		[13841] = {
+			["at"] = 215,
+			["line"] = 333,
+			["name"] = "Enchant Gloves - Advanced Mining",
+		},
+		[13858] = {
+			["at"] = 220,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Superior Stamina",
+		},
+		[13868] = {
+			["at"] = 225,
+			["line"] = 333,
+			["name"] = "Enchant Gloves - Advanced Herbalism",
+		},
+		[13882] = {
+			["at"] = 225,
+			["line"] = 333,
+			["name"] = "Enchant Cloak - Lesser Agility",
+		},
+		[13887] = {
+			["at"] = 225,
+			["line"] = 333,
+			["name"] = "Enchant Gloves - Strength",
+		},
+		[13890] = {
+			["at"] = 225,
+			["line"] = 333,
+			["name"] = "Enchant Boots - Minor Speed",
+		},
+		[13905] = {
+			["at"] = 230,
+			["line"] = 333,
+			["name"] = "Enchant Shield - Greater Spirit",
+		},
+		[13917] = {
+			["at"] = 230,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Superior Intellect",
+		},
+		[13931] = {
+			["at"] = 235,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Deflection",
+		},
+		[13935] = {
+			["at"] = 235,
+			["line"] = 333,
+			["name"] = "Enchant Boots - Agility",
+		},
+		[13937] = {
+			["at"] = 240,
+			["line"] = 333,
+			["name"] = "Enchant 2H Weapon - Greater Impact",
+		},
+		[13939] = {
+			["at"] = 240,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Greater Strength",
+		},
+		[13941] = {
+			["at"] = 245,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Stats",
+		},
+		[13943] = {
+			["at"] = 245,
+			["line"] = 333,
+			["name"] = "Enchant Weapon - Greater Striking",
+		},
+		[13948] = {
+			["at"] = 250,
+			["line"] = 333,
+			["name"] = "Enchant Gloves - Minor Haste",
+		},
+		[14293] = {
+			["at"] = 10,
+			["line"] = 333,
+			["name"] = "Lesser Magic Wand",
+		},
+		[14379] = {
+			["at"] = 125,
+			["line"] = 164,
+			["name"] = "Golden Rod",
+		},
+		[14380] = {
+			["at"] = 175,
+			["line"] = 164,
+			["name"] = "Truesilver Rod",
+		},
+		[14807] = {
+			["at"] = 70,
+			["line"] = 333,
+			["name"] = "Greater Magic Wand",
+		},
+		[14809] = {
+			["at"] = 155,
+			["line"] = 333,
+			["name"] = "Lesser Mystic Wand",
+		},
+		[14810] = {
+			["at"] = 175,
+			["line"] = 333,
+			["name"] = "Greater Mystic Wand",
+		},
+		[14930] = {
+			["at"] = 200,
+			["line"] = 165,
+			["name"] = "Quickdraw Quiver",
+		},
+		[14932] = {
+			["at"] = 200,
+			["line"] = 165,
+			["name"] = "Thick Leather Ammo Pouch",
+		},
+		[15255] = {
+			["at"] = 200,
+			["line"] = 202,
+			["name"] = "Mechanical Repair Kit",
+		},
+		[15833] = {
+			["at"] = 230,
+			["line"] = 171,
+			["name"] = "Dreamless Sleep Potion",
+		},
+		[15853] = {
+			["at"] = 125,
+			["line"] = 185,
+			["name"] = "Lean Wolf Steak",
+		},
+		[15855] = {
+			["at"] = 175,
+			["line"] = 185,
+			["name"] = "Roast Raptor",
+		},
+		[15856] = {
+			["at"] = 175,
+			["line"] = 185,
+			["name"] = "Hot Wolf Ribs",
+		},
+		[15861] = {
+			["at"] = 175,
+			["line"] = 185,
+			["name"] = "Jungle Stew",
+		},
+		[15863] = {
+			["at"] = 175,
+			["line"] = 185,
+			["name"] = "Carrion Surprise",
+		},
+		[15865] = {
+			["at"] = 175,
+			["line"] = 185,
+			["name"] = "Mystery Stew",
+		},
+		[15906] = {
+			["at"] = 200,
+			["line"] = 185,
+			["name"] = "Dragonbreath Chili",
+		},
+		[15910] = {
+			["at"] = 200,
+			["line"] = 185,
+			["name"] = "Heavy Kodo Stew",
+		},
+		[15915] = {
+			["at"] = 225,
+			["line"] = 185,
+			["name"] = "Spiced Chili Crab",
+		},
+		[15933] = {
+			["at"] = 225,
+			["line"] = 185,
+			["name"] = "Monster Omelet",
+		},
+		[15935] = {
+			["at"] = 1,
+			["line"] = 185,
+			["name"] = "Crispy Bat Wing",
+		},
+		[15972] = {
+			["at"] = 155,
+			["line"] = 164,
+			["name"] = "Glinting Steel Dagger",
+		},
+		[16153] = {
+			["at"] = 250,
+			["line"] = 186,
+			["name"] = "Smelt Thorium",
+		},
+		[16639] = {
+			["at"] = 225,
+			["line"] = 164,
+			["name"] = "Dense Grinding Stone",
+		},
+		[16640] = {
+			["at"] = 225,
+			["line"] = 164,
+			["name"] = "Dense Weightstone",
+		},
+		[16641] = {
+			["at"] = 225,
+			["line"] = 164,
+			["name"] = "Dense Sharpening Stone",
+		},
+		[16661] = {
+			["at"] = 295,
+			["line"] = 165,
+			["name"] = "Storm Gauntlets",
+		},
+		[16664] = {
+			["at"] = 300,
+			["line"] = 164,
+			["name"] = "Runic Plate Shoulders",
+		},
+		[16665] = {
+			["at"] = 300,
+			["line"] = 164,
+			["name"] = "Runic Plate Boots",
+		},
+		[16726] = {
+			["at"] = 300,
+			["line"] = 164,
+			["name"] = "Runic Plate Helm",
+		},
+		[16731] = {
+			["at"] = 300,
+			["line"] = 164,
+			["name"] = "Runic Breastplate",
+		},
+		[16732] = {
+			["at"] = 300,
+			["line"] = 164,
+			["name"] = "Runic Plate Leggings",
+		},
+		[16969] = {
+			["at"] = 275,
+			["line"] = 164,
+			["name"] = "Ornate Thorium Handaxe",
+		},
+		[16971] = {
+			["at"] = 280,
+			["line"] = 164,
+			["name"] = "Huge Thorium Battleaxe",
+		},
+		[16984] = {
+			["at"] = 290,
+			["line"] = 164,
+			["name"] = "Volcanic Hammer",
+		},
+		[16992] = {
+			["at"] = 300,
+			["line"] = 164,
+			["name"] = "Frostguard",
+		},
+		[17180] = {
+			["at"] = 250,
+			["line"] = 333,
+			["name"] = "Enchanted Thorium",
+		},
+		[17181] = {
+			["at"] = 250,
+			["line"] = 333,
+			["name"] = "Enchanted Leather",
+		},
+		[17187] = {
+			["at"] = 275,
+			["line"] = 171,
+			["name"] = "Transmute: Arcanite",
+		},
+		[17551] = {
+			["at"] = 250,
+			["line"] = 171,
+			["name"] = "Stonescale Oil",
+		},
+		[17552] = {
+			["at"] = 255,
+			["line"] = 171,
+			["name"] = "Mighty Rage Potion",
+		},
+		[17553] = {
+			["at"] = 260,
+			["line"] = 171,
+			["name"] = "Superior Mana Potion",
+		},
+		[17554] = {
+			["at"] = 265,
+			["line"] = 171,
+			["name"] = "Elixir of Greater Defense",
+		},
+		[17555] = {
+			["at"] = 270,
+			["line"] = 171,
+			["name"] = "Elixir of the Sages",
+		},
+		[17559] = {
+			["at"] = 275,
+			["line"] = 171,
+			["name"] = "Transmute: Air to Fire",
+		},
+		[17562] = {
+			["at"] = 275,
+			["line"] = 171,
+			["name"] = "Transmute: Water to Air",
+		},
+		[17571] = {
+			["at"] = 280,
+			["line"] = 171,
+			["name"] = "Elixir of the Mongoose",
+		},
+		[17575] = {
+			["at"] = 290,
+			["line"] = 171,
+			["name"] = "Greater Frost Protection Potion",
+		},
+		[17576] = {
+			["at"] = 290,
+			["line"] = 171,
+			["name"] = "Greater Nature Protection Potion",
+		},
+		[17577] = {
+			["at"] = 290,
+			["line"] = 171,
+			["name"] = "Greater Arcane Protection Potion",
+		},
+		[17578] = {
+			["at"] = 290,
+			["line"] = 171,
+			["name"] = "Greater Shadow Protection Potion",
+		},
+		[17580] = {
+			["at"] = 295,
+			["line"] = 171,
+			["name"] = "Major Mana Potion",
+		},
+		[17637] = {
+			["at"] = 300,
+			["line"] = 171,
+			["name"] = "Flask of Supreme Power",
+		},
+		[18238] = {
+			["at"] = 225,
+			["line"] = 185,
+			["name"] = "Spotted Yellowtail",
+		},
+		[18239] = {
+			["at"] = 225,
+			["line"] = 185,
+			["name"] = "Cooked Glossy Mightfish",
+		},
+		[18240] = {
+			["at"] = 240,
+			["line"] = 185,
+			["name"] = "Grilled Squid",
+		},
+		[18241] = {
+			["at"] = 225,
+			["line"] = 185,
+			["name"] = "Filet of Redgill",
+		},
+		[18242] = {
+			["at"] = 240,
+			["line"] = 185,
+			["name"] = "Hot Smoked Bass",
+		},
+		[18243] = {
+			["at"] = 250,
+			["line"] = 185,
+			["name"] = "Nightfin Soup",
+		},
+		[18244] = {
+			["at"] = 250,
+			["line"] = 185,
+			["name"] = "Poached Sunscale Salmon",
+		},
+		[18245] = {
+			["at"] = 275,
+			["line"] = 185,
+			["name"] = "Lobster Stew",
+		},
+		[18246] = {
+			["at"] = 275,
+			["line"] = 185,
+			["name"] = "Mightfish Steak",
+		},
+		[18247] = {
+			["at"] = 275,
+			["line"] = 185,
+			["name"] = "Baked Salmon",
+		},
+		[18401] = {
+			["at"] = 210,
+			["line"] = 197,
+			["name"] = "Bolt of Runecloth",
+		},
+		[18402] = {
+			["at"] = 225,
+			["line"] = 197,
+			["name"] = "Runecloth Belt",
+		},
+		[18405] = {
+			["at"] = 215,
+			["line"] = 197,
+			["name"] = "Runecloth Bag",
+		},
+		[18406] = {
+			["at"] = 215,
+			["line"] = 197,
+			["name"] = "Runecloth Robe",
+		},
+		[18408] = {
+			["at"] = 215,
+			["line"] = 197,
+			["name"] = "Cindercloth Vest",
+		},
+		[18409] = {
+			["at"] = 220,
+			["line"] = 197,
+			["name"] = "Runecloth Cloak",
+		},
+		[18410] = {
+			["at"] = 220,
+			["line"] = 197,
+			["name"] = "Ghostweave Belt",
+		},
+		[18412] = {
+			["at"] = 225,
+			["line"] = 197,
+			["name"] = "Cindercloth Gloves",
+		},
+		[18413] = {
+			["at"] = 225,
+			["line"] = 197,
+			["name"] = "Ghostweave Gloves",
+		},
+		[18416] = {
+			["at"] = 225,
+			["line"] = 197,
+			["name"] = "Ghostweave Vest",
+		},
+		[18417] = {
+			["at"] = 230,
+			["line"] = 197,
+			["name"] = "Runecloth Gloves",
+		},
+		[18418] = {
+			["at"] = 230,
+			["line"] = 197,
+			["name"] = "Cindercloth Cloak",
+		},
+		[18419] = {
+			["at"] = 230,
+			["line"] = 197,
+			["name"] = "Felcloth Pants",
+		},
+		[18421] = {
+			["at"] = 230,
+			["line"] = 197,
+			["name"] = "Wizardweave Leggings",
+		},
+		[18423] = {
+			["at"] = 235,
+			["line"] = 197,
+			["name"] = "Runecloth Boots",
+		},
+		[18434] = {
+			["at"] = 235,
+			["line"] = 197,
+			["name"] = "Cindercloth Pants",
+		},
+		[18436] = {
+			["at"] = 245,
+			["line"] = 197,
+			["name"] = "Robe of Winter Night",
+		},
+		[18446] = {
+			["at"] = 255,
+			["line"] = 197,
+			["name"] = "Wizardweave Robe",
+		},
+		[18450] = {
+			["at"] = 260,
+			["line"] = 197,
+			["name"] = "Wizardweave Turban",
+		},
+		[18458] = {
+			["at"] = 295,
+			["line"] = 197,
+			["name"] = "Robe of the Void",
+		},
+		[18560] = {
+			["at"] = 230,
+			["line"] = 197,
+			["name"] = "Mooncloth",
+		},
+		[18629] = {
+			["at"] = 260,
+			["line"] = 129,
+			["name"] = "Runecloth Bandage",
+		},
+		[18630] = {
+			["at"] = 290,
+			["line"] = 129,
+			["name"] = "Heavy Runecloth Bandage",
+		},
+		[19047] = {
+			["at"] = 225,
+			["line"] = 165,
+			["name"] = "Cured Rugged Hide",
+		},
+		[19048] = {
+			["at"] = 255,
+			["line"] = 165,
+			["name"] = "Heavy Scorpid Bracers",
+		},
+		[19049] = {
+			["at"] = 235,
+			["line"] = 165,
+			["name"] = "Wicked Leather Gauntlets",
+		},
+		[19050] = {
+			["at"] = 235,
+			["line"] = 165,
+			["name"] = "Green Dragonscale Breastplate",
+		},
+		[19051] = {
+			["at"] = 240,
+			["line"] = 165,
+			["name"] = "Heavy Scorpid Vest",
+		},
+		[19052] = {
+			["at"] = 240,
+			["line"] = 165,
+			["name"] = "Wicked Leather Bracers",
+		},
+		[19053] = {
+			["at"] = 240,
+			["line"] = 165,
+			["name"] = "Chimeric Gloves",
+		},
+		[19058] = {
+			["at"] = 225,
+			["line"] = 165,
+			["name"] = "Rugged Armor Kit",
+		},
+		[19059] = {
+			["at"] = 245,
+			["line"] = 165,
+			["name"] = "Volcanic Leggings",
+		},
+		[19060] = {
+			["at"] = 245,
+			["line"] = 165,
+			["name"] = "Green Dragonscale Leggings",
+		},
+		[19061] = {
+			["at"] = 245,
+			["line"] = 165,
+			["name"] = "Living Shoulders",
+		},
+		[19062] = {
+			["at"] = 245,
+			["line"] = 165,
+			["name"] = "Ironfeather Shoulders",
+		},
+		[19064] = {
+			["at"] = 250,
+			["line"] = 165,
+			["name"] = "Heavy Scorpid Gauntlets",
+		},
+		[19065] = {
+			["at"] = 250,
+			["line"] = 165,
+			["name"] = "Runic Leather Bracers",
+		},
+		[19066] = {
+			["at"] = 250,
+			["line"] = 165,
+			["name"] = "Frostsaber Boots",
+		},
+		[19067] = {
+			["at"] = 250,
+			["line"] = 165,
+			["name"] = "Stormshroud Pants",
+		},
+		[19071] = {
+			["at"] = 255,
+			["line"] = 165,
+			["name"] = "Wicked Leather Headband",
+		},
+		[19074] = {
+			["at"] = 260,
+			["line"] = 165,
+			["name"] = "Frostsaber Leggings",
+		},
+		[19075] = {
+			["at"] = 260,
+			["line"] = 165,
+			["name"] = "Heavy Scorpid Leggings",
+		},
+		[19077] = {
+			["at"] = 260,
+			["line"] = 165,
+			["name"] = "Blue Dragonscale Breastplate",
+		},
+		[19078] = {
+			["at"] = 260,
+			["line"] = 165,
+			["name"] = "Living Leggings",
+		},
+		[19079] = {
+			["at"] = 260,
+			["line"] = 165,
+			["name"] = "Stormshroud Armor",
+		},
+		[19082] = {
+			["at"] = 265,
+			["line"] = 165,
+			["name"] = "Runic Leather Headband",
+		},
+		[19084] = {
+			["at"] = 265,
+			["line"] = 165,
+			["name"] = "Devilsaur Gauntlets",
+		},
+		[19086] = {
+			["at"] = 265,
+			["line"] = 165,
+			["name"] = "Ironfeather Breastplate",
+		},
+		[19087] = {
+			["at"] = 270,
+			["line"] = 165,
+			["name"] = "Frostsaber Gloves",
+		},
+		[19088] = {
+			["at"] = 270,
+			["line"] = 165,
+			["name"] = "Heavy Scorpid Helm",
+		},
+		[19089] = {
+			["at"] = 270,
+			["line"] = 165,
+			["name"] = "Blue Dragonscale Shoulders",
+		},
+		[19090] = {
+			["at"] = 270,
+			["line"] = 165,
+			["name"] = "Stormshroud Shoulders",
+		},
+		[19095] = {
+			["at"] = 290,
+			["line"] = 165,
+			["name"] = "Living Breastplate",
+		},
+		[19097] = {
+			["at"] = 290,
+			["line"] = 165,
+			["name"] = "Devilsaur Leggings",
+		},
+		[19098] = {
+			["at"] = 280,
+			["line"] = 165,
+			["name"] = "Wicked Leather Armor",
+		},
+		[19100] = {
+			["at"] = 280,
+			["line"] = 165,
+			["name"] = "Heavy Scorpid Shoulders",
+		},
+		[19102] = {
+			["at"] = 285,
+			["line"] = 165,
+			["name"] = "Runic Leather Armor",
+		},
+		[19104] = {
+			["at"] = 290,
+			["line"] = 165,
+			["name"] = "Frostsaber Tunic",
+		},
+		[19567] = {
+			["at"] = 250,
+			["line"] = 202,
+			["name"] = "Salt Shaker",
+		},
+		[19666] = {
+			["at"] = 75,
+			["line"] = 164,
+			["name"] = "Silver Skeleton Key",
+		},
+		[19667] = {
+			["at"] = 125,
+			["line"] = 164,
+			["name"] = "Golden Skeleton Key",
+		},
+		[19668] = {
+			["at"] = 175,
+			["line"] = 164,
+			["name"] = "Truesilver Skeleton Key",
+		},
+		[19669] = {
+			["at"] = 250,
+			["line"] = 164,
+			["name"] = "Arcanite Skeleton Key",
+		},
+		[19788] = {
+			["at"] = 250,
+			["line"] = 202,
+			["name"] = "Dense Blasting Powder",
+		},
+		[19790] = {
+			["at"] = 260,
+			["line"] = 202,
+			["name"] = "Thorium Grenade",
+		},
+		[19791] = {
+			["at"] = 260,
+			["line"] = 202,
+			["name"] = "Thorium Widget",
+		},
+		[19794] = {
+			["at"] = 270,
+			["line"] = 202,
+			["name"] = "Spellpower Goggles Xtreme Plus",
+		},
+		[19795] = {
+			["at"] = 275,
+			["line"] = 202,
+			["name"] = "Thorium Tube",
+		},
+		[19814] = {
+			["at"] = 275,
+			["line"] = 202,
+			["name"] = "Masterwork Target Dummy",
+		},
+		[19815] = {
+			["at"] = 285,
+			["line"] = 202,
+			["name"] = "Delicate Arcanite Converter",
+		},
+		[19830] = {
+			["at"] = 300,
+			["line"] = 202,
+			["name"] = "Arcanite Dragonling",
+		},
+		[19833] = {
+			["at"] = 300,
+			["line"] = 202,
+			["name"] = "Flawless Arcanite Rifle",
+		},
+		[20008] = {
+			["at"] = 255,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Greater Intellect",
+		},
+		[20010] = {
+			["at"] = 295,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Superior Strength",
+		},
+		[20012] = {
+			["at"] = 270,
+			["line"] = 333,
+			["name"] = "Enchant Gloves - Greater Agility",
+		},
+		[20014] = {
+			["at"] = 265,
+			["line"] = 333,
+			["name"] = "Enchant Cloak - Greater Resistance",
+		},
+		[20015] = {
+			["at"] = 285,
+			["line"] = 333,
+			["name"] = "Enchant Cloak - Superior Defense",
+		},
+		[20016] = {
+			["at"] = 280,
+			["line"] = 333,
+			["name"] = "Enchant Shield - Superior Spirit",
+		},
+		[20017] = {
+			["at"] = 265,
+			["line"] = 333,
+			["name"] = "Enchant Shield - Greater Stamina",
+		},
+		[20026] = {
+			["at"] = 275,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Major Stamina",
+		},
+		[20028] = {
+			["at"] = 290,
+			["line"] = 333,
+			["name"] = "Enchant Chest - Major Intellect",
+		},
+		[20029] = {
+			["at"] = 285,
+			["line"] = 333,
+			["name"] = "Enchant Weapon - Icy Chill",
+		},
+		[20032] = {
+			["at"] = 300,
+			["line"] = 333,
+			["name"] = "Enchant Weapon - Lifestealing",
+		},
+		[20034] = {
+			["at"] = 300,
+			["line"] = 333,
+			["name"] = "Enchant Weapon - Crusader",
+		},
+		[20035] = {
+			["at"] = 300,
+			["line"] = 333,
+			["name"] = "Enchant 2H Weapon - Major Spirit",
+		},
+		[20051] = {
+			["at"] = 290,
+			["line"] = 333,
+			["name"] = "Runed Arcanite Rod",
+		},
+		[20201] = {
+			["at"] = 250,
+			["line"] = 164,
+			["name"] = "Arcanite Rod",
+		},
+		[20626] = {
+			["at"] = 225,
+			["line"] = 185,
+			["name"] = "Undermine Clam Chowder",
+		},
+		[20648] = {
+			["at"] = 75,
+			["line"] = 165,
+			["name"] = "Medium Leather",
+		},
+		[20649] = {
+			["at"] = 125,
+			["line"] = 165,
+			["name"] = "Heavy Leather",
+		},
+		[20650] = {
+			["at"] = 175,
+			["line"] = 165,
+			["name"] = "Thick Leather",
+		},
+		[20916] = {
+			["at"] = 175,
+			["line"] = 185,
+			["name"] = "Mithril Headed Trout",
+		},
+		[21175] = {
+			["at"] = 200,
+			["line"] = 185,
+			["name"] = "Spider Sausage",
+		},
+		[22331] = {
+			["at"] = 225,
+			["line"] = 165,
+			["name"] = "Rugged Leather",
+		},
+		[22480] = {
+			["at"] = 225,
+			["line"] = 185,
+			["name"] = "Tender Wolf Steak",
+		},
+		[22711] = {
+			["at"] = 175,
+			["line"] = 165,
+			["name"] = "Shadowskin Gloves",
+		},
+		[22761] = {
+			["at"] = 275,
+			["line"] = 185,
+			["name"] = "Runn Tum Tuber Surprise",
+		},
+		[22808] = {
+			["at"] = 215,
+			["line"] = 171,
+			["name"] = "Draught of Greater Water Breathing",
+		},
+		[23066] = {
+			["at"] = 150,
+			["line"] = 202,
+			["name"] = "Red Firework",
+		},
+		[23067] = {
+			["at"] = 150,
+			["line"] = 202,
+			["name"] = "Blue Firework",
+		},
+		[23068] = {
+			["at"] = 150,
+			["line"] = 202,
+			["name"] = "Green Firework",
+		},
+		[23069] = {
+			["at"] = 200,
+			["line"] = 202,
+			["name"] = "EZ-Thro Dynamite II",
+		},
+		[23070] = {
+			["at"] = 250,
+			["line"] = 202,
+			["name"] = "Dense Dynamite",
+		},
+		[23071] = {
+			["at"] = 260,
+			["line"] = 202,
+			["name"] = "Truesilver Transformer",
+		},
+		[23077] = {
+			["at"] = 260,
+			["line"] = 202,
+			["name"] = "Gyrofreeze Ice Reflector",
+		},
+		[23080] = {
+			["at"] = 275,
+			["line"] = 202,
+			["name"] = "Powerful Seaforium Charge",
+		},
+		[23190] = {
+			["at"] = 150,
+			["line"] = 165,
+			["name"] = "Heavy Leather Ball",
+		},
+		[23399] = {
+			["at"] = 130,
+			["line"] = 165,
+			["name"] = "Barbaric Bracers",
+		},
+		[23507] = {
+			["at"] = 250,
+			["line"] = 202,
+			["name"] = "Snake Burst Firework",
+		},
+		[24418] = {
+			["at"] = 150,
+			["line"] = 185,
+			["name"] = "Heavy Crocolisk Stew",
+		},
+		[24940] = {
+			["at"] = 75,
+			["line"] = 165,
+			["name"] = "Black Whelp Tunic",
+		},
+		[25124] = {
+			["at"] = 45,
+			["line"] = 333,
+			["name"] = "Minor Wizard Oil",
+		},
+		[25125] = {
+			["at"] = 150,
+			["line"] = 333,
+			["name"] = "Minor Mana Oil",
+		},
+		[25126] = {
+			["at"] = 200,
+			["line"] = 333,
+			["name"] = "Lesser Wizard Oil",
+		},
+		[25704] = {
+			["at"] = 80,
+			["line"] = 185,
+			["name"] = "Smoked Sagefish",
+		},
+		[25954] = {
+			["at"] = 175,
+			["line"] = 185,
+			["name"] = "Sagefish Delight",
+		},
+		[26085] = {
+			["at"] = 215,
+			["line"] = 197,
+			["name"] = "Soul Pouch",
+		},
+		[26277] = {
+			["at"] = 250,
+			["line"] = 171,
+			["name"] = "Elixir of Holy Power",
+		},
+		[27658] = {
+			["at"] = 190,
+			["line"] = 197,
+			["name"] = "Enchanted Mageweave Pouch",
+		},
+		[424641] = {
+			["at"] = 135,
+			["line"] = 202,
+			["name"] = "Shredder Autosalvage Unit",
+		},
+		[1229504] = {
+			["at"] = 20,
+			["line"] = 197,
+			["name"] = "Faction Banner",
+		},
+		[1229517] = {
+			["at"] = 20,
+			["line"] = 393,
+			["name"] = "Camp Chair",
+		},
+		[1229705] = {
+			["at"] = 20,
+			["line"] = 182,
+			["name"] = "Incense Candle",
+		},
+		[1230161] = {
+			["at"] = 20,
+			["line"] = 186,
+			["name"] = "Lodestone",
+		},
+		[1230564] = {
+			["at"] = 20,
+			["line"] = 171,
+			["name"] = "Mana Well",
+		},
+		[1231583] = {
+			["at"] = 250,
+			["line"] = 171,
+			["name"] = "Major Discolored Healing Potion",
+		},
+		[1244431] = {
+			["at"] = 1,
+			["line"] = 129,
+			["name"] = "Minor Healing Potion",
+		},
+		[1244432] = {
+			["at"] = 55,
+			["line"] = 129,
+			["name"] = "Lesser Healing Potion",
+		},
+		[1244433] = {
+			["at"] = 110,
+			["line"] = 129,
+			["name"] = "Healing Potion",
+		},
+		[1244434] = {
+			["at"] = 175,
+			["line"] = 129,
+			["name"] = "Greater Healing Potion",
+		},
+		[1244435] = {
+			["at"] = 230,
+			["line"] = 129,
+			["name"] = "Superior Healing Potion",
+		},
+		[1244645] = {
+			["at"] = 85,
+			["line"] = 171,
+			["name"] = "Lesser Discolored Healing Potion",
+		},
+		[1244646] = {
+			["at"] = 135,
+			["line"] = 171,
+			["name"] = "Discolored Healing Potion",
+		},
+		[1244647] = {
+			["at"] = 175,
+			["line"] = 171,
+			["name"] = "Greater Discolored Healing Potion",
+		},
+		[1244648] = {
+			["at"] = 230,
+			["line"] = 171,
+			["name"] = "Superior Discolored Healing Potion",
+		},
+		[1248459] = {
+			["at"] = 90,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Minor Healing Power",
+		},
+		[1248460] = {
+			["at"] = 140,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Lesser Agility",
+		},
+		[1248461] = {
+			["at"] = 185,
+			["line"] = 333,
+			["name"] = "Twisted Nether Wand",
+		},
+		[1248498] = {
+			["at"] = 205,
+			["line"] = 333,
+			["name"] = "Enchant Bracer - Lesser Healing Power",
+		},
+		[1248510] = {
+			["at"] = 210,
+			["line"] = 333,
+			["name"] = "Enchant 2H Weapon - Lesser Agility",
+		},
+		[1248511] = {
+			["at"] = 220,
+			["line"] = 333,
+			["name"] = "Enchant 2H Weapon - Lesser Strength",
+		},
+		[1249630] = {
+			["at"] = 40,
+			["line"] = 171,
+			["name"] = "Cerulean Dye",
+		},
+		[1249631] = {
+			["at"] = 120,
+			["line"] = 171,
+			["name"] = "Magenta Dye",
+		},
+		[1249632] = {
+			["at"] = 215,
+			["line"] = 171,
+			["name"] = "Viridian Dye",
+		},
+		[1249633] = {
+			["at"] = 40,
+			["line"] = 171,
+			["name"] = "Sulfuric Acid",
+		},
+		[1249634] = {
+			["at"] = 120,
+			["line"] = 202,
+			["name"] = "Sandpaper",
+		},
+		[1249637] = {
+			["at"] = 275,
+			["line"] = 186,
+			["name"] = "Smelt Azerothium",
+		},
+		[1249957] = {
+			["at"] = 25,
+			["line"] = 185,
+			["name"] = "Peace Tea",
+		},
+		[1249958] = {
+			["at"] = 100,
+			["line"] = 185,
+			["name"] = "Royal Tea",
+		},
+		[1249959] = {
+			["at"] = 125,
+			["line"] = 185,
+			["name"] = "Root Tea",
+		},
+		[1249960] = {
+			["at"] = 180,
+			["line"] = 185,
+			["name"] = "Triage Tea",
+		},
+		[1250142] = {
+			["at"] = 225,
+			["line"] = 185,
+			["name"] = "Savory Stag Sliders",
+		},
+		[1250151] = {
+			["at"] = 175,
+			["line"] = 185,
+			["name"] = "Bear Brisket",
+		},
+		[1250153] = {
+			["at"] = 225,
+			["line"] = 185,
+			["name"] = "Raptor Rouladen",
+		},
+		[1250156] = {
+			["at"] = 25,
+			["line"] = 185,
+			["name"] = "Tasty Raptor Bites",
+		},
+		[1250157] = {
+			["at"] = 75,
+			["line"] = 185,
+			["name"] = "Breakfast Omelette",
+		},
+		[1250781] = {
+			["at"] = 145,
+			["line"] = 171,
+			["name"] = "Cleric's Elixir",
+		},
+		[1250795] = {
+			["at"] = 115,
+			["line"] = 171,
+			["name"] = "Elixir of Spirit",
+		},
+		[1250802] = {
+			["at"] = 135,
+			["line"] = 171,
+			["name"] = "Elixir of Intellect",
+		},
+		[1251732] = {
+			["at"] = 185,
+			["line"] = 171,
+			["name"] = "Greater Spellblasting Potion",
+		},
+		[1251738] = {
+			["at"] = 190,
+			["line"] = 171,
+			["name"] = "Greater Frenzy Potion",
+		},
+		[1251744] = {
+			["at"] = 180,
+			["line"] = 171,
+			["name"] = "Greater Mender's Potion",
+		},
+		[1252229] = {
+			["at"] = 35,
+			["line"] = 164,
+			["name"] = "Gemmed Copper Boots",
+		},
+		[1252230] = {
+			["at"] = 35,
+			["line"] = 164,
+			["name"] = "Strange Copper Boots",
+		},
+		[1252231] = {
+			["at"] = 35,
+			["line"] = 164,
+			["name"] = "Glowing Copper Boots",
+		},
+		[1252237] = {
+			["at"] = 80,
+			["line"] = 164,
+			["name"] = "Veteran's Chain Shirt",
+		},
+		[1252239] = {
+			["at"] = 80,
+			["line"] = 164,
+			["name"] = "Protector's Chain Shirt",
+		},
+		[1252240] = {
+			["at"] = 80,
+			["line"] = 164,
+			["name"] = "Acolyte's Chain Shirt",
+		},
+		[1252241] = {
+			["at"] = 80,
+			["line"] = 164,
+			["name"] = "Crusader's Chain Shirt",
+		},
+		[1252242] = {
+			["at"] = 95,
+			["line"] = 164,
+			["name"] = "Veteran's Chain Leggings",
+		},
+		[1252243] = {
+			["at"] = 95,
+			["line"] = 164,
+			["name"] = "Guard's Chain Leggings",
+		},
+		[1252244] = {
+			["at"] = 95,
+			["line"] = 164,
+			["name"] = "Protector's Chain Leggings",
+		},
+		[1252245] = {
+			["at"] = 95,
+			["line"] = 164,
+			["name"] = "Acolyte's Chain Leggings",
+		},
+		[1252246] = {
+			["at"] = 95,
+			["line"] = 164,
+			["name"] = "Crusader's Chain Leggings",
+		},
+		[1252247] = {
+			["at"] = 125,
+			["line"] = 164,
+			["name"] = "Veteran's Chain Helm",
+		},
+		[1252248] = {
+			["at"] = 125,
+			["line"] = 164,
+			["name"] = "Guard's Chain Helm",
+		},
+		[1252249] = {
+			["at"] = 125,
+			["line"] = 164,
+			["name"] = "Protector's Chain Helm",
+		},
+		[1252250] = {
+			["at"] = 125,
+			["line"] = 164,
+			["name"] = "Acolyte's Chain Helm",
+		},
+		[1252251] = {
+			["at"] = 125,
+			["line"] = 164,
+			["name"] = "Crusader's Chain Helm",
+		},
+		[1252282] = {
+			["at"] = 145,
+			["line"] = 164,
+			["name"] = "Hard Gold Cuirass",
+		},
+		[1252283] = {
+			["at"] = 150,
+			["line"] = 164,
+			["name"] = "Hard Gold Boots",
+		},
+		[1252284] = {
+			["at"] = 160,
+			["line"] = 164,
+			["name"] = "Hard Gold Bracers",
+		},
+		[1252285] = {
+			["at"] = 165,
+			["line"] = 164,
+			["name"] = "Hard Gold Leggings",
+		},
+		[1252286] = {
+			["at"] = 170,
+			["line"] = 164,
+			["name"] = "Hard Gold Coif",
+		},
+		[1252287] = {
+			["at"] = 175,
+			["line"] = 164,
+			["name"] = "Hard Gold Gauntlet",
+		},
+		[1252288] = {
+			["at"] = 175,
+			["line"] = 164,
+			["name"] = "Hard Gold Pauldrons",
+		},
+		[1252289] = {
+			["at"] = 195,
+			["line"] = 164,
+			["name"] = "Shining Mithril Breastplate",
+		},
+		[1252291] = {
+			["at"] = 200,
+			["line"] = 164,
+			["name"] = "Shining Mithril Boots",
+		},
+		[1252292] = {
+			["at"] = 215,
+			["line"] = 164,
+			["name"] = "Shining Mithril Helm",
+		},
+		[1252294] = {
+			["at"] = 220,
+			["line"] = 164,
+			["name"] = "Shining Mithril Gauntlet",
+		},
+		[1252338] = {
+			["at"] = 255,
+			["line"] = 164,
+			["name"] = "Imperial Plate Gauntlets",
+		},
+		[1252339] = {
+			["at"] = 255,
+			["line"] = 164,
+			["name"] = "Blessed Plate Bracers",
+		},
+		[1252352] = {
+			["at"] = 95,
+			["line"] = 164,
+			["name"] = "Bronze Dory",
+		},
+		[1252353] = {
+			["at"] = 130,
+			["line"] = 164,
+			["name"] = "Iron Fists",
+		},
+		[1252354] = {
+			["at"] = 160,
+			["line"] = 164,
+			["name"] = "Steel Spear",
+		},
+		[1252355] = {
+			["at"] = 165,
+			["line"] = 164,
+			["name"] = "Iron Morningstar",
+		},
+		[1252356] = {
+			["at"] = 180,
+			["line"] = 164,
+			["name"] = "Mithril Shortsword",
+		},
+		[1252358] = {
+			["at"] = 195,
+			["line"] = 164,
+			["name"] = "Mithril Claws",
+		},
+		[1252360] = {
+			["at"] = 210,
+			["line"] = 164,
+			["name"] = "Mithril Stiletto",
+		},
+		[1252361] = {
+			["at"] = 215,
+			["line"] = 164,
+			["name"] = "Charged Mithril Battleaxe",
+		},
+		[1252566] = {
+			["at"] = 85,
+			["line"] = 185,
+			["name"] = "Savory Whimsyfin Delight",
+		},
+		[1254965] = {
+			["at"] = 235,
+			["line"] = 165,
+			["name"] = "Forceful Rugged Armor Kit",
+		},
+		[1254979] = {
+			["at"] = 255,
+			["line"] = 165,
+			["name"] = "Heavy Scorpid Boots",
+		},
+		[1255028] = {
+			["at"] = 260,
+			["line"] = 165,
+			["name"] = "Wicked Leather Boots",
+		},
+		[1255036] = {
+			["at"] = 250,
+			["line"] = 165,
+			["name"] = "Mender's Leather Gauntlets",
+		},
+		[1255041] = {
+			["at"] = 240,
+			["line"] = 165,
+			["name"] = "Blue Suede Gloves",
+		},
+		[1255042] = {
+			["at"] = 240,
+			["line"] = 165,
+			["name"] = "Tooled Leather Boots",
+		},
+		[1255048] = {
+			["at"] = 235,
+			["line"] = 165,
+			["name"] = "Blue Suede Shoes",
+		},
+		[1255064] = {
+			["at"] = 200,
+			["line"] = 165,
+			["name"] = "Prowler's Leather Shoes",
+		},
+		[1255074] = {
+			["at"] = 185,
+			["line"] = 165,
+			["name"] = "Mystic Thick Armor Kit",
+		},
+		[1255075] = {
+			["at"] = 150,
+			["line"] = 165,
+			["name"] = "Mender's Leather Belt",
+		},
+		[1255076] = {
+			["at"] = 150,
+			["line"] = 165,
+			["name"] = "Skycaller's Leather Belt",
+		},
+		[1255077] = {
+			["at"] = 150,
+			["line"] = 165,
+			["name"] = "Skirmisher's Leather Belt",
+		},
+		[1255078] = {
+			["at"] = 150,
+			["line"] = 165,
+			["name"] = "Warden's Leather Belt",
+		},
+		[1255079] = {
+			["at"] = 150,
+			["line"] = 165,
+			["name"] = "Stalker's Leather Belt",
+		},
+		[1255080] = {
+			["at"] = 150,
+			["line"] = 165,
+			["name"] = "Skulker's Leather Belt",
+		},
+		[1255081] = {
+			["at"] = 150,
+			["line"] = 165,
+			["name"] = "Prowler's Leather Belt",
+		},
+		[1255088] = {
+			["at"] = 125,
+			["line"] = 165,
+			["name"] = "Wisdom's Leather Helm",
+		},
+		[1255089] = {
+			["at"] = 125,
+			["line"] = 165,
+			["name"] = "Stormrider's Leather Helm",
+		},
+		[1255090] = {
+			["at"] = 125,
+			["line"] = 165,
+			["name"] = "Totemic Leather Helm",
+		},
+		[1255091] = {
+			["at"] = 125,
+			["line"] = 165,
+			["name"] = "Defender's Leather Helm",
+		},
+		[1255092] = {
+			["at"] = 125,
+			["line"] = 165,
+			["name"] = "Trapper's Leather Helm",
+		},
+		[1255093] = {
+			["at"] = 125,
+			["line"] = 165,
+			["name"] = "Brawler's Leather Helm",
+		},
+		[1255095] = {
+			["at"] = 135,
+			["line"] = 165,
+			["name"] = "Forceful Heavy Armor Kit",
+		},
+		[1255096] = {
+			["at"] = 135,
+			["line"] = 165,
+			["name"] = "Mystic Heavy Armor Kit",
+		},
+		[1255109] = {
+			["at"] = 100,
+			["line"] = 165,
+			["name"] = "Brawler's Leather Hood",
+		},
+		[1255123] = {
+			["at"] = 80,
+			["line"] = 165,
+			["name"] = "Forceful Medium Armor Kit",
+		},
+		[1255124] = {
+			["at"] = 80,
+			["line"] = 165,
+			["name"] = "Mystic Medium Armor Kit",
+		},
+		[1255143] = {
+			["at"] = 35,
+			["line"] = 165,
+			["name"] = "Moonglow Boots",
+		},
+		[1255144] = {
+			["at"] = 35,
+			["line"] = 165,
+			["name"] = "Murloc Scale Shoes",
+		},
+		[1255145] = {
+			["at"] = 35,
+			["line"] = 165,
+			["name"] = "Dark Leather Boots",
+		},
+		[1255146] = {
+			["at"] = 35,
+			["line"] = 165,
+			["name"] = "Black Whelp Slippers",
+		},
+		[1257013] = {
+			["at"] = 5,
+			["line"] = 197,
+			["name"] = "Linen Reagent Bag",
+		},
+		[1257017] = {
+			["at"] = 70,
+			["line"] = 197,
+			["name"] = "Woolen Reagent Bag",
+		},
+		[1257368] = {
+			["at"] = 35,
+			["line"] = 197,
+			["name"] = "Novice Arcanist's Sash",
+		},
+		[1257369] = {
+			["at"] = 35,
+			["line"] = 197,
+			["name"] = "Novice Ardent's Sash",
+		},
+		[1257412] = {
+			["at"] = 125,
+			["line"] = 197,
+			["name"] = "Silk Reagent Bag",
+		},
+		[1257425] = {
+			["at"] = 140,
+			["line"] = 197,
+			["name"] = "Earthen Leggings",
+		},
+		[1257426] = {
+			["at"] = 150,
+			["line"] = 197,
+			["name"] = "Gilded Slippers",
+		},
+		[1257427] = {
+			["at"] = 150,
+			["line"] = 197,
+			["name"] = "Frothing Slippers",
+		},
+		[1257428] = {
+			["at"] = 150,
+			["line"] = 197,
+			["name"] = "Fiery Slippers",
+		},
+		[1257429] = {
+			["at"] = 150,
+			["line"] = 197,
+			["name"] = "Black Slippers",
+		},
+		[1257430] = {
+			["at"] = 150,
+			["line"] = 197,
+			["name"] = "Golden Slippers",
+		},
+		[1257431] = {
+			["at"] = 150,
+			["line"] = 197,
+			["name"] = "Radiant Slippers",
+		},
+		[1257433] = {
+			["at"] = 150,
+			["line"] = 197,
+			["name"] = "Earthen Silk Hood",
+		},
+		[1257434] = {
+			["at"] = 160,
+			["line"] = 197,
+			["name"] = "Earthen Silk Gloves",
+		},
+		[1257435] = {
+			["at"] = 165,
+			["line"] = 197,
+			["name"] = "Earthen Silk Cuffs",
+		},
+		[1257436] = {
+			["at"] = 165,
+			["line"] = 197,
+			["name"] = "Gilded Handwraps",
+		},
+		[1257442] = {
+			["at"] = 170,
+			["line"] = 197,
+			["name"] = "Earthen Silk Shoulders",
+		},
+		[1257464] = {
+			["at"] = 215,
+			["line"] = 197,
+			["name"] = "Earthenweave Cord",
+		},
+		[1257486] = {
+			["at"] = 250,
+			["line"] = 197,
+			["name"] = "Earthenweave Vest",
+		},
+		[1259341] = {
+			["at"] = 230,
+			["line"] = 129,
+			["name"] = "Potent Anti-Venom",
+		},
+		[1259342] = {
+			["at"] = 90,
+			["line"] = 129,
+			["name"] = "Simple Poultice",
+		},
+		[1259343] = {
+			["at"] = 160,
+			["line"] = 129,
+			["name"] = "Clever Poultice",
+		},
+		[1259344] = {
+			["at"] = 225,
+			["line"] = 129,
+			["name"] = "Superior Poultice",
+		},
+		[1259347] = {
+			["at"] = 120,
+			["line"] = 129,
+			["name"] = "Woolen Tourniquet",
+		},
+		[1259348] = {
+			["at"] = 220,
+			["line"] = 129,
+			["name"] = "Leather Tourniquet",
+		},
+		[1259349] = {
+			["at"] = 280,
+			["line"] = 129,
+			["name"] = "Surgical Tourniquet",
+		},
+		[1262978] = {
+			["at"] = 140,
+			["line"] = 185,
+			["name"] = "Cookie's Feast",
+		},
+		[1262982] = {
+			["at"] = 300,
+			["line"] = 393,
+			["name"] = "Trapper's Workbench",
+		},
+		[1262985] = {
+			["at"] = 140,
+			["line"] = 393,
+			["name"] = "Field Guide",
+		},
+		[1262990] = {
+			["at"] = 140,
+			["line"] = 356,
+			["name"] = "Fishing Rack",
+		},
+		[1262996] = {
+			["at"] = 140,
+			["line"] = 129,
+			["name"] = "Toxin Study",
+		},
+		[1263031] = {
+			["at"] = 140,
+			["line"] = 165,
+			["name"] = "Tanning Rack",
+		},
+		[1263034] = {
+			["at"] = 140,
+			["line"] = 202,
+			["name"] = "Repair Bot",
+		},
+		[1266910] = {
+			["at"] = 145,
+			["line"] = 202,
+			["name"] = "SAF-T Bronze Bomb",
+		},
+		[1266911] = {
+			["at"] = 150,
+			["line"] = 202,
+			["name"] = "SAF-T Jumbo Dynamite",
+		},
+		[1266918] = {
+			["at"] = 215,
+			["line"] = 202,
+			["name"] = "SAF-T Bomb",
+		},
+		[1283400] = {
+			["at"] = 90,
+			["line"] = 185,
+			["name"] = "Journeyman Campfire",
+		},
+		[1286792] = {
+			["at"] = 190,
+			["line"] = 202,
+			["name"] = "Centaur Banner Deployment Device",
+		},
+		[1286796] = {
+			["at"] = 140,
+			["line"] = 202,
+			["name"] = "Hoof-Shaped Foot Pedal",
+		},
+		[1293088] = {
+			["at"] = 125,
+			["line"] = 202,
+			["name"] = "9-60 Battery Pack",
+		},
+		[1297120] = {
+			["at"] = 285,
+			["line"] = 197,
+			["name"] = "Venomspew Gloves",
+		},
+		[1297121] = {
+			["at"] = 290,
+			["line"] = 197,
+			["name"] = "Venomspew Cord",
+		},
+		[1297122] = {
+			["at"] = 295,
+			["line"] = 197,
+			["name"] = "Venomspew Footpads",
+		},
+		[1297123] = {
+			["at"] = 285,
+			["line"] = 197,
+			["name"] = "Swarmtender's Gloves",
+		},
+		[1297124] = {
+			["at"] = 290,
+			["line"] = 197,
+			["name"] = "Swarmtender's Cord",
+		},
+		[1297125] = {
+			["at"] = 295,
+			["line"] = 197,
+			["name"] = "Swarmtender's Footpads",
+		},
+		[1297138] = {
+			["at"] = 285,
+			["line"] = 164,
+			["name"] = "Goregasher Grips",
+		},
+		[1297139] = {
+			["at"] = 290,
+			["line"] = 164,
+			["name"] = "Goregasher Support",
+		},
+		[1297140] = {
+			["at"] = 295,
+			["line"] = 164,
+			["name"] = "Goregasher Stompers",
+		},
+		[1297141] = {
+			["at"] = 285,
+			["line"] = 164,
+			["name"] = "Clutchlord's Grips",
+		},
+		[1297142] = {
+			["at"] = 290,
+			["line"] = 164,
+			["name"] = "Clutchlord's Support",
+		},
+		[1297143] = {
+			["at"] = 295,
+			["line"] = 164,
+			["name"] = "Clutchlord's Stompers",
+		},
+		[1301421] = {
+			["at"] = 60,
+			["line"] = 164,
+			["name"] = "Cloudy Skyforged Chainmail",
+		},
+		[1301422] = {
+			["at"] = 50,
+			["line"] = 164,
+			["name"] = "Cloudy Skyforged Wristguards",
+		},
+		[1301423] = {
+			["at"] = 55,
+			["line"] = 164,
+			["name"] = "Cloudy Skyforged Gauntlets",
+		},
+		[1301424] = {
+			["at"] = 50,
+			["line"] = 164,
+			["name"] = "Cloudy Skyforged Chain",
+		},
+		[1301425] = {
+			["at"] = 60,
+			["line"] = 164,
+			["name"] = "Cloudy Skyforged Legguards",
+		},
+		[1301426] = {
+			["at"] = 55,
+			["line"] = 164,
+			["name"] = "Cloudy Skyforged Greaves",
+		},
+		[1301427] = {
+			["at"] = 60,
+			["line"] = 165,
+			["name"] = "Cloudy Gustwoven Harness",
+		},
+		[1301428] = {
+			["at"] = 50,
+			["line"] = 165,
+			["name"] = "Cloudy Gustwoven Bracers",
+		},
+		[1301429] = {
+			["at"] = 55,
+			["line"] = 165,
+			["name"] = "Cloudy Gustwoven Gloves",
+		},
+		[1301430] = {
+			["at"] = 50,
+			["line"] = 165,
+			["name"] = "Cloudy Gustwoven Belt",
+		},
+		[1301431] = {
+			["at"] = 60,
+			["line"] = 165,
+			["name"] = "Cloudy Gustwoven Trousers",
+		},
+		[1301432] = {
+			["at"] = 55,
+			["line"] = 165,
+			["name"] = "Cloudy Gustwoven Boots",
+		},
+		[1301433] = {
+			["at"] = 60,
+			["line"] = 165,
+			["name"] = "Cloudy Windraveled Jerkin",
+		},
+		[1301434] = {
+			["at"] = 50,
+			["line"] = 165,
+			["name"] = "Cloudy Windraveled Armguards",
+		},
+		[1301435] = {
+			["at"] = 55,
+			["line"] = 165,
+			["name"] = "Cloudy Windraveled Mitts",
+		},
+		[1301436] = {
+			["at"] = 50,
+			["line"] = 165,
+			["name"] = "Cloudy Windraveled Strap",
+		},
+		[1301437] = {
+			["at"] = 60,
+			["line"] = 165,
+			["name"] = "Cloudy Windraveled Pants",
+		},
+		[1301438] = {
+			["at"] = 55,
+			["line"] = 165,
+			["name"] = "Cloudy Windraveled Footwraps",
+		},
+		[1301439] = {
+			["at"] = 60,
+			["line"] = 197,
+			["name"] = "Cloudy Stormsewn Vest",
+		},
+		[1301440] = {
+			["at"] = 50,
+			["line"] = 197,
+			["name"] = "Cloudy Stormsewn Cuffs",
+		},
+		[1301441] = {
+			["at"] = 55,
+			["line"] = 197,
+			["name"] = "Cloudy Stormsewn Handwraps",
+		},
+		[1301442] = {
+			["at"] = 50,
+			["line"] = 197,
+			["name"] = "Cloudy Stormsewn Cord",
+		},
+		[1301443] = {
+			["at"] = 60,
+			["line"] = 197,
+			["name"] = "Cloudy Stormsewn Leggings",
+		},
+		[1301444] = {
+			["at"] = 55,
+			["line"] = 197,
+			["name"] = "Cloudy Stormsewn Shoes",
+		},
+		[1301445] = {
+			["at"] = 60,
+			["line"] = 164,
+			["name"] = "Azure Skyforged Chainmail",
+		},
+		[1301446] = {
+			["at"] = 50,
+			["line"] = 164,
+			["name"] = "Azure Skyforged Wristguards",
+		},
+		[1301447] = {
+			["at"] = 55,
+			["line"] = 164,
+			["name"] = "Azure Skyforged Gauntlets",
+		},
+		[1301448] = {
+			["at"] = 50,
+			["line"] = 164,
+			["name"] = "Azure Skyforged Chain",
+		},
+		[1301449] = {
+			["at"] = 60,
+			["line"] = 164,
+			["name"] = "Azure Skyforged Legguards",
+		},
+		[1301450] = {
+			["at"] = 55,
+			["line"] = 164,
+			["name"] = "Azure Skyforged Greaves",
+		},
+		[1301451] = {
+			["at"] = 60,
+			["line"] = 165,
+			["name"] = "Azure Gustwoven Harness",
+		},
+		[1301452] = {
+			["at"] = 50,
+			["line"] = 165,
+			["name"] = "Azure Gustwoven Bracers",
+		},
+		[1301453] = {
+			["at"] = 55,
+			["line"] = 165,
+			["name"] = "Azure Gustwoven Gloves",
+		},
+		[1301454] = {
+			["at"] = 50,
+			["line"] = 165,
+			["name"] = "Azure Gustwoven Belt",
+		},
+		[1301455] = {
+			["at"] = 60,
+			["line"] = 165,
+			["name"] = "Azure Gustwoven Trousers",
+		},
+		[1301456] = {
+			["at"] = 55,
+			["line"] = 165,
+			["name"] = "Azure Gustwoven Boots",
+		},
+		[1301457] = {
+			["at"] = 60,
+			["line"] = 165,
+			["name"] = "Azure Windraveled Jerkin",
+		},
+		[1301458] = {
+			["at"] = 50,
+			["line"] = 165,
+			["name"] = "Azure Windraveled Armguards",
+		},
+		[1301459] = {
+			["at"] = 55,
+			["line"] = 165,
+			["name"] = "Azure Windraveled Mitts",
+		},
+		[1301460] = {
+			["at"] = 50,
+			["line"] = 165,
+			["name"] = "Azure Windraveled Strap",
+		},
+		[1301461] = {
+			["at"] = 60,
+			["line"] = 165,
+			["name"] = "Azure Windraveled Pants",
+		},
+		[1301462] = {
+			["at"] = 55,
+			["line"] = 165,
+			["name"] = "Azure Windraveled Footwraps",
+		},
+		[1301463] = {
+			["at"] = 60,
+			["line"] = 197,
+			["name"] = "Azure Stormsewn Vest",
+		},
+		[1301464] = {
+			["at"] = 50,
+			["line"] = 197,
+			["name"] = "Azure Stormsewn Cuffs",
+		},
+		[1301465] = {
+			["at"] = 55,
+			["line"] = 197,
+			["name"] = "Azure Stormsewn Handwraps",
+		},
+		[1301466] = {
+			["at"] = 50,
+			["line"] = 197,
+			["name"] = "Azure Stormsewn Cord",
+		},
+		[1301468] = {
+			["at"] = 60,
+			["line"] = 197,
+			["name"] = "Azure Stormsewn Leggings",
+		},
+		[1301469] = {
+			["at"] = 55,
+			["line"] = 197,
+			["name"] = "Azure Stormsewn Shoes",
+		},
+		[1301526] = {
+			["at"] = 175,
+			["line"] = 164,
+			["name"] = "Cloudy Skyforged Helm",
+		},
+		[1301527] = {
+			["at"] = 175,
+			["line"] = 164,
+			["name"] = "Cloudy Skyforged Pauldrons",
+		},
+		[1301528] = {
+			["at"] = 175,
+			["line"] = 165,
+			["name"] = "Cloudy Gustwoven Hood",
+		},
+		[1301529] = {
+			["at"] = 175,
+			["line"] = 165,
+			["name"] = "Cloudy Gustwoven Spaulders",
+		},
+		[1301530] = {
+			["at"] = 175,
+			["line"] = 165,
+			["name"] = "Cloudy Windraveled Cover",
+		},
+		[1301531] = {
+			["at"] = 175,
+			["line"] = 165,
+			["name"] = "Cloudy Windraveled Drapes",
+		},
+		[1301532] = {
+			["at"] = 175,
+			["line"] = 197,
+			["name"] = "Cloudy Stormsewn Cowl",
+		},
+		[1301533] = {
+			["at"] = 175,
+			["line"] = 197,
+			["name"] = "Cloudy Stormsewn Epaulets",
+		},
+		[1301534] = {
+			["at"] = 175,
+			["line"] = 164,
+			["name"] = "Azure Skyforged Helm",
+		},
+		[1301535] = {
+			["at"] = 175,
+			["line"] = 164,
+			["name"] = "Azure Skyforged Pauldrons",
+		},
+		[1301536] = {
+			["at"] = 175,
+			["line"] = 165,
+			["name"] = "Azure Gustwoven Hood",
+		},
+		[1301537] = {
+			["at"] = 175,
+			["line"] = 165,
+			["name"] = "Azure Gustwoven Spaulders",
+		},
+		[1301538] = {
+			["at"] = 175,
+			["line"] = 165,
+			["name"] = "Azure Windraveled Cover",
+		},
+		[1301539] = {
+			["at"] = 175,
+			["line"] = 165,
+			["name"] = "Azure Windraveled Drapes",
+		},
+		[1301540] = {
+			["at"] = 175,
+			["line"] = 197,
+			["name"] = "Azure Stormsewn Cowl",
+		},
+		[1301541] = {
+			["at"] = 175,
+			["line"] = 197,
+			["name"] = "Azure Stormsewn Epaulets",
+		},
+		[1302161] = {
+			["at"] = 65,
+			["line"] = 202,
+			["name"] = "Harvester Override Signalcaster",
+		},
+		[1302604] = {
+			["at"] = 30,
+			["line"] = 165,
+			["name"] = "Light Leather Reagent Bag",
+		},
+		[1306126] = {
+			["at"] = 300,
+			["line"] = 186,
+			["name"] = "Smelt Heavy Thorium",
+		},
+		[1319313] = {
+			["at"] = 225,
+			["line"] = 185,
+			["name"] = "Plated Armorfish",
+		},
+	},
 	["tiers"] = {
 		{
 			["maxSkill"] = 75,

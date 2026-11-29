@@ -10,8 +10,10 @@ from BaseClasses import Location
 from . import ids
 from .data_loader import (
     MAX_GOAL_LEVEL,
+    RECIPE_SOURCE_OPTION_KEYS,
     GameData,
     ProfessionTier,
+    RecipeSource,
     level_location_name,
     load_game_data,
     profession_location_name,
@@ -34,6 +36,7 @@ class LocationKind(Enum):
     DISCOVERY = "discovery"
     REPUTATION = "reputation"
     PVP = "pvp"
+    RECIPE = "recipe"
 
 
 @dataclass(frozen=True)
@@ -47,7 +50,7 @@ class LocationSpec:
     level: int = 0
     skill_line_id: int = 0
     skill: int = 0
-    native: int = 0  # native id of the extra categories: encounter id, area id, faction*10+standing, pvp id
+    native: int = 0  # native id of the extra categories: encounter id, area id, faction*10+standing, pvp id, spell id
 
 
 class WoWForeverLocation(Location):
@@ -78,6 +81,8 @@ def build_location_name_to_id(data: GameData) -> dict[str, int]:
         table[reputation.location_name] = ids.location_id(ids.LocCat.REPUTATION, reputation.native_id)
     for milestone in data.pvp_milestones:
         table[milestone.location_name] = ids.location_id(ids.LocCat.PVP, milestone.pvp_id)
+    for recipe in data.recipes:
+        table[recipe.location_name] = ids.location_id(ids.LocCat.RECIPE, recipe.spell_id)
     return table
 
 
@@ -113,9 +118,34 @@ def sample_by_weight(candidates: Sequence[_T], weight: int, rng: random.Random |
     return [candidates[index] for index in sorted(rng.sample(range(len(candidates)), count))]
 
 
+def eligible_recipe_sources(data: GameData, spell_id: int, content_release: int, faction: str,
+                            allowed_zone_ids: frozenset[int], goal_level: int,
+                            source_keys: frozenset[str]) -> tuple[RecipeSource, ...]:
+    """The ways to learn a recipe that a seed with these settings allows: the source kind is in ``source_keys``, and
+    the faction, release, zone (or instance, with its entrance zone and level) fit. The selection and the rule both
+    use this, so a recipe is in a seed exactly when it can be learned there."""
+    eligible = []
+    for source in data.recipe_sources_by_spell.get(spell_id, ()):
+        if (RECIPE_SOURCE_OPTION_KEYS[source.source] not in source_keys or source.release > content_release
+                or source.faction not in (faction, "both")
+                or (source.ui_map_id and source.ui_map_id not in allowed_zone_ids)):
+            continue
+        if source.instance_id:
+            instance = data.instances_by_id[source.instance_id]
+            if not (instance.release <= content_release and instance.faction in (faction, "both")
+                    and instance.min_level <= goal_level and instance.entrance_ui_map_id in allowed_zone_ids):
+                continue
+        eligible.append(source)
+    return tuple(eligible)
+
+
 def _extra_category_specs(content_release: int, faction: str, allowed_zone_ids: frozenset[int],
-                          data: GameData, goal_level: int) -> dict[str, list[LocationSpec]]:
-    """Every location of the extra categories this release, faction and zone set allows, in data order."""
+                          data: GameData, goal_level: int, *, profession_ids: frozenset[int] = frozenset(),
+                          recipe_sources: frozenset[str] = frozenset(), top_skill: int = 0,
+                          starting_skills: Mapping[int, int] | None = None) -> dict[str, list[LocationSpec]]:
+    """Every location of the extra categories this release, faction and zone set allows, in data order. Recipes
+    are those of the seed's professions, learnable above the starting skill and up to ``top_skill``."""
+    starting_skills = starting_skills or {}
     def usable(release: int) -> bool:
         return release <= content_release
 
@@ -143,7 +173,15 @@ def _extra_category_specs(content_release: int, faction: str, allowed_zone_ids: 
         LocationSpec(milestone.location_name, ids.location_id(ids.LocCat.PVP, milestone.pvp_id),
                      CHARACTER_REGION, LocationKind.PVP, native=milestone.pvp_id)
         for milestone in data.pvp_milestones if usable(milestone.release) and milestone.required_level <= goal_level]
-    return {"boss": bosses, "discovery": discoveries, "reputation": reputations, "pvp": pvp}
+    recipes = [
+        LocationSpec(recipe.location_name, ids.location_id(ids.LocCat.RECIPE, recipe.spell_id), CHARACTER_REGION,
+                     LocationKind.RECIPE, native=recipe.spell_id)
+        for recipe in data.recipes
+        if (recipe.skill_line_id in profession_ids and usable(recipe.release)
+            and starting_skills.get(recipe.skill_line_id, 0) < recipe.learned_at <= top_skill
+            and eligible_recipe_sources(data, recipe.spell_id, content_release, faction, allowed_zone_ids,
+                                        goal_level, recipe_sources))]
+    return {"boss": bosses, "discovery": discoveries, "reputation": reputations, "pvp": pvp, "recipe": recipes}
 
 
 def select_locations(
@@ -163,17 +201,19 @@ def select_locations(
     starting_skills: Mapping[int, int] | None = None,
     goal_skill_line_ids: frozenset[int] = frozenset(),
     goal_skill: int = 0,
+    recipe_sources: frozenset[str] = frozenset(),
 ) -> list[LocationSpec]:
     """Locations of one seed (all filtered by release and faction), without the event location.
 
     ``quest_weight`` is the percentage of the eligible quests to include. ``category_weights`` holds the extra
-    categories (boss, discovery, reputation, pvp) that are on, each with the percentage of its eligible locations
-    to include. Sampling uses ``rng`` (quests first); absent categories add nothing. Nothing that needs a level
-    above ``goal_level`` is included.
+    categories (boss, discovery, reputation, pvp, recipe) that are on, each with the percentage of its eligible
+    locations to include. Sampling uses ``rng`` (quests first); absent categories add nothing. Nothing that needs a
+    level above ``goal_level`` is included.
 
     A character that already has ``starting_level`` and ``starting_skills`` (skill line id -> skill) gets no
     level or skill checks it can never fire, and no quests below its level (it cannot turn those in again).
-    The goal professions (``goal_skill_line_ids``) always get a check at ``goal_skill``, on or off the step."""
+    The goal professions (``goal_skill_line_ids``) always get a check at ``goal_skill``, on or off the step.
+    Recipe checks come from the source kinds in ``recipe_sources``."""
     data = data or load_game_data()
     starting_skills = starting_skills or {}
     quest_specs = [
@@ -202,7 +242,9 @@ def select_locations(
                 ids.location_id(ids.LocCat.PROFESSION_SKILL, native), CHARACTER_REGION,
                 LocationKind.PROFESSION_SKILL, skill_line_id=profession.skill_line_id, skill=skill))
     if category_weights:
-        eligible = _extra_category_specs(content_release, faction, allowed_zone_ids, data, goal_level)
+        eligible = _extra_category_specs(
+            content_release, faction, allowed_zone_ids, data, goal_level, profession_ids=profession_ids,
+            recipe_sources=recipe_sources, top_skill=top_skill, starting_skills=starting_skills)
         for category, candidates in eligible.items():
             if category in category_weights:
                 specs.extend(sample_by_weight(candidates, category_weights[category], rng))

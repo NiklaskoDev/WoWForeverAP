@@ -5,7 +5,7 @@
 
 Outputs:
   addon/WoWForeverAP/Data/Generated.lua   ns.Data: zones, quests, bosses, areas, factions, pvp, professions, tiers,
-                                          fillers, care package, goal
+                                          recipes, fillers, care package, goal
   addon/spec/fixtures/ids.lua             id cases computed by ids.py, which the Lua spec compares against Ids.lua
   addon/spec/fixtures/inbox_from_client.lua  an Inbox.lua exactly as the client writes it, which the Lua spec loads
   apworld/wow_forever/docs/en_World of Warcraft Forever.md  only the "Item reference" section between the generated
@@ -74,6 +74,8 @@ def build_generated(data: "data_loader.GameData") -> str:
         "factions": {reputation.faction_id: reputation.name for reputation in data.reputations},
         "pvp": {milestone.pvp_id: {"kind": milestone.kind, "param": milestone.param, "name": milestone.name}
                 for milestone in data.pvp_milestones},
+        "recipes": {recipe.spell_id: {"line": recipe.skill_line_id, "name": recipe.name, "at": recipe.learned_at}
+                    for recipe in data.recipes},
         "fillers": {item.native_id: {"name": item.name, "release": item.release}
                     for item in data.misc_items if item.kind == "filler"},
         "carePackageItemId": ids.item_id(data.care_package.category, data.care_package.native_id),

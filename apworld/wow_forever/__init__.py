@@ -10,7 +10,15 @@ from worlds.AutoWorld import WebWorld, World
 from worlds.LauncherComponents import Component, Type, components, launch
 
 from . import items, locations, regions, rules
-from .data_loader import GameData, Profession, ProfessionMaterial, ProfessionTier, Zone, load_game_data
+from .data_loader import (
+    GameData,
+    Profession,
+    ProfessionMaterial,
+    ProfessionTier,
+    RecipeSource,
+    Zone,
+    load_game_data,
+)
 from .descriptions import build_item_descriptions
 from .items import CARE_PACKAGE_ITEM_NAME, FILLER_ITEM_NAME, GAME_NAME, ITEM_NAME_TO_ID, ITEM_TABLE, WoWForeverItem
 from .locations import LocationSpec, build_location_name_to_id
@@ -60,7 +68,7 @@ class WoWForeverWorld(World):
     """
     World of Warcraft: Forever as an honor-system multiworld. Zones and profession tiers are the items;
     quest turn-ins, character levels and profession skill milestones are the checks, plus optional dungeon bosses,
-    map-area discoveries, reputation standings and PvP milestones. Reach the goal level to win.
+    map-area discoveries, reputation standings, PvP milestones and learned recipes. Reach the goal level to win.
     """
 
     game = GAME_NAME
@@ -94,6 +102,7 @@ class WoWForeverWorld(World):
     allowed_tiers: tuple[ProfessionTier, ...]
     bracket_zone_ids: dict[int, tuple[int, ...]]
     location_specs: list[LocationSpec]
+    recipe_sources_by_spell: dict[int, tuple[RecipeSource, ...]]
 
     def generate_early(self) -> None:
         self.data = load_game_data()
@@ -119,8 +128,20 @@ class WoWForeverWorld(World):
             self.options.level_milestone_step.value, self.options.profession_milestone_step.value, self.data,
             category_weights(self.options), self.random, self.options.quest_weight.value,
             goal_level=self.goal_level, starting_level=self.starting_level, starting_skills=self.starting_skills,
-            goal_skill_line_ids=self.goal_skill_line_ids, goal_skill=self.goal_skill)
+            goal_skill_line_ids=self.goal_skill_line_ids, goal_skill=self.goal_skill,
+            recipe_sources=frozenset(self.options.recipe_sources.value))
+        self.recipe_sources_by_spell = self._recipe_sources_by_spell()
         self.goal_location_ids = self._goal_location_ids()
+
+    def _recipe_sources_by_spell(self) -> dict[int, tuple[RecipeSource, ...]]:
+        """The ways to learn every recipe of the seed (what selected it), for the access rules."""
+        allowed_zone_ids = frozenset(zone.ui_map_id for zone in self.allowed_zones)
+        source_keys = frozenset(self.options.recipe_sources.value)
+        return {
+            spec.native: locations.eligible_recipe_sources(
+                self.data, spec.native, self.content_release, self.faction, allowed_zone_ids, self.goal_level,
+                source_keys)
+            for spec in self.location_specs if spec.kind is locations.LocationKind.RECIPE}
 
     def _set_goal_and_start(self) -> None:
         """Goal kind, goal professions and what the linked character already has; invalid combinations are

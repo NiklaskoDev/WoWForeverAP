@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from Options import Choice, DefaultOnToggle, OptionCounter, OptionSet, PerGameCommonOptions, Range, Toggle
 
-from .data_loader import MAX_GOAL_LEVEL, load_game_data
+from .data_loader import MAX_GOAL_LEVEL, RECIPE_SOURCE_OPTION_KEYS, load_game_data
 
 _DATA = load_game_data()
 RANDOM_START_ZONE = 0  # no ui_map_id is 0, so zone options can use their own id as value
@@ -276,12 +276,36 @@ class PvpWeight(Range):
     default = 100
 
 
+class RecipeChecks(Toggle):
+    """Learning a recipe of one of your professions is a check (from a trainer, a vendor or a fixed drop, see
+    Recipe Sources). Only recipes learned after the character was linked count."""
+    display_name = "Recipe Checks"
+
+
+class RecipeWeight(Range):
+    """Percentage of the eligible recipes that are checks (at least one when any are eligible). There can be
+    hundreds of eligible recipes, so only a quarter is included by default."""
+    display_name = "Recipe Weight"
+    range_start = 1
+    range_end = 100
+    default = 25
+
+
+class RecipeSources(OptionSet):
+    """Where a recipe can be learned to count: trainer, vendor, and drop (a fixed drop of a zone creature,
+    treasure or dungeon boss; drops can take hours). World drops, quests and reputation rewards never count."""
+    display_name = "Recipe Sources"
+    valid_keys = frozenset(RECIPE_SOURCE_OPTION_KEYS.values())
+    default = frozenset({"trainer", "vendor"})
+
+
 # Category key (slot data, location selection) -> names of its toggle and weight in WoWForeverOptions.
 CATEGORY_OPTIONS = {
     "boss": ("boss_checks", "boss_weight"),
     "discovery": ("discovery_checks", "discovery_weight"),
     "reputation": ("reputation_checks", "reputation_weight"),
     "pvp": ("pvp_checks", "pvp_weight"),
+    "recipe": ("recipe_checks", "recipe_weight"),  # last: sampling follows this order, so older seeds stay the same
 }
 
 
@@ -317,6 +341,9 @@ class WoWForeverOptions(PerGameCommonOptions):
     reputation_weight: ReputationWeight
     pvp_checks: PvpChecks
     pvp_weight: PvpWeight
+    recipe_checks: RecipeChecks
+    recipe_weight: RecipeWeight
+    recipe_sources: RecipeSources
 
 
 def primary_limit(options: WoWForeverOptions) -> int | None:
