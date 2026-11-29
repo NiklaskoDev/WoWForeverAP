@@ -1,6 +1,6 @@
 # 023 — hotfix: a late-linked character activates the slot's old traps
 
-Status: draft
+Status: implemented (in-game check pending)
 Version: none. This fixes plan 018 before it ships, so it goes out with 018 in the next minor release. `VERSION` stays 0.3.2.
 Gate (fix only · no API/format change · no migration or new dependency · ≤ 3 source files · no critical decision): holds. Two source files change. The fix reuses the existing `traps.cursor` field, so the format does not change. The behaviour was decided by the programmer on 2026-11-29.
 
@@ -58,3 +58,4 @@ Decisions for the programmer: none. On 2026-11-29 the programmer decided that a 
 Follow-ups:
 - A slot whose trap state already exists keeps its cursor when a character links. So when the only linked character unlinks and later links again, it gets the traps the slot received while nobody was linked. This follows the decision to keep state that already exists unchanged. Changing it is a separate behaviour question.
 - `Notify.newItems` still lists the earlier trap items among the received items at the first login (`seenItemCount = 0` at link). This was the behaviour before traps existed and only affects the display.
+- Review notes (accepted, minor): the failed-link guard test covers only the faction-mismatch return, not `LINK_BAD_SLOT` / `LINK_ALREADY` (the call sits after all of them). A slot record whose `traps` value is damaged is repaired with cursor 0 by `storedState`, so a relink replays the earlier traps; this follows the keep-existing-state rule. `main_spec.lua` has no trap case for the login refresh (`Main.lua:22`), which this fix does not change; `traps_spec.lua` "refresh" covers it.
