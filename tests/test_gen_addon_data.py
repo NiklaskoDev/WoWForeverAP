@@ -49,6 +49,9 @@ def test_generated_tables_match_the_csv_data():
                                      "release": 1}
     assert tables["quests"] == {quest.quest_id: quest.zone_ui_map_id for quest in data.quests}
     assert set(tables["quests"].values()) <= set(tables["zones"])
+    assert tables["questNames"] == {quest.quest_id: quest.name for quest in data.quests}
+    assert tables["questNames"][783] == "A Threat Within"
+    assert set(tables["questNames"]) == set(tables["quests"])
     assert tables["professions"][171] == {"key": "alchemy", "name": "Alchemy", "kind": "primary", "release": 1}
     assert [tier["maxSkill"] for tier in tables["tiers"]] == [75, 150, 225, 300]
     # the parser turns a table keyed exactly 1..n into a list

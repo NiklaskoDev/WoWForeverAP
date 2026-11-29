@@ -4,8 +4,8 @@
     python tools/gen_addon_data.py --check   exit 1 when a generated file is out of date (CI)
 
 Outputs:
-  addon/WoWForeverAP/Data/Generated.lua   ns.Data: zones, quests, bosses, areas, factions, pvp, professions, tiers,
-                                          recipes, fillers, traps, care package, goal
+  addon/WoWForeverAP/Data/Generated.lua   ns.Data: zones, quests, quest names, bosses, areas, factions, pvp,
+                                          professions, tiers, recipes, fillers, traps, care package, goal
   addon/spec/fixtures/ids.lua             id cases computed by ids.py, which the Lua spec compares against Ids.lua
   addon/spec/fixtures/inbox_from_client.lua  an Inbox.lua exactly as the client writes it, which the Lua spec loads
   apworld/wow_forever/docs/en_World of Warcraft Forever.md  only the "Item reference" section between the generated
@@ -54,6 +54,7 @@ def build_generated(data: "data_loader.GameData") -> str:
             for zone in data.zones
         },
         "quests": {quest.quest_id: quest.zone_ui_map_id for quest in data.quests},
+        "questNames": {quest.quest_id: quest.name for quest in data.quests},
         "professions": {
             profession.skill_line_id: {"key": profession.key, "name": profession.name,
                                        "kind": profession.kind, "release": profession.release}

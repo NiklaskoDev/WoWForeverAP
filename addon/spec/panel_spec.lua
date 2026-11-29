@@ -140,9 +140,9 @@ describe("Panel", function()
             })
             local listed = texts(rows("checks"))
             assert.same({
-                "Elwynn Forest - start zone (2 open)", "Quest 7", "Quest 783",
-                "Dun Morogh - unlocked (1 open)", "Quest 170",
-                "Mulgore - not in your seed (1 open)", "Quest 747",
+                "Elwynn Forest - start zone (2 open)", "Kobold Camp Cleanup", "A Threat Within",
+                "Dun Morogh - unlocked (1 open)", "A New Threat",
+                "Mulgore - not in your seed (1 open)", "The Hunt Begins",
                 "Character", "Levels: 5, 6",
             }, listed)
         end)
@@ -168,7 +168,7 @@ describe("Panel", function()
                 checked = { [questLocation(7)] = true },
             })
             db.slots[SLOT] = { outbox = { { kind = "check", id = questLocation(15), char = game.guid, t = 1 } } }
-            assert.same({ "Elwynn Forest - start zone (1 open)", "Quest 18" }, texts(rows("checks")))
+            assert.same({ "Elwynn Forest - start zone (1 open)", "Brotherhood of Thieves" }, texts(rows("checks")))
         end)
 
         it("names the next step when nothing is open", function()
@@ -206,7 +206,7 @@ describe("Panel", function()
                 [areaLocation(18)] = true, [areaLocation(57)] = true,
             } })
             assert.same({
-                "Elwynn Forest - start zone (3 open)", "Quest 783", "Areas: Crystal Lake, Fargodeep Mine",
+                "Elwynn Forest - start zone (3 open)", "A Threat Within", "Areas: Crystal Lake, Fargodeep Mine",
                 "Westfall - unlocked (1 open)", "Test Mines: Boss A",
             }, texts(rows("checks")))
         end)
@@ -451,7 +451,7 @@ describe("Panel", function()
         it("shows the checks of a linked character and switches tabs", function()
             link({ items = items({ zoneItem(DUN_MOROGH) }), locations = { [questLocation(7)] = true } })
             ns.Panel.toggle()
-            assert.same({ "Elwynn Forest - start zone (1 open)", "Quest 7" }, texts(shownRows()))
+            assert.same({ "Elwynn Forest - start zone (1 open)", "Kobold Camp Cleanup" }, texts(shownRows()))
             ns.Panel.create().TabButtons[2].scripts.OnClick()
             assert.same({ "Zone: Dun Morogh (from Ben)" }, texts(shownRows()))
             assert.equals(2, ns.Panel.create().selectedTab)
@@ -482,7 +482,7 @@ describe("Panel", function()
             local frame = ns.Panel.create()
             frame.LinkButton.scripts.OnClick()
             assert.equals(SLOT, db.characters[game.guid].slotKey)
-            assert.same({ "Elwynn Forest - start zone (1 open)", "Quest 7" }, texts(shownRows()))
+            assert.same({ "Elwynn Forest - start zone (1 open)", "Kobold Camp Cleanup" }, texts(shownRows()))
             assert.is_false(frame.LinkButton:IsShown())
         end)
 
@@ -561,9 +561,9 @@ describe("Panel", function()
                 end
             end
 
-            it("shows the numbered label first, then the title once the game has loaded it", function()
+            it("shows the English name first, then the localised title once the game has loaded it", function()
                 ns.Panel.toggle()
-                assert.equals("Quest 784", shownRows()[2].text)
+                assert.equals("Vanquish the Betrayers", shownRows()[2].text)
                 assert.same({ 784 }, requests)
                 titles[784] = "Lazy Peons"
                 ns.Events.dispatch("QUEST_DATA_LOAD_RESULT", 784, true)
@@ -596,7 +596,7 @@ describe("Panel", function()
                 ns.Events.dispatch("QUEST_DATA_LOAD_RESULT", 784, false)
                 ns.Events.dispatch("QUEST_DATA_LOAD_RESULT", 999, true)
                 assert.same({}, timers)
-                assert.equals("Quest 784", shownRows()[2].text)
+                assert.equals("Vanquish the Betrayers", shownRows()[2].text)
             end)
 
             it("does nothing while the window is closed", function()

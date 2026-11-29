@@ -66,7 +66,7 @@ describe("Detection", function()
             linkedCharacter({ questId(783) })
             ns.Events.dispatch("QUEST_TURNED_IN", 783, 100, 50)
             assert.same({ questId(783) }, outboxIds())
-            assert.equals(ns.L.CHECK_RECORDED:format(ns.L.QUEST_FMT:format(783)), Env.chatText(game)[1])
+            assert.equals(ns.L.CHECK_RECORDED:format("A Threat Within"), Env.chatText(game)[1])
             assert.equals(ns.L.UNSYNCED:format(1), Env.chatText(game)[2])
         end)
 

@@ -88,6 +88,17 @@ describe("Addon package", function()
             end
         end)
 
+        it("names every quest, with the same ids as the quest-to-zone table", function()
+            assert.is_true(next(Data.questNames) ~= nil)
+            for questId in pairs(Data.quests) do
+                assert.is_not_nil(Data.questNames[questId], "quest " .. questId)
+            end
+            for questId, name in pairs(Data.questNames) do
+                assert.is_not_nil(Data.quests[questId], "quest " .. questId)
+                assert.is_true(type(name) == "string" and name ~= "", "quest " .. questId)
+            end
+        end)
+
         it("keeps zone level ranges ordered", function()
             for zoneId, zone in pairs(Data.zones) do
                 assert.is_true(zone.min <= zone.max, tostring(zoneId))

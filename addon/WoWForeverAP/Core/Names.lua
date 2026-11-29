@@ -52,12 +52,14 @@ function Names.isRequested(questId)
     return requested[questId] == true
 end
 
+--- The game's title; else, while the client loads it, the generated English name; else the numbered label.
 function Names.quest(questId)
     local title = C_QuestLog and present(tryCall(C_QuestLog.GetTitleForQuestID, questId))
-    if not title then
-        requestQuestData(questId)
+    if title then
+        return title
     end
-    return title or ns.L.QUEST_FMT:format(questId)
+    requestQuestData(questId)
+    return present(ns.Data.questNames[questId]) or ns.L.QUEST_FMT:format(questId)
 end
 
 --- Boss kill, "Instance: Boss": the client has no localised boss names, so the generated English names stand.
