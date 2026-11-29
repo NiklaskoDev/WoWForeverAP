@@ -8882,6 +8882,29 @@ ns.Data = {
 			["requiredLevel"] = 35,
 		},
 	},
+	["traps"] = {
+		[1] = {
+			["ends"] = "level",
+			["key"] = "grounded",
+			["minutes"] = 60,
+			["name"] = "Grounded Trap",
+			["release"] = 1,
+		},
+		[2] = {
+			["ends"] = "timer",
+			["key"] = "hearth_lock",
+			["minutes"] = 30,
+			["name"] = "Hearthstone Lock Trap",
+			["release"] = 1,
+		},
+		[3] = {
+			["ends"] = "timer",
+			["key"] = "flight_ban",
+			["minutes"] = 30,
+			["name"] = "Flight Ban Trap",
+			["release"] = 1,
+		},
+	},
 	["zones"] = {
 		[1411] = {
 			["faction"] = "horde",

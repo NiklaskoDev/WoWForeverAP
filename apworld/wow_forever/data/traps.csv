@@ -1,0 +1,6 @@
+# Trap items (plan 018): honor-system prompts, never enforced. Native ids are ours, permanent once released.
+# ends: level = until the next character level, at most `minutes` of play; timer = `minutes` of play.
+native_id,key,name,ends,minutes,release
+1,grounded,Grounded Trap,level,60,1
+2,hearth_lock,Hearthstone Lock Trap,timer,30,1
+3,flight_ban,Flight Ban Trap,timer,30,1

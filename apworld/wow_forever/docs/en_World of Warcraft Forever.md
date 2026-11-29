@@ -12,7 +12,8 @@ as many characters as you like, but every zone and every profession tier is **lo
 unlocks it arrives. What you do in the game sends out checks.
 
 - **Items:** a zone unlock for every zone of your faction, and one *Progressive* item per profession (each
-  copy unlocks the next tier). Then the *Care Package* items (see below). Everything else is filler.
+  copy unlocks the next tier). Then the *Care Package* items and, when `trap_percentage` is above 0, trap items
+  (see below). Everything else is filler.
   The item reference below describes every item.
 - **Locations (checks):**
   - turning in a quest (a share of the quests your faction can do, set by `quest_weight`: 1-100 percent, default 25;
@@ -176,6 +177,31 @@ seed has fewer locations than items. In the game:
 
 The tool never moves gold or items. The count is only a reminder of what you agreed to.
 
+### Traps
+
+`trap_percentage` (default 0) turns that share of the filler items (*Traveler's Tale*) into trap items, rounded
+half up. 0 keeps the item pool exactly as before. A trap is an honor-system prompt: when it arrives the addon
+shows a red on-screen message, and while it is active it warns you if you break it. It never blocks, cancels or
+automates anything. The traps in the pool are drawn at random from the traps of your `content_release` (see the
+item reference).
+
+- **Grounded Trap:** no mount until your next character level, at most 60 minutes of play.
+- **Hearthstone Lock Trap:** no hearthstone for 30 minutes of play.
+- **Flight Ban Trap:** no flight paths for 30 minutes of play.
+
+How a trap behaves in the game:
+
+- **Time is play time.** Items only reach the game on a `/reload` or login, so a trap counts down only while a
+  character linked to the slot is logged in, starting when the addon first sees it. Logging out pauses it.
+- **Stacking.** Another copy of an active trap adds its duration (or one more level for a level trap), up to
+  three copies' worth. Different traps run side by side.
+- **Warnings.** While a trap is active the addon warns when you mount (Grounded), start a hearthstone cast
+  (Hearthstone Lock; toys that teleport you home are covered by the prompt only) or open the flight map
+  (Flight Ban).
+- **Several characters, one slot.** Each player's addon applies a trap on its own, so every player on the slot
+  gets it.
+- `/wfap traps` lists the active traps and the time left.
+
 ## Several characters, one slot
 
 Any number of characters can be linked to the same slot, on one account or on several accounts and PCs.
@@ -193,6 +219,8 @@ guide, nothing enforces them.
   paths, boats, the way to your next zone) is allowed.
 - **Start zone:** one start zone per seed is open. Characters of other races travel to it first.
 - **Locked profession tier:** do not train the tier before its *Progressive* item has arrived.
+- **Traps:** an active trap (see Traps) asks you not to mount, use the hearthstone or take flight paths for a
+  while. The addon warns, it cannot stop you.
 - **Economy windows:** when you open the Auction House, a mailbox, the trade window or a guild or account bank
   that your seed does not allow, the addon shows a warning. It cannot stop you: keeping to it is up to you.
 - No gold, items or services are created for you by this tool. Items you receive are unlocks, not goods.
@@ -307,6 +335,16 @@ The logic level is the character level the logic needs for skill checks up to th
 |---|---|
 | Traveler's Tale | Filler: it unlocks nothing. It fills the locations left over after the unlocks and the Care Package items. |
 | Care Package | Allows one pull from a main character: up to care_package_gold gold or care_package_stacks stacks of materials, as set in your options (care_packages sets how many are in the pool). The logic never needs it. In the game, /wfap care counts the ones received and used; the tool moves no gold or items. |
+
+### Traps
+
+Traps replace some of the filler items when trap_percentage is above 0. They are honor-system prompts: the addon announces a trap, counts its time while a linked character is logged in, and warns when you break it. It never blocks or cancels anything. A trap that ends at the next level also ends after its minutes of play, so a character that cannot level is not stuck.
+
+| Item | Ends | Minutes of play | Description | Release |
+|---|---|---|---|---|
+| Grounded Trap | until the next level | 60 | Trap (honor system): no mount until your next character level, at most 60 minutes of play. The addon announces it and warns when you mount; it blocks nothing. More copies of the same trap add time, up to three copies' worth. | Launch |
+| Hearthstone Lock Trap | timer | 30 | Trap (honor system): no hearthstone for 30 minutes of play. The addon announces it and warns when you start a hearthstone cast; it blocks nothing. More copies of the same trap add time, up to three copies' worth. | Launch |
+| Flight Ban Trap | timer | 30 | Trap (honor system): no flight paths for 30 minutes of play. The addon announces it and warns when you open the flight map; it blocks nothing. More copies of the same trap add time, up to three copies' worth. | Launch |
 
 <!-- END GENERATED: item reference -->
 

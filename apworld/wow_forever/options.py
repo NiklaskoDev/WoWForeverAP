@@ -299,6 +299,16 @@ class RecipeSources(OptionSet):
     default = frozenset({"trainer", "vendor"})
 
 
+class TrapPercentage(Range):
+    """Percentage of the filler items (Traveler's Tale) that become traps. A trap is an honor-system prompt in the
+    game, such as no mount until your next level or no hearthstone for 30 minutes of play. The addon only reminds
+    and warns; it never blocks anything. 0 keeps the item pool as before."""
+    display_name = "Trap Percentage"
+    range_start = 0
+    range_end = 100
+    default = 0
+
+
 # Category key (slot data, location selection) -> names of its toggle and weight in WoWForeverOptions.
 CATEGORY_OPTIONS = {
     "boss": ("boss_checks", "boss_weight"),
@@ -344,6 +354,7 @@ class WoWForeverOptions(PerGameCommonOptions):
     recipe_checks: RecipeChecks
     recipe_weight: RecipeWeight
     recipe_sources: RecipeSources
+    trap_percentage: TrapPercentage
 
 
 def primary_limit(options: WoWForeverOptions) -> int | None:

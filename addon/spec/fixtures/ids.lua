@@ -421,6 +421,36 @@ return {
 			["kind"] = "item",
 			["native"] = 9999999,
 		},
+		{
+			["category"] = 6,
+			["id"] = 5160000000,
+			["kind"] = "item",
+			["native"] = 0,
+		},
+		{
+			["category"] = 6,
+			["id"] = 5160000001,
+			["kind"] = "item",
+			["native"] = 1,
+		},
+		{
+			["category"] = 6,
+			["id"] = 5160000783,
+			["kind"] = "item",
+			["native"] = 783,
+		},
+		{
+			["category"] = 6,
+			["id"] = 5160001429,
+			["kind"] = "item",
+			["native"] = 1429,
+		},
+		{
+			["category"] = 6,
+			["id"] = 5169999999,
+			["kind"] = "item",
+			["native"] = 9999999,
+		},
 	},
 	["constants"] = {
 		["base"] = 5100000000,

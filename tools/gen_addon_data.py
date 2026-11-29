@@ -5,7 +5,7 @@
 
 Outputs:
   addon/WoWForeverAP/Data/Generated.lua   ns.Data: zones, quests, bosses, areas, factions, pvp, professions, tiers,
-                                          recipes, fillers, care package, goal
+                                          recipes, fillers, traps, care package, goal
   addon/spec/fixtures/ids.lua             id cases computed by ids.py, which the Lua spec compares against Ids.lua
   addon/spec/fixtures/inbox_from_client.lua  an Inbox.lua exactly as the client writes it, which the Lua spec loads
   apworld/wow_forever/docs/en_World of Warcraft Forever.md  only the "Item reference" section between the generated
@@ -78,6 +78,9 @@ def build_generated(data: "data_loader.GameData") -> str:
                     for recipe in data.recipes},
         "fillers": {item.native_id: {"name": item.name, "release": item.release}
                     for item in data.misc_items if item.kind == "filler"},
+        "traps": {trap.native_id: {"key": trap.key, "name": trap.name, "ends": trap.ends, "minutes": trap.minutes,
+                                   "release": trap.release}
+                  for trap in data.traps},
         "carePackageItemId": ids.item_id(data.care_package.category, data.care_package.native_id),
     }
     return HEADER + "local _, ns = ...\n" + _table_as_expression(tables, "ns.Data = ")
@@ -161,6 +164,8 @@ def build_guide_section(data: "data_loader.GameData") -> str:
     ]
     profession_rows = [(p.item_name, p.kind, descriptions.materials_summary(data, p)) for p in data.professions]
     other_rows = [(item.name, descriptions.misc_item_description(data, item)) for item in data.misc_items]
+    trap_rows = [(trap.name, "until the next level" if trap.ends == "level" else "timer", str(trap.minutes),
+                  descriptions.trap_description(trap), release_label[trap.release]) for trap in data.traps]
     lines = [
         'Generated from the game data, like the item descriptions of this world. The data is provisional (see '
         '"Unconfirmed content").',
@@ -189,6 +194,15 @@ def build_guide_section(data: "data_loader.GameData") -> str:
         "### Other items",
         "",
         *_table(("Item", "Description"), other_rows),
+        "",
+        "### Traps",
+        "",
+        "Traps replace some of the filler items when trap_percentage is above 0. They are honor-system prompts: the "
+        "addon announces a trap, counts its time while a linked character is logged in, and warns when you break "
+        "it. It never blocks or cancels anything. A trap that ends at the next level also ends after its minutes of "
+        "play, so a character that cannot level is not stuck.",
+        "",
+        *_table(("Item", "Ends", "Minutes of play", "Description", "Release"), trap_rows),
     ]
     return "\n".join(lines)
 

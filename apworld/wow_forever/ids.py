@@ -28,6 +28,7 @@ class ItemCat(IntEnum):
     FILLER = 3  # native: curated id (misc_items.csv)
     CARE_PACKAGE = 4  # reserved, plan 002: curated id
     DUNGEON_ACCESS = 5  # reserved: instance id
+    TRAP = 6  # native: curated id (traps.csv)
 
 
 PROFESSION_SKILL_FACTOR = 1000

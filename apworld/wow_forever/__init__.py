@@ -68,7 +68,8 @@ class WoWForeverWorld(World):
     """
     World of Warcraft: Forever as an honor-system multiworld. Zones and profession tiers are the items;
     quest turn-ins, character levels and profession skill milestones are the checks, plus optional dungeon bosses,
-    map-area discoveries, reputation standings, PvP milestones and learned recipes. Reach the goal level to win.
+    map-area discoveries, reputation standings, PvP milestones and learned recipes. Optional trap items turn some
+    filler into honor-system prompts. Reach the goal level to win.
     """
 
     game = GAME_NAME

@@ -644,3 +644,47 @@ def test_two_recipes_with_the_same_location_name_are_refused_until_one_has_a_suf
     assert error.value.file == "recipes.csv"
     other_profession = "2334,164,Elixir of Lesser Agility,150,1,"  # another profession: another location name
     assert parse_game_data(recipe_files([GOOD_RECIPE, other_profession], sources))
+
+
+# --- traps (plan 018) ---------------------------------------------------------------------------
+
+TRAP_HEADER = "native_id,key,name,ends,minutes,release\n"
+GROUNDED = "1,grounded,Grounded Trap,level,60,1"
+
+
+def test_shipped_traps_load_with_their_durations():
+    traps = {trap.key: trap for trap in load_game_data().traps}
+    assert (traps["grounded"].ends, traps["grounded"].minutes) == ("level", 60)
+    assert (traps["hearth_lock"].ends, traps["hearth_lock"].minutes) == ("timer", 30)
+    assert (traps["flight_ban"].ends, traps["flight_ban"].minutes) == ("timer", 30)
+
+
+def test_an_empty_traps_file_is_allowed():
+    assert parse_game_data(shipped(traps=TRAP_HEADER)).traps == ()
+
+
+@pytest.mark.parametrize(("row", "fragment"), [
+    ("1,other,Other Trap,timer,5,1", "duplicate native_id"),
+    ("9,grounded,Other Trap,timer,5,1", "duplicate key"),
+    ("9,Bad-Key,Other Trap,timer,5,1", "key must match"),
+    ("9,other,Other Trap,sometime,5,1", "ends must be one of level, timer"),
+    ("9,other,Other Trap,timer,0,1", "minutes must be 1..1440"),
+    ("9,other,Other Trap,timer,1441,1", "minutes must be 1..1440"),
+    ("9,other,Other Trap,timer,x,1", "minutes must be an integer"),
+    ("9,other,Other Trap,timer,5,7", "unknown release 7"),
+    ("10000000,other,Other Trap,timer,5,1", "out of range"),
+])
+def test_an_invalid_trap_row_names_the_file_and_line(row, fragment):
+    files = shipped(traps=f"{TRAP_HEADER}{GROUNDED}\n{row}\n")
+    assert_error(files, "traps.csv", 3, fragment)
+
+
+def test_the_longest_trap_is_a_day():
+    data = parse_game_data(shipped(traps=f"{TRAP_HEADER}9,other,Other Trap,timer,1440,1\n"))
+    assert data.traps[0].minutes == 1440
+
+
+def test_a_trap_name_may_not_clash_with_another_item():
+    files = shipped(traps=f"{TRAP_HEADER}9,other,Zone: Westfall,timer,5,1\n")
+    with pytest.raises(DataError, match="duplicate AP item name 'Zone: Westfall'"):
+        parse_game_data(files)
