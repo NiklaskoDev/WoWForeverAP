@@ -78,6 +78,25 @@ def test_generated_boss_table_follows_instances_and_encounters():
     assert generated_data()["bosses"] == {}  # the shipped data has no boss rows yet
 
 
+def test_generated_recipe_table_carries_line_name_and_learned_at_of_every_recipe():
+    data, tables = load_game_data(), generated_data()
+    assert set(tables["recipes"]) == {recipe.spell_id for recipe in data.recipes}
+    recipe = data.recipes[0]
+    assert tables["recipes"][recipe.spell_id] == {"line": recipe.skill_line_id, "name": recipe.name,
+                                                  "at": recipe.learned_at}
+    assert all(row["line"] in tables["professions"] for row in tables["recipes"].values())
+
+
+def test_generated_recipe_table_follows_the_recipe_files():
+    files = read_shipped_files()
+    files["recipes.csv"] = ("spell_id,skill_line_id,name,learned_at,release,name_suffix\n"
+                            '2333,171,Fixture "Elixir",140,1,\n')
+    files["recipe_sources.csv"] = "spell_id,source,ui_map_id,instance_id,faction,release\n2333,trainer,0,0,both,1\n"
+    text = gen.build_generated(parse_game_data(files))
+    tables = parse_assignments("DATA = " + text.split(DATA_PREFIX, 1)[1])["DATA"]
+    assert tables["recipes"] == {2333: {"line": 171, "name": 'Fixture "Elixir"', "at": 140}}
+
+
 def test_inbox_fixture_carries_the_category_switches():
     slot = parse_assignments(gen.build_inbox_fixture())["WoWForeverAP_Inbox"]["slots"]["AP_1234:Wow"]
     assert slot["options"]["categories"] == {"boss": True, "discovery": True, "reputation": False, "pvp": False}

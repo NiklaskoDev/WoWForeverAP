@@ -180,6 +180,20 @@ class TestRecipeOptions(GoalWorldBase):
                 self.assertBeatable(True)
 
 
+class TestGenericTestsWithRecipeChecksOn(WorldTestBase):
+    """Archipelago's generic fill and reachability tests, on a seed with every recipe source."""
+    game = GAME
+    options = {"faction": "alliance", "recipe_checks": True, "recipe_weight": 100,
+               "recipe_sources": ["trainer", "vendor", "drop"]}
+
+
+class TestGenericTestsWithRecipeChecksInASoloHordeSeed(WorldTestBase):
+    game = GAME
+    options = {"faction": "horde", "start_zone": "durotar", "profession_mode": "solo", "recipe_checks": True,
+               "recipe_weight": 50, "recipe_sources": ["trainer", "vendor"], "goal": "level_and_professions",
+               "goal_level": 40, "goal_profession_skill": 225}
+
+
 # --- selection ------------------------------------------------------------------------------------------------------
 
 class TestRecipeSelection(unittest.TestCase):

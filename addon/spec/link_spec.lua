@@ -226,6 +226,26 @@ describe("Link", function()
             assert.same({ rep = { [72] = 6 }, hk = 321, bgWins = {} }, db.characters[game.guid].baselines)
         end)
 
+        it("linkPlayer stores the seed recipes the character already knows as the recipe baseline", function()
+            local function recipe(id) return ns.Ids.locationId(ns.Ids.LocCat.RECIPE, id) end
+            _G.WoWForeverAP_Inbox = Env.inbox({ locations = { [recipe(2333)] = true, [recipe(2329)] = true } })
+            _G.C_SpellBook = { IsSpellKnown = function(spellId) return spellId == 2329 or spellId == 7183 end }
+            assert.is_true(Link.linkPlayer("S1:Wow"))
+            assert.same({ [2329] = true }, db.characters[game.guid].baselines.recipes)
+        end)
+
+        it("linkPlayer stores no recipe baseline when no API answers or the seed has no recipes", function()
+            local function recipe(id) return ns.Ids.locationId(ns.Ids.LocCat.RECIPE, id) end
+            _G.WoWForeverAP_Inbox = Env.inbox({ locations = { [recipe(2333)] = true } })
+            assert.is_true(Link.linkPlayer("S1:Wow"))
+            assert.is_nil(db.characters[game.guid].baselines.recipes)
+            Link.unlink(db, game.guid)
+            _G.WoWForeverAP_Inbox = slotInbox()
+            _G.C_SpellBook = { IsSpellKnown = function() return true end }
+            assert.is_true(Link.linkPlayer("S1:Wow"))
+            assert.is_nil(db.characters[game.guid].baselines.recipes)
+        end)
+
         it("linkPlayer still links when the reputation and PvP APIs are missing", function()
             local standing = ns.Ids.locationId(ns.Ids.LocCat.REPUTATION, 726)
             _G.WoWForeverAP_Inbox = Env.inbox({ locations = { [standing] = true } })

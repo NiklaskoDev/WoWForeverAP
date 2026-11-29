@@ -111,6 +111,16 @@ function Names.pvp(pvpId)
     return row.kind == "hk_total" and ns.L.PVP_HK_CHECK:format(row.param) or row.name
 end
 
+--- Recipe by spell id: the client's spell name, else the generated English name, else the id.
+function Names.recipe(spellId)
+    local name = C_Spell and present(tryCall(C_Spell.GetSpellName, spellId))
+    if name then
+        return name
+    end
+    local recipe = ns.Data.recipes[spellId]
+    return recipe and recipe.name or ns.L.RECIPE_FMT:format(spellId)
+end
+
 local decode = ns.Ids.tryDecode
 
 --- Display name of a location id.
@@ -131,6 +141,10 @@ function Names.location(locationId)
         return ns.L.REPUTATION_CHECK:format(Names.faction(math.floor(native / 10)), Names.standing(native % 10))
     elseif category == ns.Ids.LocCat.PVP then
         return Names.pvp(native)
+    elseif category == ns.Ids.LocCat.RECIPE then
+        local recipe = ns.Data.recipes[native]
+        return recipe and ns.L.RECIPE_CHECK:format(Names.profession(recipe.line), Names.recipe(native))
+            or Names.recipe(native)
     end
     return tostring(locationId)
 end

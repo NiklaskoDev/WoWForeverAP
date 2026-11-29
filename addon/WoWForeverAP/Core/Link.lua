@@ -30,9 +30,10 @@ function Link.loginAction(db, guid, inbox)
 end
 
 --- Links the character to the slot. `skills` maps skillLineID to the current rank, `baselines` is what the
---- character already had: `{ rep = { [factionID] = standing or false }, hk = honorable kills, bgWins = {} }`
---- (nil parts are fine). `false` in `rep` means the client did not report that faction at link time; it is
---- filled in on the first successful read. `bgWins` is different: not a snapshot but the running count of won
+--- character already had: `{ rep = { [factionID] = standing or false }, hk = honorable kills, bgWins = {},
+--- recipes = { [spellID] = true } }` (nil parts are fine; `recipes` is the seed recipes the character knows).
+--- `false` in `rep` means the client did not report that faction at link time; it is filled in on the first
+--- successful read. `bgWins` is different: not a snapshot but the running count of won
 --- battleground matches per map id since the link (starts empty). Progress before the link does not count.
 --- Returns true plus a list of warning messages, or false plus one error message.
 --- A message is { localeKey, formatArgs... }.
@@ -126,10 +127,12 @@ function Link.linkPlayer(slotKey)
     end
     local skills = ns.Professions.currentRanks() or {}
     local inbox = ns.Inbox.current()
+    local slot = ns.Inbox.slot(inbox, slotKey) or {}
     local baselines = {
-        rep = ns.Reputation.baseline(ns.Inbox.slot(inbox, slotKey) or {}),
+        rep = ns.Reputation.baseline(slot),
         hk = ns.PvP.honorableKills(),
         bgWins = {},
+        recipes = ns.Recipes.baseline(slot),
     }
     local ok, result = Link.link(ns.db, guid, slotKey, inbox, UnitLevel("player"), skills, time(), baselines)
     if not ok then

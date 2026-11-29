@@ -174,23 +174,47 @@ local function reputationRows(reputations)
     return rows
 end
 
+--- Display names of recipe spell ids, keeping their order (by skill, then id).
+local function sortedRecipeNames(spellIds)
+    local names = {}
+    for index, spellId in ipairs(spellIds) do
+        names[index] = ns.Names.recipe(spellId)
+    end
+    return names
+end
+
 local function characterRows(character)
     local rows = {}
     if #character.levels > 0 then
         local shown, all = compactList(character.levels)
         rows[#rows + 1] = row(ns.L.CHECKS_LEVELS:format(shown), { indent = true, tooltip = { all } })
     end
-    local skillLineIds = {}
-    for skillLineId in pairs(character.professions) do
-        skillLineIds[#skillLineIds + 1] = skillLineId
+    local skillLineIds, listed = {}, {}
+    for _, byLine in ipairs({ character.professions, character.recipes }) do
+        for skillLineId in pairs(byLine) do
+            if not listed[skillLineId] then
+                listed[skillLineId] = true
+                skillLineIds[#skillLineIds + 1] = skillLineId
+            end
+        end
     end
     table.sort(skillLineIds)
     for _, skillLineId in ipairs(skillLineIds) do
-        local shown, all = compactList(character.professions[skillLineId])
         local name = ns.Names.profession(skillLineId)
-        rows[#rows + 1] = row(ns.L.CHECKS_PROFESSION:format(name, shown), {
-            indent = true, tooltip = { ns.L.CHECKS_PROFESSION:format(name, all) },
-        })
+        local skills = character.professions[skillLineId]
+        if skills then
+            local shown, all = compactList(skills)
+            rows[#rows + 1] = row(ns.L.CHECKS_PROFESSION:format(name, shown), {
+                indent = true, tooltip = { ns.L.CHECKS_PROFESSION:format(name, all) },
+            })
+        end
+        local recipes = character.recipes[skillLineId]
+        if recipes then
+            local shown, all = compactList(sortedRecipeNames(recipes))
+            rows[#rows + 1] = row(Style.escape(ns.L.CHECKS_RECIPES:format(name, shown)), {
+                indent = true, tooltip = { Style.escape(ns.L.CHECKS_RECIPES:format(name, all)) },
+            })
+        end
     end
     for _, entry in ipairs(reputationRows(character.reputations)) do
         rows[#rows + 1] = entry

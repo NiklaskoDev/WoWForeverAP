@@ -2,8 +2,8 @@
 
 An [Archipelago](https://archipelago.gg) multiworld game for World of Warcraft: Forever. Zones and
 profession tiers are shuffled into the item pool; quest turn-ins, character levels and profession
-skill milestones are the checks, plus optional dungeon bosses, map-area discoveries, reputation standings and
-PvP milestones. It doubles as a guided way to level alts and professions.
+skill milestones are the checks, plus optional dungeon bosses, map-area discoveries, reputation standings,
+PvP milestones and learned recipes. It doubles as a guided way to level alts and professions.
 
 Several characters (one account or many players) can link to one slot; their checks are merged by the
 Archipelago server and unlocks apply to every linked character.
@@ -54,6 +54,12 @@ Game data lives in `apworld/wow_forever/data/*.csv`; each file names its sources
   `.config/.wago` AreaTable and UiMapAssignment exports). `reputations.csv`: Classic Faction table (Hoizame).
   `pvp.csv`: battleground map ids and minimum levels from the Classic Map and BattlemasterList tables (Hoizame).
   `encounters.csv` has no rows: no public source lists the encounter ids of the Classic dungeon bosses.
+- **Recipe checks (plan 017).** `recipes.csv` and `recipe_sources.csv` are generated from the AllTheThings Forever
+  database (MIT, AllTheThings contributors) at the pinned commit by `tools/import_recipes.py`: the recipe list and
+  skills from `.config/exports/Skill Level Requirements.lua`, the trainer lists from `.config/structures` and
+  `profession db`, the recipe items from the zone and dungeon files, and `.config/.wago` SkillLineAbility,
+  ItemXItemEffect and ItemEffect for the skill lines and the item-to-spell link. The report (`data_capture/recipe_report.txt`)
+  lists everything left out.
 - Zone level ranges and profession tier limits are commonly published Classic Era values.
 
 `addon/WoWForeverAP/Data/Generated.lua` is generated from these CSVs by `tools/gen_addon_data.py`; never edit
@@ -130,6 +136,15 @@ Client facts (D2):
   check, never an error. An event the client does not know is skipped (`C_EventUtils.IsEventValid`). Also
   unconfirmed: that `ENCOUNTER_END` fires for the Classic dungeon bosses of Forever at all, and that the 12.x
   "secret value" restrictions leave its payload readable.
+- **Recipe checks (plan 017).** Checked against the 12.1.5 UI source, unconfirmed for the Forever client: the events
+  `NEW_RECIPE_LEARNED` (recipeID, recipeLevel, baseRecipeID), `LEARNED_SPELL_IN_SKILL_LINE` (spellID,
+  skillLineIndex, isGuildPerkSpell) and `TRADE_SKILL_LIST_UPDATE`; `C_SpellBook.IsSpellKnown(spellID)` for recipe spells;
+  `C_TradeSkillUI.GetRecipeInfo(spellID).learned` without an open trade skill window; `C_Spell.GetSpellName(spellID)` for
+  the display name. A recipe counts when one of the two events fires for it or when a scan (on `SKILL_LINES_CHANGED`
+  and `TRADE_SKILL_LIST_UPDATE`) finds it known although it was not known at link time. If neither event fires and
+  both "known" APIs answer false for trade skill recipes, recipe checks cannot be detected: test this in the live
+  client before enabling `recipe_checks` in a release. Without any answering API only the events count, and a
+  recipe known at link time is then not recognised as old. All calls are guarded and an unknown event is skipped.
 - **Profession goal and existing character (plan 016).** Checked against the 12.1.5 UI source, unconfirmed for the
   Forever client: `C_QuestLog.IsQuestFlaggedCompleted(questID)` (the link counts how many quests of the seed the
   character has already completed; without the API the count is skipped silently). Open point for the live check:
@@ -176,6 +191,15 @@ Provisional data files:
 - `profession_materials.csv`: a game-design approximation (which source supplies the main material of each
   crafting profession per skill bracket, and the gathering skill it needs), not game data; tune freely.
 - `misc_items.csv`: our own filler and care package ids; permanent once released.
+- `recipes.csv` / `recipe_sources.csv` (plan 017): generated from ATT's Forever database, which is community-maintained
+  and, for the new Forever professions, partly marked TODO upstream; every recipe, its skill and its trainer, vendor
+  or drop is only as good as ATT's. Kept: 906 recipes with 1,168 source rows (trainer recipes 443, vendor 302,
+  zone drop 142, dungeon drop 44, counted once per kind). Left out and listed in the report: world (random) drops, quests, reputation
+  and currency vendors, holiday and event items, Merchant's Favor recipes, specialisation trainers and the 39 recipes
+  the game teaches by itself (`AcquireMethod`; some are in ATT's trainer lists and may be trainable in Forever: check
+  and add later). Capital-city vendors count as always open and trainers as always reachable (like the profession
+  tier logic); Artisan trainers in Swamp of Sorrows and Feralas are not tied to zone items. Vendor recipes in the new
+  zones outside `zones.csv` (Mount Hyjal, Riverglades, Shendralas) are left out.
 
 The dev capture mode (`/wfap capture on`, then `python tools/import_capture.py <WoW folder>`) logs zones
 and quests in the live client into review CSVs in `data_capture/`; it is the intended way to replace the
@@ -198,7 +222,8 @@ python tools/build.py        # dist/wow_forever.apworld and dist/WoWForeverAP-<v
 
 Python 3.12 is what CI uses; Archipelago supports 3.11 to 3.13.
 
-`quests.csv` is generated, never edited by hand. To update it from AllTheThings: put the new commit hash into
+`quests.csv`, `recipes.csv` and `recipe_sources.csv` are generated, never edited by hand (the recipe files by
+`python tools/import_recipes.py`, which also takes `--check`). To update quests from AllTheThings: put the new commit hash into
 `tools/att_version.txt`, run `bash scripts/fetch_att.sh` and `python tools/import_att.py`, review the `quests.csv`
 diff and the report, and note the exclusion counts per reason in the pull request. CI does not fetch ATT; a test
 only checks that the CSV header names the pinned commit. ATT is read as data by `tools/att_lua.py`; its Lua is

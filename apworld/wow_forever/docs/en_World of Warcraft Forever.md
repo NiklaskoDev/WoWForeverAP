@@ -20,7 +20,7 @@ unlocks it arrives. What you do in the game sends out checks.
     profession quests and quests in cities and dungeons are never checks),
   - reaching a character level (every `level_milestone_step` levels, and always the goal level),
   - reaching a profession skill (every `profession_milestone_step` points, up to the top tier of your content release),
-  - the optional categories below (bosses, area discoveries, reputation, PvP).
+  - the optional categories below (bosses, area discoveries, reputation, PvP, recipes).
 - **Goal:** set by `goal`: any linked character reaches the goal level (`level`, `goal_level` 10-60, default 60),
   your goal professions get to `goal_profession_skill` (`professions`), or both (`level_and_professions`).
 
@@ -99,9 +99,9 @@ on the way up (levels 1-5, 6-10, 11-15, and so on), so a gap in the zones you ow
 
 ## Extra check categories
 
-Four optional categories add more checks. Each has an on/off option and a weight (1-100, default 100, except `discovery_weight`: 20): the
+Five optional categories add more checks. Each has an on/off option and a weight (1-100, default 100, except `discovery_weight`: 20): the
 weight is the percentage of the category's eligible checks that are put into your seed, drawn with the seed's
-random generator (at least one when any are eligible). Rows of a later content release and rows of the other
+random generator (at least one when any are eligible); `recipe_weight` defaults to 25. Rows of a later content release and rows of the other
 faction are never eligible.
 
 | Category | Options (default) | A check is... |
@@ -110,6 +110,7 @@ faction are never eligible.
 | Discovery | `discovery_checks` (on), `discovery_weight` (20) | exploring a map area of a zone, for example "Discover Elwynn Forest: Crystal Lake" |
 | Reputation | `reputation_checks` (off), `reputation_weight` | reaching Friendly, Honored, Revered or Exalted with a city or Steamwheedle Cartel faction |
 | PvP | `pvp_checks` (off), `pvp_weight` | 100, 250, 500 and 1000 honorable kills, and a first win in Warsong Gulch, Arathi Basin and Alterac Valley |
+| Recipe | `recipe_checks` (off), `recipe_weight` (25), `recipe_sources` (trainer, vendor) | learning a recipe of one of your professions, for example "Learn Alchemy: Elixir of Lesser Agility" |
 
 - **Discoveries are many** (about 500 for a seed with every zone of your faction), so by default only 20% of them
   are included. Raise or lower `discovery_weight` to taste. Unlike reputation and PvP, an area you explored **before** linking still counts: the next time you
@@ -121,6 +122,16 @@ faction are never eligible.
 - **Reputation and PvP** only count progress made after the character was linked: the addon stores the standings
   and the honorable-kill total when you link, and a check needs a standing above that or kills beyond that total.
   A battleground win is counted when you win a match as the winning faction after linking.
+- **Recipes:** a check is a recipe you learn from a trainer, a vendor or a fixed drop, as `recipe_sources` says
+  (`trainer`, `vendor`, `drop`; default trainer and vendor, because a drop can take hours). `drop` covers a fixed drop
+  of a zone creature or treasure and a dungeon boss. World (random) drops, quests, reputation or currency rewards,
+  holidays, events and recipes the game teaches by itself are never checks. Only your professions count, and a
+  recipe at or below your starting skill is left out. The logic needs the profession tier and level for the recipe's
+  skill and one way to learn it: a trainer or a capital city needs nothing, a vendor or drop its zone's unlock item,
+  a dungeon drop the dungeon's entrance zone and level. A recipe you already knew when you linked never counts: the
+  addon stores which recipes of the seed the character knows. The recipe lists come from AllTheThings, so they can
+  be incomplete or wrong for Forever (see the README, "Unconfirmed"); whether the client reports learned recipes
+  in a way the addon can read is not confirmed either.
 - Group finder teleports into a dungeon are allowed only if the zone with the dungeon's entrance is unlocked.
 - The Legacy System is not a check category.
 

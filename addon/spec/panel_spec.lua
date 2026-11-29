@@ -243,6 +243,39 @@ describe("Panel", function()
             }, texts(rows("checks")))
         end)
 
+        it("lists open recipes under their profession, by the skill they are learned at", function()
+            local function recipeLocation(spellId) return ns.Ids.locationId(ns.Ids.LocCat.RECIPE, spellId) end
+            ns.Data.recipes[2333] = { line = 171, name = "Elixir of Lesser Agility", at = 140 }
+            ns.Data.recipes[2329] = { line = 171, name = "Elixir of Minor Strength", at = 15 }
+            ns.Data.recipes[2657] = { line = 186, name = "Smelt Copper", at = 25 }
+            link({ locations = {
+                [recipeLocation(2333)] = true, [recipeLocation(2329)] = true, [recipeLocation(2657)] = true,
+                [ns.Ids.locationId(ns.Ids.LocCat.PROFESSION_SKILL, ns.Ids.professionSkillNative(171, 25))] = true,
+            } })
+            assert.same({
+                "Character", "Alchemy: 25", "Alchemy recipes: Elixir of Minor Strength, Elixir of Lesser Agility",
+                "Mining recipes: Smelt Copper",
+            }, texts(rows("checks")))
+        end)
+
+        it("shortens a long recipe list with a tooltip of all of them and escapes the game's spell names", function()
+            ns.Data.recipes = {}
+            local locations = {}
+            for spellId = 1, 12 do
+                ns.Data.recipes[spellId] = { line = 171, name = "Recipe " .. spellId, at = spellId }
+                locations[ns.Ids.locationId(ns.Ids.LocCat.RECIPE, spellId)] = true
+            end
+            link({ locations = locations })
+            local result = rows("checks")
+            assert.equals("Alchemy recipes: Recipe 1, Recipe 2, Recipe 3, Recipe 4, Recipe 5, Recipe 6, Recipe 7, "
+                .. "Recipe 8 (+4 more)", result[2].text)
+            assert.matches("Recipe 12", result[2].tooltip[1])
+            _G.C_Spell = { GetSpellName = function() return "|cffff0000Rot|r" end }
+            ns.Data.recipes = { [5] = { line = 171, name = "x", at = 1 } }
+            link({ locations = { [ns.Ids.locationId(ns.Ids.LocCat.RECIPE, 5)] = true } })
+            assert.equals("Alchemy recipes: ||cffff0000Rot||r", rows("checks")[2].text)
+        end)
+
         it("localises standings and uses the game's faction names", function()
             ns.Locale.setActive("deDE")
             _G.C_Reputation = { GetFactionDataByID = function(id) return { name = "Fraktion" .. id } end }

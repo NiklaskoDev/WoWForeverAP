@@ -133,6 +133,32 @@ describe("Names and Notify", function()
             assert.equals("Stormwind: Honored", ns.Names.location(locationId(ns.Ids.LocCat.REPUTATION, 726)))
         end)
 
+        it("names a recipe location by profession and recipe from the generated data", function()
+            ns.Data.recipes[2333] = { line = 171, name = "Elixir of Lesser Agility", at = 140 }
+            assert.equals("Learn Alchemy: Elixir of Lesser Agility",
+                ns.Names.location(locationId(ns.Ids.LocCat.RECIPE, 2333)))
+        end)
+
+        it("names a recipe by the game's spell name first, then the generated name, then the id", function()
+            ns.Data.recipes[2333] = { line = 171, name = "Elixir of Lesser Agility", at = 140 }
+            local recipe = locationId(ns.Ids.LocCat.RECIPE, 2333)
+            _G.C_Spell = { GetSpellName = function() return "Elixier der geringen Beweglichkeit" end }
+            assert.equals("Learn Alchemy: Elixier der geringen Beweglichkeit", ns.Names.location(recipe))
+            _G.C_Spell = { GetSpellName = function() error("restricted") end }
+            assert.equals("Learn Alchemy: Elixir of Lesser Agility", ns.Names.location(recipe))
+            _G.C_Spell = { GetSpellName = function() return "" end }
+            assert.equals("Learn Alchemy: Elixir of Lesser Agility", ns.Names.location(recipe))
+            assert.equals("Recipe 4711", ns.Names.recipe(4711))
+            assert.equals("Recipe 4711", ns.Names.location(locationId(ns.Ids.LocCat.RECIPE, 4711)))
+        end)
+
+        it("localises the recipe check format", function()
+            ns.Data.recipes[2333] = { line = 171, name = "Elixir of Lesser Agility", at = 140 }
+            game.locale = "deDE"
+            assert.equals("Alchemy: Elixir of Lesser Agility lernen",
+                ns.Names.location(locationId(ns.Ids.LocCat.RECIPE, 2333)))
+        end)
+
         it("localises the standings", function()
             game.locale = "deDE"
             assert.equals("Stormwind: Wohlwollend", ns.Names.location(locationId(ns.Ids.LocCat.REPUTATION, 726)))

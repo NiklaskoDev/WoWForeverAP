@@ -160,9 +160,11 @@ function Checks.openByZone(slot, pending)
 end
 
 --- Open character checks: { levels = { level, ... }, professions = { [skillLineId] = { skill, ... } },
---- reputations = { [factionId] = { standing, ... } }, pvp = { pvpId, ... } }, every list ascending.
+--- reputations = { [factionId] = { standing, ... } }, pvp = { pvpId, ... },
+--- recipes = { [skillLineId] = { spellId, ... } } }, every list ascending (recipes by the skill they are learned
+--- at, then by spell id). A recipe the addon data does not list (an addon older than the apworld) is left out.
 function Checks.openCharacter(slot, pending)
-    local result = { levels = {}, professions = {}, reputations = {}, pvp = {} }
+    local result = { levels = {}, professions = {}, reputations = {}, pvp = {}, recipes = {} }
     for _, location in ipairs(openLocations(slot, pending)) do
         if location.category == ns.Ids.LocCat.LEVEL then
             result.levels[#result.levels + 1] = location.native
@@ -179,7 +181,20 @@ function Checks.openCharacter(slot, pending)
             standings[#standings + 1] = location.native % 10
         elseif location.category == ns.Ids.LocCat.PVP then
             result.pvp[#result.pvp + 1] = location.native
+        elseif location.category == ns.Ids.LocCat.RECIPE and ns.Data.recipes[location.native] then
+            local line = ns.Data.recipes[location.native].line
+            result.recipes[line] = result.recipes[line] or {}
+            table.insert(result.recipes[line], location.native)
         end
+    end
+    local recipes = ns.Data.recipes
+    for _, spellIds in pairs(result.recipes) do
+        table.sort(spellIds, function(a, b)
+            if recipes[a].at ~= recipes[b].at then
+                return recipes[a].at < recipes[b].at
+            end
+            return a < b
+        end)
     end
     table.sort(result.levels)
     table.sort(result.pvp)
