@@ -1,8 +1,8 @@
 # 021 — Data refresh: newer AllTheThings commit and the flagged zone level ranges
 
-Status: approved (amended 2026-11-29: D1 rule gets an outlier window, programmer chose "ignore far outliers")
+Status: approved (amended 2026-11-29: D1 rule gets an outlier window, programmer chose "ignore far outliers"; recipe re-import recorded after review)
 Type: feature (data)
-Version impact: minor — new seeds get new Forever quests (and lose quests ATT removed), and changed zone level ranges change the logic of new seeds. Location and item ids keep their scheme; running multiworlds are unaffected (see Risks). No format change.
+Version impact: minor — new seeds get new Forever quests (and lose quests ATT removed), and changed zone level ranges change the logic of new seeds. The recipe data (017) is re-imported from the same ATT pin, so new seeds with `recipe_checks` on get the refreshed recipe list. Location and item ids keep their scheme; running multiworlds are unaffected (see Risks). No format change.
 
 ## Goal
 1. Re-import `quests.csv` from AllTheThings `b6c3d54a8368a118ea62e40be4deb7de2160670d` (pinned today: `8352616d2359e8595d4c1ac26769a067020826a7`) by the plan 005 D5 procedure, so new seeds include the Forever quests ATT added since 2026-11-17.
@@ -50,11 +50,11 @@ None directly; the regenerated guide's zone table and the item descriptions ("Le
 
 ## Steps
 1. Branch `feat/data-refresh`. Write `b6c3d54a8368a118ea62e40be4deb7de2160670d` into `tools/att_version.txt`.
-2. `bash scripts/fetch_att.sh`, then `python tools/import_att.py`. If the parser stops on unknown ATT syntax, stop and report the file, line and form (plan amendment; 005 Risks). Do not patch around it.
+2. `bash scripts/fetch_att.sh`, then `python tools/import_att.py` and `python tools/import_recipes.py` (both read the pinned ATT checkout; CI's `import_recipes.py --check` fails if `recipes.csv` / `recipe_sources.csv` are not regenerated). Report recipe counts before → after and re-pin the recipe seed digests in `tests/test_recipes.py` in the separate digest commit. If the parser stops on unknown ATT syntax, stop and report the file, line and form (plan amendment; 005 Risks). Do not patch around it.
 3. Review the import, write into the PR description: counts before → after (read, kept, excluded per reason); `git diff --stat` of `quests.csv`; lists of added ids, removed ids (with names) and ids whose zone, faction, `req_level` or prerequisites changed (from `git diff`). Removed ids get one line each with ATT's reason from the new report (D2).
 4. Implement `nearest_rank`, `propose_zone_range` and the new section 4 in `tools/import_att.py`; re-run `python tools/import_att.py`.
 5. Paste section 4 into the PR. Copy every proposed `a-b` into `zones.csv` (only those rows). Do not change `faction`, `is_start`, `release`.
-6. Re-run `python tools/import_att.py` (the 82 zone-default quests take the new `min_level`), confirm section 4 now has no `FLAG`, and `python tools/import_att.py --check` exits 0.
+6. Re-run `python tools/import_att.py` (zone-default quests in a zone whose `min_level` moved take the new value; on b6c3d54 that is only 92811 in Desolace), confirm section 4 now has no `FLAG`, and `python tools/import_att.py --check` exits 0.
 7. `zones.csv` header: replace "min_level/max_level/faction: commonly published Classic Era zone level ranges, NOT machine-verified" with two lines: ranges are the published Classic Era ranges, adjusted in plan 021 by the rule in `tools/import_att.py` report section 4 (quest levels more than 10 outside the range ignored; p10 of ATT quest levels for min when more than 2 off, max raised to p90); still provisional until checked in the live client.
 8. `python tools/gen_addon_data.py`.
 9. README "Unconfirmed content": the zone range sentence names the rule (one sentence). CHANGELOG `[Unreleased]`: `### Changed` "Quest data updated from AllTheThings (commit b6c3d54): N new and M removed quests for new seeds." and "Zone level ranges of <list> adjusted to the quest levels in the data; new seeds use the new ranges in logic." (fill N, M and the list from the real run).
