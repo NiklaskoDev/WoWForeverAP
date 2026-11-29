@@ -7,9 +7,16 @@ from worlds.wow_forever.data_loader import DataError, load_game_data, parse_game
 QUEST_HEADER = "quest_id,name,zone_ui_map_id,req_level,faction,release,prereq_quest_ids,extra_zone_ids,name_suffix\n"
 
 
+RECIPE_HEADER = "spell_id,skill_line_id,name,learned_at,release,name_suffix\n"
+RECIPE_SOURCE_HEADER = "spell_id,source,ui_map_id,instance_id,faction,release\n"
+
+
 def shipped(**overrides: str) -> dict[str, str]:
-    """Shipped CSV texts with whole files replaced, keyed by file name without extension."""
+    """Shipped CSV texts with whole files replaced, keyed by file name without extension. The shipped recipe sources
+    point at the shipped instances, so replacing instances or zones empties both recipe files unless given."""
     files = read_shipped_files()
+    if {"instances", "zones", "professions"} & overrides.keys():
+        files["recipes.csv"], files["recipe_sources.csv"] = RECIPE_HEADER, RECIPE_SOURCE_HEADER
     for name, text in overrides.items():
         files[f"{name}.csv"] = text
     return files
@@ -541,3 +548,99 @@ def test_the_shipped_level_and_profession_names_are_unique_with_the_other_catego
     names = {name for _, name in data_loader._level_and_profession_names(
         load_game_data().professions, load_game_data().profession_tiers)}
     assert "Reach Level 60" in names and "Alchemy 300" in names
+
+
+# --- recipes (plan 017) -----------------------------------------------------------------------
+
+def recipe_files(recipes: list[str], sources: list[str]) -> dict[str, str]:
+    return shipped(recipes=RECIPE_HEADER + "".join(f"{row}\n" for row in recipes),
+                   recipe_sources=RECIPE_SOURCE_HEADER + "".join(f"{row}\n" for row in sources))
+
+
+GOOD_RECIPE = "2333,171,Elixir of Lesser Agility,140,1,"
+GOOD_SOURCE = "2333,trainer,0,0,both,1"
+
+
+def test_shipped_recipes_load_with_a_source_each_and_resolved_foreign_keys():
+    data = load_game_data()
+    assert data.recipes and data.recipe_sources
+    assert len(data.recipes_by_id) == len(data.recipes)
+    for recipe in data.recipes:
+        assert recipe.skill_line_id in data.professions_by_id
+        assert 0 < recipe.spell_id < data_loader.ids.CATEGORY_SIZE
+        assert data.recipe_sources_by_spell[recipe.spell_id]
+        assert recipe.location_name.startswith(f"Learn {data.professions_by_id[recipe.skill_line_id].name}: ")
+    for source in data.recipe_sources:
+        assert source.ui_map_id == 0 or source.ui_map_id in data.zones_by_id
+        assert (source.instance_id != 0) == (source.source == "instance_drop")
+        assert source.instance_id == 0 or source.instance_id in data.instances_by_id
+
+
+def test_a_recipe_location_name_names_the_profession_and_takes_the_suffix():
+    data = parse_game_data(recipe_files([GOOD_RECIPE, "2334,171,Elixir of Lesser Agility,140,1,(#2334)"],
+                                        [GOOD_SOURCE, "2334,trainer,0,0,both,1"]))
+    assert data.recipes_by_id[2333].location_name == "Learn Alchemy: Elixir of Lesser Agility"
+    assert data.recipes_by_id[2334].location_name == "Learn Alchemy: Elixir of Lesser Agility (#2334)"
+    assert data.recipe_sources_by_spell[2333][0].source == "trainer"
+
+
+@pytest.mark.parametrize("row, fragment", [
+    ("2333,999,Elixir,140,1,", "skill_line_id 999 is not in professions.csv"),
+    ("2333,171,Elixir,1000,1,", "learned_at must be 0..999, got 1000"),
+    ("2333,171,Elixir,-1,1,", "learned_at must be 0..999, got -1"),
+    ("0,171,Elixir,140,1,", "spell_id must be at least 1"),
+    ("10000000,171,Elixir,140,1,", "out of range"),
+    ("2333,171,,140,1,", "name must not be empty"),
+    ("2333,171,Elixir,140,7,", "unknown release 7"),
+    ("x,171,Elixir,140,1,", "spell_id must be an integer"),
+])
+def test_invalid_recipe_rows_name_file_and_line(row, fragment):
+    assert_error(recipe_files([row], [GOOD_SOURCE]), "recipes.csv", 2, fragment)
+
+
+def test_the_largest_valid_spell_id_is_accepted_and_a_duplicate_spell_is_not():
+    edge = parse_game_data(recipe_files(["9999999,171,Last,140,1,"], ["9999999,trainer,0,0,both,1"]))
+    assert 9999999 in edge.recipes_by_id
+    assert_error(recipe_files([GOOD_RECIPE, GOOD_RECIPE], [GOOD_SOURCE]), "recipes.csv", 3, "duplicate spell_id 2333")
+
+
+@pytest.mark.parametrize("row, fragment", [
+    ("2333,hunt,0,0,both,1", "source must be one of trainer, vendor, drop, instance_drop, got 'hunt'"),
+    ("9,trainer,0,0,both,1", "unknown recipe spell 9"),
+    ("2333,vendor,9999,0,both,1", "unknown zone 9999"),
+    ("2333,vendor,1436,0,neutral,1", "faction must be one of"),
+    ("2333,vendor,1436,0,both,7", "unknown release 7"),
+    ("2333,trainer,1436,0,both,1", "a trainer source must have ui_map_id 0"),
+    ("2333,vendor,1436,36,both,1", "a vendor source must have instance_id 0"),
+    ("2333,instance_drop,0,0,both,1", "an instance_drop needs a known instance_id, got 0"),
+    ("2333,instance_drop,0,9999,both,1", "an instance_drop needs a known instance_id, got 9999"),
+    ("2333,instance_drop,1436,36,both,1", "an instance_drop must have ui_map_id 0"),
+])
+def test_invalid_recipe_source_rows_name_file_and_line(row, fragment):
+    assert_error(recipe_files([GOOD_RECIPE], [row, GOOD_SOURCE]), "recipe_sources.csv", 2, fragment)
+
+
+def test_a_duplicate_recipe_source_is_refused_and_a_second_place_is_not():
+    assert_error(recipe_files([GOOD_RECIPE], [GOOD_SOURCE, GOOD_SOURCE]), "recipe_sources.csv", 3,
+                 "duplicate recipe source")
+    two = parse_game_data(recipe_files([GOOD_RECIPE], [GOOD_SOURCE, "2333,vendor,1436,0,alliance,1",
+                                                       "2333,instance_drop,0,36,both,1"]))
+    assert [source.source for source in two.recipe_sources_by_spell[2333]] == ["trainer", "vendor", "instance_drop"]
+
+
+def test_a_recipe_without_a_source_row_is_refused():
+    with pytest.raises(DataError, match=r"recipes.csv: recipe 2333 \(Elixir of Lesser Agility\) has no row in "
+                                        "recipe_sources.csv") as error:
+        parse_game_data(recipe_files([GOOD_RECIPE], []))
+    assert error.value.file == "recipes.csv"
+
+
+def test_two_recipes_with_the_same_location_name_are_refused_until_one_has_a_suffix():
+    twins = [GOOD_RECIPE, "2334,171,Elixir of Lesser Agility,150,1,"]
+    sources = [GOOD_SOURCE, "2334,trainer,0,0,both,1"]
+    with pytest.raises(DataError, match=r"duplicate AP location name 'Learn Alchemy: Elixir of Lesser Agility' "
+                                        r"\(also in recipes.csv\)") as error:
+        parse_game_data(recipe_files(twins, sources))
+    assert error.value.file == "recipes.csv"
+    other_profession = "2334,164,Elixir of Lesser Agility,150,1,"  # another profession: another location name
+    assert parse_game_data(recipe_files([GOOD_RECIPE, other_profession], sources))

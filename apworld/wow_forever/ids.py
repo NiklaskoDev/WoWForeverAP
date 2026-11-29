@@ -19,6 +19,7 @@ class LocCat(IntEnum):
     REPUTATION = 6  # native: factionID * 10 + standingID (5 friendly ... 8 exalted)
     LEGACY = 7  # reserved, left out of plan 004 (decision D2): curated id
     PVP = 8  # native: curated id (pvp.csv)
+    RECIPE = 9  # native: recipe spellID (plan 017)
 
 
 class ItemCat(IntEnum):

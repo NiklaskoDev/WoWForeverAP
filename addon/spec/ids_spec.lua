@@ -46,7 +46,8 @@ describe("Ids", function()
     it("rejects unknown categories and keeps the location and item category tables apart", function()
         assert.has_error(function() Ids.locationId(99, 1) end)
         assert.has_error(function() Ids.locationId(0, 1) end)
-        assert.has_error(function() Ids.locationId(9, 1) end) -- first reserved location category
+        assert.has_error(function() Ids.locationId(10, 1) end) -- first unassigned location category
+        assert.equals(Ids.BASE + 9 * Ids.CATEGORY_SIZE + 2333, Ids.locationId(Ids.LocCat.RECIPE, 2333))
         assert.has_error(function() Ids.itemId(6, 1) end) -- a location category (reputation) but no item category
         assert.is_number(Ids.locationId(Ids.LocCat.REPUTATION, 1))
     end)
