@@ -253,11 +253,11 @@ class TestStartingSkills(goal_tests.GoalWorldBase):
                          & {ALCHEMY, 164, MINING, 197})
 
 
-REDRIDGE, STONETALON, BARRENS, AZSHARA, BLASTED_LANDS = 1433, 1442, 1413, 1447, 1419
+REDRIDGE, STONETALON, BARRENS, AZSHARA, BLASTED_LANDS, TANARIS = 1433, 1442, 1413, 1447, 1419, 1446
 WESTFALL, DARKSHORE, LOCH_MODAN, SILVERPINE = 1436, 1439, 1432, 1421
 LEVEL_ZONES = {  # (faction, starting level) -> the zones that cover the next level and the logic's first bracket
     ("alliance", 20): {REDRIDGE, STONETALON}, ("horde", 20): {BARRENS, STONETALON},
-    ("alliance", 50): {AZSHARA, BLASTED_LANDS}, ("horde", 50): {AZSHARA, BLASTED_LANDS},
+    ("alliance", 50): {AZSHARA, BLASTED_LANDS, TANARIS}, ("horde", 50): {AZSHARA, BLASTED_LANDS, TANARIS},
 }
 
 

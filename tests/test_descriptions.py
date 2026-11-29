@@ -69,7 +69,7 @@ def test_start_zones_and_level_cut_sentences(texts):
         assert START_SENTENCE not in texts[name]
     assert "Dire Maul" in texts["Zone: Feralas"]
     assert GROUP_FINDER not in texts["Zone: Darkshore"]
-    assert texts["Zone: Darkshore"].endswith("Left out of seeds whose goal_level is below 10.")
+    assert texts["Zone: Darkshore"].endswith("Left out of seeds whose goal_level is below 7.")
 
 
 def test_several_dungeons_of_one_zone_are_joined_by_level(texts):

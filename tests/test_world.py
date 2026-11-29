@@ -322,7 +322,7 @@ class TestWithoutEarlyZoneCandidate(WoWTestBase):
     def test_generation_succeeds_and_skips_the_early_item_when_no_zone_covers_level_11(self):
         files = read_shipped_files()
         for old, new in (("1436,Westfall,10,20", "1436,Westfall,15,20"),
-                         ("1439,Darkshore,10,20", "1439,Darkshore,15,20"),
+                         ("1439,Darkshore,7,20", "1439,Darkshore,15,20"),
                          ("1432,Loch Modan,10,20", "1432,Loch Modan,15,20"),
                          ("2521,Zephra's Isle,1,12", "2521,Zephra's Isle,1,10")):
             assert old in files["zones.csv"], f"fixture drift: {old}"
