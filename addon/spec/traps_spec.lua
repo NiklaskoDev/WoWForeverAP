@@ -156,6 +156,50 @@ describe("Traps", function()
         end)
     end)
 
+    describe("startAtLink", function()
+        local function startAtLink() ns.Traps.startAtLink(db, SLOT, slot()) end
+
+        it("leaves a slot without trap items alone, so a later trap is still activated", function()
+            receive(ns.Data.carePackageItemId)
+            startAtLink()
+            assert.is_nil(db.slots[SLOT])
+            receive(trapId(GROUNDED))
+            local results = scan()
+            assert.equals(1, #results)
+            assert.equals("new", results[1].result)
+        end)
+
+        it("moves the cursor past the traps the slot already holds", function()
+            receive(trapId(GROUNDED), ns.Data.carePackageItemId, trapId(FLIGHT_BAN))
+            startAtLink()
+            assert.equals(3, ns.DB.trapState(db, SLOT).cursor)
+            assert.same({}, scan())
+            assert.is_nil(next(active()))
+        end)
+
+        it("keeps trap state that already exists", function()
+            receive(trapId(GROUNDED))
+            local state = ns.DB.trapState(db, SLOT)
+            state.cursor = 1
+            state.active.grounded = { remaining = 1200, levels = 1 }
+            local running = state.active
+            receive(trapId(GROUNDED), trapId(HEARTH_LOCK))
+            startAtLink()
+            assert.equals(1, state.cursor)
+            assert.equals(running, state.active)
+            assert.same({ grounded = { remaining = 1200, levels = 1 } }, state.active)
+            assert.equals(2, #scan())
+            assert.equals(3, state.cursor)
+        end)
+
+        it("counts a trap this addon version does not know", function()
+            receive(trapId(99))
+            startAtLink()
+            assert.equals(1, ns.DB.trapState(db, SLOT).cursor)
+            assert.same({}, scan())
+        end)
+    end)
+
     describe("tick", function()
         it("takes the played seconds off every trap, ends traps at zero and keeps the others", function()
             receive(trapId(HEARTH_LOCK), trapId(GROUNDED))

@@ -74,6 +74,14 @@ function Traps.activate(state, definition)
     return grew and "extended" or "capped"
 end
 
+-- The item id of an inbox entry that is a trap item (known to this addon version or not); nil for anything else.
+local function trapItemId(item)
+    local itemId = type(item) == "table" and item.id
+    if ns.Ids.tryDecode(itemId) == ns.Ids.ItemCat.TRAP then
+        return itemId
+    end
+end
+
 --- Activates the traps among the inbox items that arrived since the last scan. Returns one result per trap item:
 --- `{ def, itemId, result }` (result of `activate`) or `{ unknown = native }` for a trap this addon does not know.
 --- An inbox shorter than the cursor was replaced: the cursor follows it and nothing is activated.
@@ -88,9 +96,8 @@ function Traps.scan(db, slotKey, slot)
     end
     local arrived = {}
     for index = cursor + 1, #items do
-        local item = items[index]
-        local itemId = type(item) == "table" and item.id
-        if ns.Ids.tryDecode(itemId) == ns.Ids.ItemCat.TRAP then
+        local itemId = trapItemId(items[index])
+        if itemId then
             arrived[#arrived + 1] = itemId
         end
     end
@@ -108,6 +115,22 @@ function Traps.scan(db, slotKey, slot)
     end
     state.cursor = #items
     return results
+end
+
+--- Called when a character links to the slot: it skips the traps the slot received before the link, so the first
+--- scan only finds the ones that arrive afterwards. Trap state that already exists is kept as it is (running traps
+--- keep running); a slot without any trap item in its inbox gets no state, so its SavedVariables stay untouched.
+function Traps.startAtLink(db, slotKey, slot)
+    if storedState(db, slotKey) then
+        return
+    end
+    local items = ns.Inbox.items(slot)
+    for _, item in ipairs(items) do
+        if trapItemId(item) then
+            ns.DB.trapState(db, slotKey).cursor = #items
+            return
+        end
+    end
 end
 
 --- Counts `elapsedSeconds` of play off every active trap of the slot. Returns the definitions of the traps that

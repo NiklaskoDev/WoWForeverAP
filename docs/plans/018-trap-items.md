@@ -145,7 +145,7 @@ Resolved 2026-11-29: the programmer accepted every recommendation below. Item ca
 
 ## Risks / follow-ups
 - Implemented deviations (accepted): trap state is only created once a trap arrives (keeps the "no slot record" behaviour of the existing detect spec); `DB.trapState` also clears a non-positive `levels`; shared `Names.trap`; scan results carry `itemId`; events via `Events.tryRegister`; one extra stacking sentence in the description; German names Erdungsfalle / Ruhesteinfalle / Flugverbotsfalle (programmer to review); `Panel.ruleRows` split into economy and trap rows.
-- Open question for the programmer (review): a character that links to a seed already in progress activates every trap already in the inbox (capped at three copies' worth). Option: start the cursor at the current inbox length the first time a slot is seen without trap state. Plan change — ask before doing it.
+- Resolved by plan 023: the cursor is set at link time; a newly linked character skips the slot's earlier traps.
 - Follow-up (review, minor): `PLAYER_MOUNT_DISPLAY_CHANGED` also fires on login, /reload and mount-model changes, so the Grounded warning can repeat; optionally warn only on an unmounted → mounted transition.
 - Event names (`PLAYER_MOUNT_DISPLAY_CHANGED`, `UNIT_SPELLCAST_START`, `TAXIMAP_OPENED`) and spell 8690 are unverified for the Forever client; a missing event only loses its warning (pcall registration), never the prompt. Hearthstone toys use other spell ids and are covered by the prompt text only.
 - Play time since the last save is lost on a crash; traps resume from the last saved value.

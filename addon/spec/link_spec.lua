@@ -101,6 +101,37 @@ describe("Link", function()
             assert.equals(1, db.characters["Player-1"].linkedAt)
         end)
 
+        it("starts trap tracking after the traps the slot received before the link", function()
+            local function trapId(native) return ns.Ids.itemId(ns.Ids.ItemCat.TRAP, native) end
+            local inbox = slotInbox()
+            local slot = inbox.slots["S1:Wow"]
+            for _, id in ipairs({ ns.Data.carePackageItemId, trapId(1), trapId(1), trapId(3) }) do
+                slot.items[#slot.items + 1] = { id = id, sender = "Ben", loc = 1 }
+            end
+            assert.is_nil(db.slots["S1:Wow"])
+            assert.is_true(Link.link(db, "Player-1", "S1:Wow", inbox, 1, {}, 1))
+            assert.same({}, ns.Traps.scan(db, "S1:Wow", slot))
+            assert.equals(4, ns.DB.trapState(db, "S1:Wow").cursor)
+            assert.is_false(ns.Traps.isActive(db, "S1:Wow", "grounded"))
+            assert.is_false(ns.Traps.isActive(db, "S1:Wow", "flight_ban"))
+            slot.items[#slot.items + 1] = { id = trapId(1), sender = "Ben", loc = 1 }
+            local results = ns.Traps.scan(db, "S1:Wow", slot)
+            assert.equals(1, #results)
+            assert.equals("grounded", results[1].def.key)
+            assert.equals("new", results[1].result)
+        end)
+
+        it("writes no trap state when the link fails or the inbox holds no trap", function()
+            local inbox = slotInbox("horde")
+            inbox.slots["S1:Wow"].items[1] = { id = ns.Ids.itemId(ns.Ids.ItemCat.TRAP, 1), sender = "Ben", loc = 1 }
+            assert.is_false(Link.link(db, "Player-1", "S1:Wow", inbox, 1, {}, 1))
+            assert.is_nil(db.slots["S1:Wow"])
+            local plain = slotInbox()
+            plain.slots["S1:Wow"].items[1] = { id = ns.Data.carePackageItemId, sender = "Ben", loc = 1 }
+            assert.is_true(Link.link(db, "Player-1", "S1:Wow", plain, 1, {}, 1))
+            assert.is_nil(db.slots["S1:Wow"])
+        end)
+
         it("clears a never-ask choice", function()
             db.characters["Player-1"].neverAsk = true
             assert.is_true(Link.link(db, "Player-1", "S1:Wow", slotInbox(), 1, {}, 1))

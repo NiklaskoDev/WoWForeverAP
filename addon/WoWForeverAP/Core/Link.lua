@@ -57,6 +57,7 @@ function Link.link(db, guid, slotKey, inbox, level, skills, now, baselines)
     character.baselines = baselines or {}
     character.seenItemCount = 0
     character.neverAsk = nil
+    ns.Traps.startAtLink(db, slotKey, slot)
     return true, Link.warnings(slot, level, skills)
 end
 
