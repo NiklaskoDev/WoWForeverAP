@@ -73,6 +73,21 @@ describe("Commands", function()
             }, lines)
         end)
 
+        it("adds the profession goal and the starting level only when the seed has them", function()
+            local base = { faction = "alliance", startZone = 1429, goalLevel = 30, professions = { 171 } }
+            assert.equals(5, #ns.Commands.startLines(slotWith(base)))
+            base.goalKind, base.goalSkill, base.startingLevel = "level", 300, 1
+            assert.equals(5, #ns.Commands.startLines(slotWith(base)))
+            base.goalKind = "professions"
+            assert.equals(ns.L.START_GOAL_PROFESSIONS:format(300), ns.Commands.startLines(slotWith(base))[6])
+            base.goalKind = "level_and_professions"
+            assert.equals(ns.L.START_GOAL_BOTH:format(30, 300), ns.Commands.startLines(slotWith(base))[6])
+            base.startingLevel = 20
+            local lines = ns.Commands.startLines(slotWith(base))
+            assert.equals(7, #lines)
+            assert.equals(ns.L.START_LEVEL:format(20), lines[7])
+        end)
+
         it("lists secondary professions apart and uses the localised names", function()
             _G.C_Map = { GetMapInfo = function() return { name = "Wald von Elwynn" } end }
             local lines = ns.Commands.startLines(slotWith({

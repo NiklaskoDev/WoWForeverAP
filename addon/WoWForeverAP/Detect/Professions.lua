@@ -78,12 +78,30 @@ function Professions.milestones(slot, skillAtLink, ranks)
     return found
 end
 
+--- Whether the slot's profession goal is met: its goal includes professions and every goal location is checked
+--- on the server or waiting in the outbox (`pending`, a set of location ids; nil for none). A seed without goal
+--- locations has no profession goal, so this is false for it.
+function Professions.goalDone(slot, pending)
+    local options = ns.Inbox.options(slot)
+    local includesProfessions = options.goalKind == "professions" or options.goalKind == "level_and_professions"
+    local goalLocations = options.goalLocations
+    if not includesProfessions or type(goalLocations) ~= "table" or #goalLocations == 0 then
+        return false
+    end
+    for _, locationId in ipairs(goalLocations) do
+        if not (ns.Inbox.isChecked(slot, locationId) or (pending and pending[locationId])) then
+            return false
+        end
+    end
+    return true
+end
+
 function Professions.scan()
     local guid = ns.ready and UnitGUID("player")
     if not guid then
         return
     end
-    local character, _, slot = ns.Tracker.linkedSlot(ns.db, ns.Inbox.current(), guid)
+    local character, slotKey, slot = ns.Tracker.linkedSlot(ns.db, ns.Inbox.current(), guid)
     if not slot then
         return
     end
@@ -97,6 +115,11 @@ function Professions.scan()
     end
     for _, locationId in ipairs(Professions.milestones(slot, character.skillAtLink or {}, ranks)) do
         ns.Tracker.recordForPlayer(locationId)
+    end
+    -- A notice only: the client decides the goal from the server's checked locations (it may span accounts).
+    local goalDone = Professions.goalDone(slot, ns.DB.outboxIds(ns.db, slotKey))
+    if goalDone and ns.DB.markProfessionGoalNotified(ns.db, slotKey) then
+        ns.Notify.say("GOAL_PROFESSIONS_DONE")
     end
 end
 

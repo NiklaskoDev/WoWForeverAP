@@ -45,7 +45,8 @@ local function linkedContext()
     return character, character.slotKey, slot
 end
 
---- Chat lines with the slot's faction, start zone, goal level and professions, from the inbox options.
+--- Chat lines with the slot's faction, start zone, goal level and professions, from the inbox options, plus the
+--- profession goal and the starting level when the seed has them.
 --- Professions the generated data does not know are listed as primary ones, under their numbered name.
 function Commands.startLines(slot)
     local options = ns.Inbox.options(slot)
@@ -56,13 +57,23 @@ function Commands.startLines(slot)
         list[#list + 1] = ns.Names.profession(skillLineId)
     end
     local none = ns.L.START_NONE
-    return {
+    local lines = {
         ns.L.START_FACTION:format(ns.Names.side(options.faction)),
         ns.L.START_ZONE:format(options.startZone and ns.Names.zone(options.startZone) or "?"),
         ns.L.START_GOAL:format(tonumber(options.goalLevel) or 0),
         ns.L.START_PRIMARY:format(#primary > 0 and table.concat(primary, ", ") or none),
         ns.L.START_SECONDARY:format(#secondary > 0 and table.concat(secondary, ", ") or none),
     }
+    local goalSkill = tonumber(options.goalSkill) or 0
+    if options.goalKind == "professions" then
+        lines[#lines + 1] = ns.L.START_GOAL_PROFESSIONS:format(goalSkill)
+    elseif options.goalKind == "level_and_professions" then
+        lines[#lines + 1] = ns.L.START_GOAL_BOTH:format(tonumber(options.goalLevel) or 0, goalSkill)
+    end
+    if (tonumber(options.startingLevel) or 1) > 1 then
+        lines[#lines + 1] = ns.L.START_LEVEL:format(options.startingLevel)
+    end
+    return lines
 end
 
 local handlers = {}

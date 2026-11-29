@@ -133,6 +133,17 @@ function DB.setGoal(db, slotKey, guid, now)
     return true
 end
 
+--- Remembers that the slot's profession-goal notice was shown. Returns false when it already was (the notice
+--- comes once per slot; the client, not this flag, decides whether the goal is reached).
+function DB.markProfessionGoalNotified(db, slotKey)
+    local slot = slotTable(db, slotKey)
+    if slot.profGoalNotified then
+        return false
+    end
+    slot.profGoalNotified = true
+    return true
+end
+
 --- Care Packages the slot has used (honor-system counter); 0 when none was recorded.
 function DB.carePackagesUsed(db, slotKey)
     local slot = db.slots[slotKey]

@@ -56,11 +56,47 @@ function Link.link(db, guid, slotKey, inbox, level, skills, now, baselines)
     character.baselines = baselines or {}
     character.seenItemCount = 0
     character.neverAsk = nil
+    return true, Link.warnings(slot, level, skills)
+end
+
+--- Warnings for what the character already has beyond the seed's starting values (no warning when it has
+--- exactly what the slot's options say it starts with).
+function Link.warnings(slot, level, skills)
+    local options = ns.Inbox.options(slot)
+    local startingLevel = options.startingLevel or 1
+    local startingSkills = type(options.startingSkills) == "table" and options.startingSkills or {}
     local warnings = {}
-    if level > 1 then
-        warnings[#warnings + 1] = { "LINK_LEVEL_WARNING", level }
+    if level > startingLevel then
+        warnings[#warnings + 1] = { "LINK_LEVEL_WARNING", level, startingLevel }
     end
-    return true, warnings
+    local lines = {}
+    for _, skillLineId in ipairs(type(options.professions) == "table" and options.professions or {}) do
+        lines[#lines + 1] = skillLineId
+    end
+    table.sort(lines)
+    for _, skillLineId in ipairs(lines) do
+        local rank, start = skills[skillLineId] or 0, startingSkills[skillLineId] or 0
+        if rank > start then
+            warnings[#warnings + 1] = { "LINK_SKILL_WARNING", ns.Names.profession(skillLineId), rank, start }
+        end
+    end
+    return warnings
+end
+
+--- How many quest locations of the seed the character has already completed (`isCompleted(questId)` is
+--- C_QuestLog.IsQuestFlaggedCompleted, passed in): those quests cannot be turned in again, so they never fire.
+function Link.completedSeedQuests(slot, isCompleted)
+    local count = 0
+    for locationId in pairs(type(slot.locations) == "table" and slot.locations or {}) do
+        local category, questId = ns.Ids.tryDecode(locationId)
+        if category == ns.Ids.LocCat.QUEST then
+            local ok, completed = pcall(isCompleted, questId)
+            if ok and completed == true then
+                count = count + 1
+            end
+        end
+    end
+    return count
 end
 
 --- Removes the link; checks already in the outbox stay and are still sent. Returns false when not linked.
@@ -103,6 +139,12 @@ function Link.linkPlayer(slotKey)
     ns.Notify.say("LINK_OK", ns.db.characters[guid].name, slotKey)
     for _, warning in ipairs(result) do
         sayMessage(warning)
+    end
+    if C_QuestLog and type(C_QuestLog.IsQuestFlaggedCompleted) == "function" then
+        local done = Link.completedSeedQuests(ns.Inbox.slot(inbox, slotKey), C_QuestLog.IsQuestFlaggedCompleted)
+        if done > 0 then
+            ns.Notify.say("LINK_QUESTS_DONE", done)
+        end
     end
     return true
 end
