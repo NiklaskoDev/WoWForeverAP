@@ -48,7 +48,8 @@ describe("Ids", function()
         assert.has_error(function() Ids.locationId(0, 1) end)
         assert.has_error(function() Ids.locationId(10, 1) end) -- first unassigned location category
         assert.equals(Ids.BASE + 9 * Ids.CATEGORY_SIZE + 2333, Ids.locationId(Ids.LocCat.RECIPE, 2333))
-        assert.has_error(function() Ids.itemId(6, 1) end) -- a location category (reputation) but no item category
+        assert.has_error(function() Ids.itemId(7, 1) end) -- the first unassigned item category
+        assert.equals(Ids.BASE + 6 * Ids.CATEGORY_SIZE + 2, Ids.itemId(Ids.ItemCat.TRAP, 2))
         assert.is_number(Ids.locationId(Ids.LocCat.REPUTATION, 1))
     end)
 

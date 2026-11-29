@@ -159,6 +159,13 @@ local function fillerName(native)
     return filler and filler.name or ns.L.ITEM_UNKNOWN:format(tostring(native))
 end
 
+--- Display name of a trap definition (a row of ns.Data.traps): the locale's name, else the generated English one.
+function Names.trap(definition)
+    local key = "ITEM_TRAP_" .. definition.key:upper()
+    local text = ns.L[key]
+    return text ~= key and text or definition.name
+end
+
 --- Display name of an item id; `tier` is how many progressive items of that profession were received so far.
 function Names.item(itemId, tier)
     local category, native = decode(itemId)
@@ -170,6 +177,9 @@ function Names.item(itemId, tier)
         return fillerName(native)
     elseif category == ns.Ids.ItemCat.CARE_PACKAGE then
         return ns.L.ITEM_CARE_PACKAGE
+    elseif category == ns.Ids.ItemCat.TRAP then
+        local trap = ns.Data.traps[native]
+        return trap and Names.trap(trap) or ns.L.ITEM_UNKNOWN:format(tostring(native))
     end
     return ns.L.ITEM_UNKNOWN:format(tostring(itemId))
 end

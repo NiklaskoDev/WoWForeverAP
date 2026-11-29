@@ -27,6 +27,7 @@ Ids.ItemCat = {
     FILLER = 3, -- native: curated id
     CARE_PACKAGE = 4, -- reserved (plan 002)
     DUNGEON_ACCESS = 5, -- reserved
+    TRAP = 6, -- native: curated id (traps.csv)
 }
 
 local function isCategoryOf(categories, category)

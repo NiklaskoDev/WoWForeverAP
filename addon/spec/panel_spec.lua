@@ -393,7 +393,25 @@ describe("Panel", function()
             link({})
             WoWForeverAP_Inbox.slots[SLOT].options.economy = nil
             local listed = texts(rows("rules"))
-            assert.equals(ns.L.RULES_MISSING, listed[#listed])
+            assert.equals(ns.L.RULES_ECONOMY_HEADER, listed[5])
+            assert.equals(ns.L.RULES_MISSING, listed[6])
+            assert.equals(ns.L.TRAPS_HEADER, listed[7]) -- the trap block still follows
+        end)
+
+        it("lists the running traps after the economy rules, or says there are none", function()
+            link({})
+            local listed = texts(rows("rules"))
+            assert.equals(ns.L.TRAPS_HEADER, listed[#listed - 1])
+            assert.equals(ns.L.TRAPS_NONE, listed[#listed])
+            assert.equals("empty", rows("rules")[#listed].kind)
+            link({ items = items({ ns.Ids.itemId(ns.Ids.ItemCat.TRAP, 1), ns.Ids.itemId(ns.Ids.ItemCat.TRAP, 3) }) })
+            ns.Traps.scan(db, SLOT, WoWForeverAP_Inbox.slots[SLOT])
+            local all = rows("rules")
+            listed = texts(all)
+            assert.equals(ns.L.TRAPS_HEADER, listed[#listed - 2])
+            assert.equals("Flight Ban Trap: 30 min of play left", listed[#listed - 1]) -- sorted by key
+            assert.equals("Grounded Trap: until your next level, at most 60 min of play", listed[#listed])
+            assert.is_true(all[#all].indent)
         end)
 
         it("gives the full rule text in the tooltip", function()

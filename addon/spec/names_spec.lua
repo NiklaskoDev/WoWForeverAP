@@ -179,6 +179,23 @@ describe("Names and Notify", function()
             assert.equals(ns.L.ITEM_UNKNOWN:format("7"), ns.Names.item(7))
         end)
 
+        it("names every trap item, in the client's language, and calls an unknown trap unknown", function()
+            local trap = ns.Ids.ItemCat.TRAP
+            assert.equals("Grounded Trap", ns.Names.item(itemId(trap, 1)))
+            assert.equals("Hearthstone Lock Trap", ns.Names.item(itemId(trap, 2)))
+            assert.equals("Flight Ban Trap", ns.Names.item(itemId(trap, 3)))
+            assert.equals(ns.L.ITEM_UNKNOWN:format("99"), ns.Names.item(itemId(trap, 99)))
+            game.locale = "deDE"
+            assert.equals("Erdungsfalle", ns.Names.item(itemId(trap, 1)))
+            assert.equals("Ruhesteinfalle", ns.Names.item(itemId(trap, 2)))
+            assert.equals("Flugverbotsfalle", ns.Names.item(itemId(trap, 3)))
+        end)
+
+        it("falls back to the generated English trap name when the locale has no string", function()
+            ns.locales.enUS.ITEM_TRAP_GROUNDED = nil
+            assert.equals("Grounded Trap", ns.Names.item(itemId(ns.Ids.ItemCat.TRAP, 1)))
+        end)
+
         it("localises the filler item", function()
             game.locale = "deDE"
             assert.equals("Geschichte eines Reisenden", ns.Names.item(itemId(ns.Ids.ItemCat.FILLER, 1)))

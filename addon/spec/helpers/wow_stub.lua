@@ -7,7 +7,7 @@ local FAKE_GLOBALS = {
     "CreateFrame", "geterrorhandler", "StaticPopup_Show", "StaticPopupDialogs", "SlashCmdList", "SLASH_WFAP1",
     "C_Map", "C_MapExplorationInfo", "C_PvP", "C_Reputation", "C_Spell", "C_SpellBook", "GetInstanceInfo",
     "GetPVPLifetimeStats", "GetBattlefieldWinner", "C_QuestLog", "C_TradeSkillUI", "C_Timer", "GetProfessions",
-    "GetProfessionInfo",
+    "GetProfessionInfo", "GetTime", "IsMounted",
     "Enum", "C_EventUtils", "UIErrorsFrame", "RaidWarningUtil", "RaidNotice_AddMessage", "RaidWarningFrame",
     "UIParent", "GameTooltip", "UISpecialFrames", "ButtonFrameTemplate_HidePortrait", "PanelTemplates_SetNumTabs",
     "PanelTemplates_SetTab", "CreateScrollBoxListLinearView", "ScrollUtil", "CreateDataProvider", "Settings",

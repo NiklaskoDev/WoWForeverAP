@@ -33,6 +33,7 @@ Detect\PvP.lua
 Detect\Capture.lua
 Rules\Economy.lua
 Rules\Warnings.lua
+Rules\Traps.lua
 UI\Panel.lua
 UI\MapShapes.lua
 UI\MapOverlay.lua

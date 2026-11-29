@@ -35,10 +35,11 @@ function Level.onLevelUp(level)
     if not guid then
         return
     end
-    local character, _, slot = ns.Tracker.linkedSlot(ns.db, ns.Inbox.current(), guid)
+    local character, slotKey, slot = ns.Tracker.linkedSlot(ns.db, ns.Inbox.current(), guid)
     if not slot then
         return
     end
+    ns.Traps.onLevelUp(slotKey)
     for _, milestone in ipairs(Level.milestones(slot, character.linkedLevel or 0, level)) do
         ns.Tracker.recordForPlayer(ns.Ids.locationId(ns.Ids.LocCat.LEVEL, milestone))
     end

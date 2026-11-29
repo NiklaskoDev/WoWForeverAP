@@ -303,16 +303,12 @@ local function hintRows(snapshot)
     return rows
 end
 
-local function ruleRows(snapshot)
-    local rows = { header(ns.L.RULES_HONOR_HEADER) }
-    for _, key in ipairs({ "RULES_HONOR_ZONES", "RULES_HONOR_PROFESSIONS", "RULES_HONOR_LINK" }) do
-        rows[#rows + 1] = row(ns.L[key], { indent = true, tooltip = { ns.L[key] } })
-    end
+local function economyRows(snapshot, rows)
     rows[#rows + 1] = header(ns.L.RULES_ECONOMY_HEADER)
     local lines, economy = ns.Economy.ruleLines(snapshot.slot)
     if not lines then
         rows[#rows + 1] = empty(ns.L.RULES_MISSING)
-        return rows
+        return
     end
     for _, line in ipairs(lines) do
         rows[#rows + 1] = row(line, { indent = true })
@@ -323,6 +319,26 @@ local function ruleRows(snapshot)
     local available = ns.Economy.carePackagesAvailable(snapshot.db, snapshot.slotKey, snapshot.slot)
     local used = ns.DB.carePackagesUsed(snapshot.db, snapshot.slotKey)
     rows[#rows + 1] = row(ns.L.CARE_STATUS:format(available, received, used), { indent = true })
+end
+
+local function trapRows(snapshot, rows)
+    rows[#rows + 1] = header(ns.L.TRAPS_HEADER)
+    local lines = ns.Traps.lines(snapshot.db, snapshot.slotKey)
+    if #lines == 0 then
+        rows[#rows + 1] = empty(ns.L.TRAPS_NONE)
+    end
+    for _, line in ipairs(lines) do
+        rows[#rows + 1] = row(line, { indent = true })
+    end
+end
+
+local function ruleRows(snapshot)
+    local rows = { header(ns.L.RULES_HONOR_HEADER) }
+    for _, key in ipairs({ "RULES_HONOR_ZONES", "RULES_HONOR_PROFESSIONS", "RULES_HONOR_LINK" }) do
+        rows[#rows + 1] = row(ns.L[key], { indent = true, tooltip = { ns.L[key] } })
+    end
+    economyRows(snapshot, rows)
+    trapRows(snapshot, rows)
     return rows
 end
 

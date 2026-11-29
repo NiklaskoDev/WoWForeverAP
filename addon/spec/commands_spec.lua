@@ -123,9 +123,9 @@ describe("Commands", function()
             ns.Commands.run("frobnicate")
             ns.Commands.run("help")
             assert.equals(ns.L.HELP_HEADER, chat()[1])
-            assert.equals(ns.L.HELP_HEADER, chat()[12]) -- the header plus ten command lines come first
+            assert.equals(ns.L.HELP_HEADER, chat()[13]) -- the header plus eleven command lines come first
             local expected = { "HELP_PANEL", "HELP_STATUS", "HELP_START", "HELP_LINK", "HELP_UNLINK", "HELP_ITEMS",
-                               "HELP_RULES", "HELP_CARE", "HELP_OPTIONS", "HELP_CAPTURE" }
+                               "HELP_RULES", "HELP_CARE", "HELP_TRAPS", "HELP_OPTIONS", "HELP_CAPTURE" }
             for index, key in ipairs(expected) do
                 assert.equals(ns.L[key], chat()[index + 1], key)
             end
@@ -222,6 +222,27 @@ describe("Commands", function()
             game.chat = {}
             db.characters[game.guid].slotKey = "S9:Gone"
             ns.Commands.run("start")
+            assert.same({ ns.L.SLOT_MISSING:format("S9:Gone") }, chat())
+        end)
+
+        it("traps lists the running traps, or says there are none", function()
+            _G.WoWForeverAP_Inbox = Env.inbox({ items = {
+                { id = ns.Ids.itemId(ns.Ids.ItemCat.TRAP, 2), sender = "Ben", loc = 1 } } })
+            db.characters[game.guid].slotKey = "S1:Wow"
+            ns.Commands.run("traps")
+            assert.same({ ns.L.TRAPS_NONE }, chat())
+            game.chat = {}
+            ns.Traps.scan(db, "S1:Wow", WoWForeverAP_Inbox.slots["S1:Wow"])
+            ns.Commands.run("traps")
+            assert.same({ ns.L.TRAP_ACTIVE_HEADER, "Hearthstone Lock Trap: 30 min of play left" }, chat())
+        end)
+
+        it("traps asks to link, and reports a missing slot", function()
+            ns.Commands.run("traps")
+            assert.same({ ns.L.NOT_LINKED }, chat())
+            game.chat = {}
+            db.characters[game.guid].slotKey = "S9:Gone"
+            ns.Commands.run("traps")
             assert.same({ ns.L.SLOT_MISSING:format("S9:Gone") }, chat())
         end)
 

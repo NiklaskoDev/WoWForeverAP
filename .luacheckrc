@@ -39,6 +39,8 @@ read_globals = {
     "GetProfessionInfo",
     "GetPVPLifetimeStats",
     "GetProfessions",
+    "GetTime",
+    "IsMounted",
     "MapCanvasDataProviderMixin",
     "PanelTemplates_SetNumTabs",
     "PanelTemplates_SetTab",

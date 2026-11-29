@@ -145,6 +145,16 @@ Client facts (D2):
   both "known" APIs answer false for trade skill recipes, recipe checks cannot be detected: test this in the live
   client before enabling `recipe_checks` in a release. Without any answering API only the events count, and a
   recipe known at link time is then not recognised as old. All calls are guarded and an unknown event is skipped.
+- **Trap items (plan 018).** Checked against the 12.1.5 UI source, unconfirmed for the Forever client: the events
+  `PLAYER_MOUNT_DISPLAY_CHANGED` (read with `IsMounted()`), `UNIT_SPELLCAST_START` (unitTarget, castGUID, spellID; the
+  hearthstone spell id 8690 is the one Blizzard's own tutorial code compares against) and `TAXIMAP_OPENED`, plus
+  `C_Timer.NewTicker` (the 10-second play-time counter) and `GetTime()`. Every one is guarded: an event the client does
+  not know is skipped (`C_EventUtils.IsEventValid`, then `pcall` on registration) and only loses its warning, never the
+  prompt; the `UNIT_SPELLCAST_START` payload can be a restricted ("secret") value in 12.x, so the comparison is
+  wrapped in `pcall`. Not covered by design: hearthstone toys and other teleports home use other spell ids. Traps
+  only read and warn; the addon never dismounts, cancels a cast or closes the flight map. Open points for the live
+  check: that each of the three events fires in Forever, that the 10-second ticker keeps running while the window
+  is closed, and the trap durations (30 and 60 minutes of play) as game design values.
 - **Profession goal and existing character (plan 016).** Checked against the 12.1.5 UI source, unconfirmed for the
   Forever client: `C_QuestLog.IsQuestFlaggedCompleted(questID)` (the link counts how many quests of the seed the
   character has already completed; without the API the count is skipped silently). Open point for the live check:
@@ -191,6 +201,8 @@ Provisional data files:
 - `profession_materials.csv`: a game-design approximation (which source supplies the main material of each
   crafting profession per skill bracket, and the gathering skill it needs), not game data; tune freely.
 - `misc_items.csv`: our own filler and care package ids; permanent once released.
+- `traps.csv` (plan 018): our own trap ids, names and durations (`ends`, `minutes`); ids are permanent once released, the
+  durations are game-design values to tune.
 - `recipes.csv` / `recipe_sources.csv` (plan 017): generated from ATT's Forever database, which is community-maintained
   and, for the new Forever professions, partly marked TODO upstream; every recipe, its skill and its trainer, vendor
   or drop is only as good as ATT's. Kept: 906 recipes with 1,168 source rows (trainer recipes 443, vendor 302,

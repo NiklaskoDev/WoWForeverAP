@@ -200,6 +200,17 @@ function handlers.care(argument)
     end
 end
 
+function handlers.traps()
+    local character, slotKey, slot = linkedContext()
+    if not character then
+        ns.Notify.say("NOT_LINKED")
+    elseif not slot then
+        ns.Notify.say("SLOT_MISSING", character.slotKey)
+    else
+        ns.Traps.printActive(ns.db, slotKey)
+    end
+end
+
 function handlers.panel()
     ns.Panel.toggle()
 end
@@ -224,6 +235,7 @@ function handlers.help()
     ns.Notify.say("HELP_HEADER")
     local keys = {
         "HELP_PANEL", "HELP_STATUS", "HELP_START", "HELP_LINK", "HELP_UNLINK", "HELP_ITEMS", "HELP_RULES", "HELP_CARE",
+        "HELP_TRAPS",
         "HELP_OPTIONS", "HELP_CAPTURE",
     }
     for _, key in ipairs(keys) do
