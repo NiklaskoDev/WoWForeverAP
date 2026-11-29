@@ -1,6 +1,6 @@
 # 019 — Universal Tracker support
 
-Status: approved
+Status: implemented (manual check against a real Universal Tracker pending)
 Type: feature
 Version impact: minor — additive slot-data key and new world hooks; normal generation, the client and the addon are unchanged (default-seed digest stays the same).
 
@@ -104,6 +104,9 @@ Resolved 2026-11-29: the programmer accepted every recommendation below.
 - D4 YAML-less tracking — (a) `ut_can_gen_without_yaml = True` with a static `interpret_slot_data`; (b) require players to keep their YAML in UT's Players folder. Recommendation: (a).
 
 ## Risks / follow-ups
+- Implemented deviations (review, accepted): the legacy mapping is `LEGACY_SIMPLE_KEYS` + `LEGACY_ECONOMY_KEYS` + `legacy_options()` instead of one `LEGACY_OPTION_KEYS`, and also restores `start_zone`, `goal`, `goal_skill`, `starting_level`, `starting_skills` and `professions` (plans 016–018); a fifth deterministic tracker branch reads the level zone from slot key `level_zone` (0 = none); a rejected option value raises Archipelago's own error (`KeyError` from `Choice.from_text`).
+- Known limit: legacy seeds cannot restore `recipe_sources`, category weights or `trap_percentage`; only a non-default `recipe_sources` changes the shown recipe checks.
+- Note (review): tracker branches index `slot_data["professions"]` / `["start_zone"]` directly; corrupt slot data raises KeyError — acceptable, the server always sends both.
 - UT is an external tool on its own release cycle; its hooks are a convention, not an Archipelago API. CI cannot run UT; the tests simulate its regeneration as its own code does. If UT changes the contract, only `tracker.py` and the two class attributes need to follow.
 - Options with side effects in `generate_early` that read `self.random` (future plans) must take their value from slot data in the tracker branch; the round-trip test catches it when it changes logic or slot data.
 - With D2 (a), a regenerated world is larger than the original; generation time in UT rises slightly (all eligible quests, about four times the default 25 %).
