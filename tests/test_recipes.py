@@ -13,12 +13,13 @@ from worlds.wow_forever.locations import LocationKind
 
 GAME = "World of Warcraft Forever"
 ALCHEMY, HERBALISM, BLACKSMITHING = 171, 182, 164
-# Digests taken with the code before this plan existed, with all four plan-004 categories on.
+# Digests with all four plan-004 categories on, first taken with the code before plan 017; re-pinned in plan 021
+# because the quest and recipe data changed.
 ALL_CATEGORIES_COUNTS = (626, 626)
-ALL_CATEGORIES_DIGEST = "d6763cb4eecc19f2f125d6ba80c8994613f0a8658763190ecf461a41648533f1"
+ALL_CATEGORIES_DIGEST = "68b9208d053cd9b726a22584c13030258a5fd9044bf9026f563e1433d898318b"
 SOLO_HORDE_SEED = 7
-SOLO_HORDE_COUNTS = (504, 504)
-SOLO_HORDE_DIGEST = "9845d024394e0e360d0089ef1a3819a2c6601478e3990e869d8afbd3489e340a"
+SOLO_HORDE_COUNTS = (506, 506)
+SOLO_HORDE_DIGEST = "5eb4c9c2149495ba8143746965dd49fc83cd1424705afbecfde363be0b501fa5"
 
 RECIPE_HEADER = "spell_id,skill_line_id,name,learned_at,release,name_suffix\n"
 SOURCE_HEADER = "spell_id,source,ui_map_id,instance_id,faction,release\n"
