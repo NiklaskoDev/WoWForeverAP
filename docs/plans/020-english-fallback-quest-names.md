@@ -1,6 +1,6 @@
 # 020 — English fallback quest names from our own data
 
-Status: approved
+Status: implemented (live-client check pending)
 Type: feature
 Version impact: minor — visible improvement in the addon (quest names instead of "Quest <id>"); adds a table to the addon's generated data (internal to the addon zip, no SavedVariables, slot data or apworld format change).
 
@@ -77,6 +77,7 @@ Resolved 2026-11-29: the programmer accepted every recommendation below.
 - **D2 Client language** — (a) English fallback on every client language; a German client shows the English name until the game title loads (usually under a second, 014), then German. (b) Only on English clients (`GetLocale()` `enUS`/`enGB`); others keep "Quest <id>" while loading. Recommend (a): a readable name beats a number, and the localised title replaces it automatically.
 
 ## Risks / follow-ups
+- Result: `Data/Generated.lua` grew from 164,731 to 224,552 bytes (+59,821) with 1,725 `questNames` entries (quests.csv has 1,729 lines: comment lines + header). ATT annotations such as "[CATA+]" appear verbatim in fallback names.
 - Generated.lua grows by roughly one string per quest (step 2 records the exact size). Lua 5.1's per-function constant limit (2^18) is far away; load time stays negligible. If 021 lands first or in parallel, both regenerate `Generated.lua`: resolve a merge conflict by re-running `python tools/gen_addon_data.py`, never by hand.
 - ATT names carry annotations ("[CATA+]", "[A]", "(1/2)", "Crown of the Earth (3/6) / Teldrassil: …"). They are shown verbatim, the same text as the AP location names; only until the game title loads.
 - Quests that a later data refresh removes from `quests.csv` but that are still in an older running seed show "Quest <id>" until the game title loads (same as today).
