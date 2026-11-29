@@ -1,6 +1,6 @@
 # 022 — One-click release from the Actions tab
 
-Status: draft
+Status: approved
 Type: feature (CI/tooling)
 Version impact: none — CI/tooling only (`docs/ai/versioning.md`: "Docs/CI/test-only changes need no release"). Nothing is tagged or released by this plan.
 
@@ -69,6 +69,7 @@ GitHub Actions "Run workflow" form: version text field, mode dropdown (default `
 - `concurrency.group` mentions `inputs.version`.
 
 ## Decisions for the programmer
+Resolved 2026-11-29: the programmer accepted every recommendation below. D3 explicitly approved: edit docs/ai/versioning.md §Release (button first, tag push as fallback).
 - **D1 What the button does** (release process) — (a) release an already prepared commit only: `VERSION` and the changelog section are set by a normal PR beforehand; the button checks them. (b) The button also bumps `VERSION` and renames `[Unreleased]`: needs `contents: write` while repository code runs, pushes a commit to `main` without PR/CI (fails if `main` is protected), and CI would not run on that commit because it is pushed with `GITHUB_TOKEN`. (c) A separate "Prepare release" workflow that opens a `release/vX.Y.Z` PR: not requested; PRs opened with `GITHUB_TOKEN` get approval-gated CI runs. Recommend (a).
 - **D2 Default mode** — (a) `mode` choice defaulting to `dry-run`: a stray click only builds; releasing needs version + "release". (b) Default `release` (true one-click). (c) No mode input; dispatch always releases and the dry run is local only. Recommend (a).
 - **D3 Release procedure text** — (a) amend `docs/ai/versioning.md` §Release step 6 and the CI table so agents use the button and the tag push is the fallback (a change to the shared AI guideline file, so only with your approval). (b) Leave `docs/ai/` unchanged (as plan 007 did); README and the workflow header document the button, and agents keep pushing tags. Recommend (a): the tag push from a clone is what tripped up 0.3.0 and 0.3.1.

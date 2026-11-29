@@ -1,6 +1,6 @@
 # 017 — Recipe checks
 
-Status: draft
+Status: approved
 Type: feature
 Version impact: minor — new optional location category, new data file, new options; default off, so today's seeds stay identical (default-seed digest test unchanged). Next release would be 0.4.0. No version bump or release without the programmer's word.
 
@@ -120,6 +120,7 @@ Existing check panel (plan 003) gets a recipe list per profession in the charact
 - Lua specs: `onLearned` records a seed recipe once, ignores a non-seed spell and a baseline-known spell; `scan` does nothing without a baseline table and records known non-baseline seed recipes with one; `baseline` returns nil when no API exists; `Names.location` falls back to generated name and then the id.
 
 ## Decisions for the programmer
+Resolved 2026-11-29: the programmer accepted every recommendation below. Location category 9 (`LocCat.RECIPE`) is confirmed free; trap items (plan 018) use item category 6, a separate table, so there is no clash.
 - **D1 Location category number.** `LocCat` 1–8 are taken (7 LEGACY is reserved and must not be reused). Options: (a) `RECIPE = 9`, native = recipe spell id (fits: max 1,293,562 < 10,000,000; no curated id table needed); (b) `9` with a curated native id from a CSV column. Recommendation: (a). Plans 018–022 are planned in parallel and may also claim 9 — whichever lands second takes the next free number; please assign numbers when approving.
 - **D2 Data source and licence.** Generate `recipes.csv` / `recipe_sources.csv` from the pinned ATT commit (MIT, credited in the CSV header and README like quests). Alternative: hand-curate a small list. Recommendation: generate.
 - **D3 Which recipes count.** `recipe_sources` with keys trainer / vendor / drop (fixed zone drops and instance drops); world (random) drops never, quest/reputation/holiday recipes never. Default `{trainer, vendor}` — drops can take hours. Alternatives: (b) trainer only, no option; (c) include world drops behind the `drop` key. Recommendation: the option as described, world drops excluded.

@@ -1,6 +1,6 @@
 # 020 — English fallback quest names from our own data
 
-Status: draft
+Status: approved
 Type: feature
 Version impact: minor — visible improvement in the addon (quest names instead of "Quest <id>"); adds a table to the addon's generated data (internal to the addon zip, no SavedVariables, slot data or apworld format change).
 
@@ -72,6 +72,7 @@ Checks tab quest rows and the `CHECK_RECORDED` chat line show English names unti
 - `addon/spec/package_spec.lua` "generated data": `questNames` is non-empty and every key of `questNames` is a key of `quests` and vice versa; every value is a non-empty string.
 
 ## Decisions for the programmer
+Resolved 2026-11-29: the programmer accepted every recommendation below.
 - **D1 Generated data layout** (internal addon data format) — (a) separate `questNames = { [id] = "name" }` table; `quests` stays id → zone, no reader changes. (b) `quests[id] = { zone = …, name = … }`; one table, but `Checks.lua:141`, `package_spec.lua:86`, `test_gen_addon_data.py:50` and the generator change. Recommend (a): additive, smaller diff, same size.
 - **D2 Client language** — (a) English fallback on every client language; a German client shows the English name until the game title loads (usually under a second, 014), then German. (b) Only on English clients (`GetLocale()` `enUS`/`enGB`); others keep "Quest <id>" while loading. Recommend (a): a readable name beats a number, and the localised title replaces it automatically.
 

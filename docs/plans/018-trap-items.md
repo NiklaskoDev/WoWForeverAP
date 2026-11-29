@@ -1,6 +1,6 @@
 # 018 — Trap items (honor-system prompts)
 
-Status: draft
+Status: approved
 Type: feature
 Version impact: minor — new option, new item category and new items; default options (trap_percentage 0) generate exactly today's seeds, older inboxes and seeds keep working.
 
@@ -134,6 +134,7 @@ Lua (`addon/spec/traps_spec.lua`, plus additions to names/commands/panel/db/loca
 - Locale spec: every new key in enUS and deDE.
 
 ## Decisions for the programmer
+Resolved 2026-11-29: the programmer accepted every recommendation below. Item category 6 (`ItemCat.TRAP`) is confirmed free; recipe checks (plan 017) use location category 9, a separate table, so there is no clash.
 - D1 Item category for traps (permanent id format) — (a) `ItemCat.TRAP = 6`, next free number; (b) another free number. Recommendation: (a). Plans 016–017/020–022 are written in parallel; if one also claims 6, the one approved second takes 7.
 - D2 How a timed trap counts down, since items only arrive on `/reload` or login — (a) played time: starts when the addon first sees the trap, counts only while a character linked to the slot is logged in; (b) real time from first sight (`GetServerTime()` end stamp), also runs while offline. Recommendation: (a) — with (b) logging out for 30 minutes skips any trap, and the prompt means "30 minutes of play".
 - D3 Stacking of the same trap — (a) each copy adds its duration (or one more level), capped at 3 copies' worth; (b) add without cap; (c) refresh to full length, no extension. Different traps always run side by side. Recommendation: (a) — traps queued while offline all arrive at the next login and must not add up to hours.

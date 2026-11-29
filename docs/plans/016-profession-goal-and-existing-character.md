@@ -1,6 +1,6 @@
 # 016 — Profession goal and starting from an existing character
 
-Status: draft
+Status: approved
 Type: feature
 Version impact: minor — new options, additive slot-data and inbox keys, backward compatible; defaults keep today's seeds identical (default-seed digest test unchanged). Next release would be 0.4.0. No version bump or release without the programmer's word.
 
@@ -140,6 +140,7 @@ Chat messages and `/wfap start` lines only (existing Notify and Commands); no ne
 - Lua specs: `Level.onLevelUp` with `goalKind="professions"` does not call `goalForPlayer`; `Professions.goalDone` true only when all goal ids are checked or pending; `Link.link` warns only above `startingLevel` / starting skill; `completedSeedQuests` counts only seed quests the fake reports completed.
 
 ## Decisions for the programmer
+Resolved 2026-11-29: the programmer accepted every recommendation below.
 - **D1 Goal kinds.** (a) `goal` Choice level / professions / level_and_professions, `goal_level` still caps content in every kind; (b) a toggle "profession goal" that replaces the level goal (no "both"); (c) "either wins" (first of level or professions). Recommendation: (a).
 - **D2 Which professions must reach the goal skill.** (a) every selected primary profession (solo: 2, team: up to 2 per member, all: all primaries); (b) every selected profession incl. Cooking/First Aid/Fishing; (c) a new OptionSet `goal_professions` (empty = all primaries). Recommendation: (a) — secondaries would make every "all" seed a 12-profession grind; (c) is a later add-on.
 - **D3 Goal skill above what the seed allows** (tiers cut by `goal_level`/`content_release`). (a) OptionError (like a start zone above the goal level today); (b) clamp to the top allowed skill with a warning. Recommendation: (a).

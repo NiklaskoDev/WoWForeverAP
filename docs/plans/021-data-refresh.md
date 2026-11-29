@@ -1,6 +1,6 @@
 # 021 — Data refresh: newer AllTheThings commit and the flagged zone level ranges
 
-Status: draft
+Status: approved
 Type: feature (data)
 Version impact: minor — new seeds get new Forever quests (and lose quests ATT removed), and changed zone level ranges change the logic of new seeds. Location and item ids keep their scheme; running multiworlds are unaffected (see Risks). No format change.
 
@@ -67,6 +67,7 @@ None directly; the regenerated guide's zone table and the item descriptions ("Le
 - Existing: `test_shipped_quests_come_from_the_pinned_att_commit` (header names the new SHA), the shipped-data and logic suites (`test_world`, `test_goal_level`, `test_rules`, `test_categories`) and `gen_addon_data --check` cover the regenerated data.
 
 ## Decisions for the programmer
+Resolved 2026-11-29: the programmer accepted every recommendation below.
 - **D1 Zone level rule** (changes logic of new seeds) —
   - (a) Robust quantiles, minimal change (above): min → p10 only when more than 2 off (start zones keep 1); max only raised to p90; zones with < 8 ATT-levelled quests unchanged. Expected to change a handful of zones (e.g. Dustwallow, Alterac, Darkshore) and silence the outlier-only flags.
   - (b) Full recompute: min = p10, max = p90 + 5 for every zone with enough data. Data-driven everywhere, but moves most of the 41 rows, including ranges that are fine.

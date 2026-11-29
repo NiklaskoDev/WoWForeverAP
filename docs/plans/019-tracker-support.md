@@ -1,6 +1,6 @@
 # 019 — Universal Tracker support
 
-Status: draft
+Status: approved
 Type: feature
 Version impact: minor — additive slot-data key and new world hooks; normal generation, the client and the addon are unchanged (default-seed digest stays the same).
 
@@ -97,6 +97,7 @@ None in the addon. Docs: setup guide section "Universal Tracker": install the UT
 - Existing `test_the_default_seed_is_unchanged_since_v0_1_0` passes unchanged.
 
 ## Decisions for the programmer
+Resolved 2026-11-29: the programmer accepted every recommendation below.
 - D1 Slot-data format for options (public data format, additive) — (a) one generic `"options"` dict of every world option, built from the options dataclass; (b) one explicit key per option plus a hand-kept mapping table. Recommendation: (a) — new options are covered without code and the test cannot be bypassed by forgetting the table.
 - D2 Which locations exist when UT regenerates (UT has another seed, so weighted sampling would pick others) — (a) create every eligible location of the enabled categories (weights treated as 100); UT shows only the server's locations; (b) write the chosen location ids into slot data (about 600 ids for the default seed, several thousand with all weights at 100). Recommendation: (a) — no slot-data growth, and UT's documented filtering does the rest.
 - D3 Seeds generated before this version (no `"options"` key) — (a) best effort from the existing keys, which hold everything the logic needs; (b) not supported: UT then generates with defaults and may show wrong logic. Recommendation: (a), about 20 lines.
