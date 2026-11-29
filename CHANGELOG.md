@@ -5,6 +5,7 @@ Sections per version: Added, Changed, Fixed, Removed, Security.
 
 ## [Unreleased]
 ### Added
+- Release workflow can be started from the Actions tab with a version: it checks VERSION and the changelog, then creates the tag and the GitHub release itself.
 - Profession goal (plan 016): the new `goal` option chooses what wins: reaching `goal_level` (default), getting every goal profession (the selected primaries) to `goal_profession_skill`, or both. The goal skill always gets a check, the client decides a profession goal from the server's checked locations, and the addon shows a notice. Default options keep today's seeds identical.
 - Starting from an existing character (plan 016): `starting_level` and `starting_skills` leave out the level, skill and low-level quest checks the character can never fire, count the level as reached in the logic and give the profession tiers it already has at the start. Linking warns about levels and skills above the seed's start and counts quests of the seed the character already completed. A starting level above the start zone also unlocks a zone for the next level. New slot data keys `goal`, `goal_skill`, `goal_locations`, `starting_level`, `starting_skills`, `level_zone` (additive, schema stays 1; older seeds keep working).
 

@@ -237,6 +237,12 @@ python tools/build.py        # dist/wow_forever.apworld and dist/WoWForeverAP-<v
 
 Python 3.12 is what CI uses; Archipelago supports 3.11 to 3.13.
 
+Releasing: prepare the release commit on `main` as `docs/ai/versioning.md` §Release steps 3 to 5 describe (`VERSION`, the
+changelog section, a merged pull request with green CI). Then open Actions, Release, Run workflow on `main`, enter the
+version without `v` and choose mode `release`: the workflow checks the version, the changelog and that the tag is new,
+tests and builds, then creates the tag and the GitHub release itself. Mode `dry-run` (the default) checks the same
+without publishing, and `bash scripts/release_dry_run.sh` does it locally. Pushing a `vX.Y.Z` tag still works.
+
 `quests.csv`, `recipes.csv` and `recipe_sources.csv` are generated, never edited by hand (the recipe files by
 `python tools/import_recipes.py`, which also takes `--check`). To update quests from AllTheThings: put the new commit hash into
 `tools/att_version.txt`, run `bash scripts/fetch_att.sh` and `python tools/import_att.py`, review the `quests.csv`
