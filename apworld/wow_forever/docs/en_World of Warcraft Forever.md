@@ -64,6 +64,11 @@ A partly levelled alt can join a seed. `starting_level` (1-59, default 1) and `s
 - Progress made **before** linking never counts. Linking a character above the starting level or skills shows a
   warning in chat. Linking one below them works, but then the logic is ahead of you: you have to play through zones
   that are still locked (honor system).
+- Start zones end at level 10 (Zephra's Isle: 12). When `starting_level` is at or above that, the seed also
+  unlocks **one more zone of your faction for the next level** at the start (the *zone for your starting level*,
+  for example Redridge Mountains or The Barrens for a level-20 character), drawn at random among the zones that fit.
+  It is not in the item pool, and `/wfap start`, `/start` and the spoiler log name it. A start zone that still
+  covers the next level gets no extra zone.
 - The early zone that covers level 11 is chosen above the starting level instead when that is higher.
 
 ### Profession modes

@@ -46,7 +46,7 @@ local function linkedContext()
 end
 
 --- Chat lines with the slot's faction, start zone, goal level and professions, from the inbox options, plus the
---- profession goal and the starting level when the seed has them.
+--- profession goal, the starting level and its zone when the seed has them.
 --- Professions the generated data does not know are listed as primary ones, under their numbered name.
 function Commands.startLines(slot)
     local options = ns.Inbox.options(slot)
@@ -72,6 +72,9 @@ function Commands.startLines(slot)
     end
     if (tonumber(options.startingLevel) or 1) > 1 then
         lines[#lines + 1] = ns.L.START_LEVEL:format(options.startingLevel)
+    end
+    if (tonumber(options.levelZone) or 0) > 0 then
+        lines[#lines + 1] = ns.L.START_LEVEL_ZONE:format(ns.Names.zone(options.levelZone))
     end
     return lines
 end

@@ -162,13 +162,14 @@ class TestGoalOnTheStep(goal_tests.GoalWorldBase):
 
 
 class TestSpoilerHeaderOfAGoal(goal_tests.GoalWorldBase):
-    def test_the_spoiler_log_names_the_profession_goal_and_the_starting_level(self):
+    def test_the_spoiler_log_names_the_profession_goal_the_starting_level_and_its_zone(self):
         self.generate(goal="professions", goal_profession_skill=230, starting_level=12, **SOLO)
         handle = io.StringIO()
         self.world.write_spoiler_header(handle)
         player = self.multiworld.player_name[self.player]
         lines = handle.getvalue().splitlines()
-        self.assertEqual(lines[5:], [f"{player}: Goal: professions at skill 230", f"{player}: Starting level: 12"])
+        self.assertEqual(lines[5:], [f"{player}: Goal: professions at skill 230", f"{player}: Starting level: 12",
+                                     f"{player}: Zone for your starting level: {self.world.level_zone.name}"])
 
 
 class TestGoalErrors(goal_tests.GoalWorldBase):

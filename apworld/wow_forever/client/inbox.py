@@ -37,6 +37,7 @@ _OPTIONAL_OPTION_KEYS = {
     "goal_locations": "goalLocations",
     "starting_level": "startingLevel",
     "starting_skills": "startingSkills",
+    "level_zone": "levelZone",
 }
 
 

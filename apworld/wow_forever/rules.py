@@ -30,7 +30,7 @@ def has_zone(state: CollectionState, world: "WoWForeverWorld", ui_map_id: int) -
     return state.has(world.data.zones_by_id[ui_map_id].item_name, world.player)
 
 
-def _first_open_bracket(starting_level: int) -> int:
+def first_open_bracket(starting_level: int) -> int:
     """Start of the bracket a character of ``starting_level`` is still in (1 for a new character)."""
     return 1 + ((starting_level - 1) // LEVEL_BRACKET_SIZE) * LEVEL_BRACKET_SIZE
 
@@ -40,7 +40,7 @@ def can_reach_level(state: CollectionState, world: "WoWForeverWorld", level: int
     an unlocked zone. Levels up to the starting level are reached by definition."""
     if level <= world.starting_level:
         return True
-    for bracket in range(_first_open_bracket(world.starting_level), level, LEVEL_BRACKET_SIZE):
+    for bracket in range(first_open_bracket(world.starting_level), level, LEVEL_BRACKET_SIZE):
         if not any(has_zone(state, world, zone_id) for zone_id in world.bracket_zone_ids.get(bracket, ())):
             return False
     return True

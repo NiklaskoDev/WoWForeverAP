@@ -73,6 +73,7 @@ ns.locales.deDE = {
     START_GOAL_PROFESSIONS = "Ziel: Berufe auf Fertigkeit %d",
     START_GOAL_BOTH = "Ziel: Stufe %d und Berufe auf Fertigkeit %d",
     START_LEVEL = "Startstufe: %d",
+    START_LEVEL_ZONE = "Gebiet für deine Startstufe: %s",
     START_PRIMARY = "Hauptberufe: %s",
     START_SECONDARY = "Nebenberufe: %s",
     START_NONE = "keine",

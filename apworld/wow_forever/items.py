@@ -38,13 +38,14 @@ ITEM_NAME_TO_ID = {name: item_id for name, (item_id, _) in ITEM_TABLE.items()}
 
 
 def build_pool(world: "WoWForeverWorld", location_count: int) -> list[WoWForeverItem]:
-    """Zone unlocks (all but the precollected start zone), profession tiers (less the ones the character already
-    has, see ``precollected_tiers``), care packages, then filler.
+    """Zone unlocks (all but the precollected start and level zones), profession tiers (less the ones the character
+    already has, see ``precollected_tiers``), care packages, then filler.
 
     Care packages are convenience only and are dropped first when the locations run short.
     Raises OptionError when the progression items alone do not fit into the locations.
     """
-    names = [zone.item_name for zone in world.allowed_zones if zone.ui_map_id != world.start_zone.ui_map_id]
+    given = {world.start_zone, world.level_zone}
+    names = [zone.item_name for zone in world.allowed_zones if zone not in given]
     tier_count = len(world.allowed_tiers)
     for profession in world.selected_professions:
         names.extend([profession.item_name] * (tier_count - world.precollected_tiers.get(profession.skill_line_id, 0)))

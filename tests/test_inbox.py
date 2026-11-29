@@ -60,7 +60,7 @@ def test_build_follows_the_inbox_schema():
 
 GOAL_SLOT_DATA = {
     "goal": "level_and_professions", "goal_skill": 230, "goal_locations": [5130171230, 5130186230],
-    "starting_level": 20, "starting_skills": {171: 150},
+    "starting_level": 20, "starting_skills": {171: 150}, "level_zone": 1433,
 }
 
 
@@ -71,12 +71,13 @@ def test_build_copies_the_goal_and_starting_keys_when_the_slot_data_has_them():
     assert options["goalLocations"] == [5130171230, 5130186230]
     assert options["startingLevel"] == 20
     assert options["startingSkills"] == {171: 150}
+    assert options["levelZone"] == 1433
     assert options["goalLevel"] == 60  # the required keys are untouched
 
 
 def test_build_leaves_the_goal_and_starting_keys_out_for_slot_data_of_older_seeds():
     options = build()["options"]
-    for key in ("goalKind", "goalSkill", "goalLocations", "startingLevel", "startingSkills"):
+    for key in ("goalKind", "goalSkill", "goalLocations", "startingLevel", "startingSkills", "levelZone"):
         assert key not in options
 
 
@@ -93,6 +94,7 @@ def test_the_goal_and_starting_keys_survive_the_lua_round_trip(tmp_path):
     assert options["goalLocations"] == [5130171230, 5130186230]
     assert options["startingSkills"] == {171: 150}
     assert options["goalKind"] == "level_and_professions"
+    assert options["levelZone"] == 1433
 
 
 def test_build_keeps_received_order_and_names_unknown_senders():

@@ -73,6 +73,7 @@ ns.locales.enUS = {
     START_GOAL_PROFESSIONS = "Goal: professions at skill %d",
     START_GOAL_BOTH = "Goal: level %d and professions at skill %d",
     START_LEVEL = "Starting level: %d",
+    START_LEVEL_ZONE = "Zone for your starting level: %s",
     START_PRIMARY = "Primary professions: %s",
     START_SECONDARY = "Secondary professions: %s",
     START_NONE = "none",

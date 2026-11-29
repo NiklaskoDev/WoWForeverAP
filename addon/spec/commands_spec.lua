@@ -88,6 +88,19 @@ describe("Commands", function()
             assert.equals(ns.L.START_LEVEL:format(20), lines[7])
         end)
 
+        it("adds the zone for the starting level after the starting level, only when there is one", function()
+            local base = { faction = "alliance", startZone = 1429, goalLevel = 60, professions = { 171 },
+                           startingLevel = 20, levelZone = 0 }
+            assert.equals(6, #ns.Commands.startLines(slotWith(base)))
+            base.levelZone = 1433
+            local lines = ns.Commands.startLines(slotWith(base))
+            assert.equals(7, #lines)
+            assert.equals(ns.L.START_LEVEL:format(20), lines[6])
+            assert.equals(ns.L.START_LEVEL_ZONE:format("Redridge Mountains"), lines[7])
+            base.levelZone = nil
+            assert.equals(6, #ns.Commands.startLines(slotWith(base)))
+        end)
+
         it("lists secondary professions apart and uses the localised names", function()
             _G.C_Map = { GetMapInfo = function() return { name = "Wald von Elwynn" } end }
             local lines = ns.Commands.startLines(slotWith({

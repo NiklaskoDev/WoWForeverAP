@@ -57,4 +57,7 @@ def start_info_lines(slot_data: Mapping[str, Any], data: GameData) -> list[str]:
     starting_level = slot_data.get("starting_level")
     if isinstance(starting_level, int) and starting_level > 1:
         lines.append(f"Starting level: {starting_level}")
+    level_zone = slot_data.get("level_zone")
+    if isinstance(level_zone, int) and level_zone > 0:
+        lines.append(f"Zone for your starting level: {_zone_name(level_zone, data)}")
     return lines

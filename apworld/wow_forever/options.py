@@ -90,7 +90,8 @@ class GoalProfessionSkill(Range):
 
 class StartingLevel(Range):
     """Level of the character(s) you link. Level checks up to it are left out and the logic counts it as reached.
-    Progress made before linking never counts."""
+    If it is at or above the start zone's top level, a zone for the next level is unlocked as well. Progress made
+    before linking never counts."""
     display_name = "Starting Level"
     range_start = 1
     range_end = MAX_GOAL_LEVEL - 1

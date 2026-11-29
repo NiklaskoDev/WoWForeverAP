@@ -86,6 +86,7 @@ class WoWForeverWorld(World):
     faction: str
     allowed_zones: tuple[Zone, ...]
     start_zone: Zone
+    level_zone: Zone | None
     selected_professions: tuple[Profession, ...]
     selected_skill_line_ids: frozenset[int]
     material_sources: dict[tuple[int, int], tuple[ProfessionMaterial, ...]]
@@ -110,6 +111,7 @@ class WoWForeverWorld(World):
         self.selected_skill_line_ids = frozenset(profession.skill_line_id for profession in self.selected_professions)
         self._check_self_found_materials()
         self._set_goal_and_start()
+        self.level_zone = self._pick_level_zone()
         self.bracket_zone_ids = rules.compute_bracket_zone_ids(self.allowed_zones, self.goal_level)
         self.location_specs = locations.select_locations(
             self.content_release, self.faction, frozenset(zone.ui_map_id for zone in self.allowed_zones),
@@ -137,6 +139,28 @@ class WoWForeverWorld(World):
         self.goal_skill_line_ids = frozenset()
         if goal_includes_professions(self.goal_kind):
             self.goal_skill_line_ids = self._goal_professions(top_skill)
+
+    def _pick_level_zone(self) -> Zone | None:
+        """A zone for the character's next level, unlocked at the start, when the start zone stops below it.
+
+        Start zones end at level 10-12, so a character above that has nothing left to do there (its quests and
+        level checks are left out) and the first level check would need a locked zone. The zone must cover the
+        level after ``starting_level`` and the bracket the logic needs first, or it would open nothing in logic.
+        Draws one random number, and only when the start zone does not reach the next level."""
+        if self.starting_level < self.start_zone.max_level:
+            return None
+        next_level = self.starting_level + 1
+        bracket = rules.first_open_bracket(self.starting_level)
+        candidates = [
+            zone for zone in self.allowed_zones
+            if not zone.is_start and zone.min_level <= next_level <= zone.max_level
+            and any(z.min_level <= bracket <= z.max_level for z in (zone, self.start_zone))]
+        if not candidates:
+            raise OptionError(
+                f"{self.player_name}: starting_level {self.starting_level} is above the start zone "
+                f"{self.start_zone.name}, and no zone for level {next_level} is open to faction {self.faction} in "
+                "this content_release. Lower starting_level")
+        return self.random.choice(sorted(candidates, key=lambda zone: zone.ui_map_id))
 
     def _starting_skills(self, top_skill: int) -> dict[int, int]:
         skills: dict[int, int] = {}
@@ -241,6 +265,8 @@ class WoWForeverWorld(World):
         self.care_package_count = sum(1 for item in pool if item.name == CARE_PACKAGE_ITEM_NAME)
         self.multiworld.itempool += pool
         self.multiworld.push_precollected(self.create_item(self.start_zone.item_name))
+        if self.level_zone is not None:
+            self.multiworld.push_precollected(self.create_item(self.level_zone.item_name))
         for skill_line_id, tier_count in self.precollected_tiers.items():
             for _ in range(tier_count):
                 self.multiworld.push_precollected(self.create_item(self.data.professions_by_id[skill_line_id].item_name))
@@ -252,7 +278,7 @@ class WoWForeverWorld(World):
         level = max(EARLY_ZONE_LEVEL, self.starting_level + 1)
         candidates = sorted(
             (zone for zone in self.allowed_zones
-             if zone.ui_map_id != self.start_zone.ui_map_id and zone.min_level <= level <= zone.max_level),
+             if zone not in (self.start_zone, self.level_zone) and zone.min_level <= level <= zone.max_level),
             key=lambda zone: zone.ui_map_id)
         return self.random.choice(candidates) if candidates else None
 
@@ -275,6 +301,7 @@ class WoWForeverWorld(World):
             "goal_locations": list(self.goal_location_ids),
             "starting_level": self.starting_level,
             "starting_skills": dict(self.starting_skills),
+            "level_zone": self.level_zone.ui_map_id if self.level_zone else 0,
             "professions": [profession.skill_line_id for profession in self.selected_professions],
             "level_step": self.options.level_milestone_step.value,
             "profession_step": self.options.profession_milestone_step.value,
