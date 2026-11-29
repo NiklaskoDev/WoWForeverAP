@@ -1,6 +1,6 @@
 # 021 — Data refresh: newer AllTheThings commit and the flagged zone level ranges
 
-Status: approved
+Status: approved (amended 2026-11-29: D1 rule gets an outlier window, programmer chose "ignore far outliers")
 Type: feature (data)
 Version impact: minor — new seeds get new Forever quests (and lose quests ATT removed), and changed zone level ranges change the logic of new seeds. Location and item ids keep their scheme; running multiworlds are unaffected (see Risks). No format change.
 
@@ -29,17 +29,18 @@ CSV only, no schema change. `quests.csv` rows added/removed/changed by the impor
 
 ## Interfaces
 `tools/import_att.py`:
-- Constants: `LEVEL_SAMPLE_MIN = 8`, `LOW_QUANTILE = 0.10`, `HIGH_QUANTILE = 0.90` (next to `LEVEL_TOLERANCE`).
+- Constants: `LEVEL_SAMPLE_MIN = 8`, `LOW_QUANTILE = 0.10`, `HIGH_QUANTILE = 0.90`, `LEVEL_OUTLIER_WINDOW = 10` (next to `LEVEL_TOLERANCE`).
 - `nearest_rank(sorted_levels: list[int], quantile: float) -> int` — `sorted_levels[max(1, math.ceil(quantile * n)) - 1]`; requires a non-empty sorted list.
 - `propose_zone_range(levels: list[int], zone) -> tuple[int, int] | None` — D1 = a rule (below); `None` when fewer than `LEVEL_SAMPLE_MIN` levels (zone unchanged, report says "too few"). Input: only `att_level` values (zone-default levels excluded, as today).
 - D1 = a rule, per zone:
+  - Amendment: first drop levels outside `[min_level - LEVEL_OUTLIER_WINDOW, max_level + LEVEL_OUTLIER_WINDOW]` (high-level quest chains placed in low zones, e.g. Teldrassil's four level-42 quests, Westfall's level-40 Sweet Amber chain). The `LEVEL_SAMPLE_MIN` check applies to the levels that remain. The report's `n` and min / p10 / median / p90 / max columns show the remaining levels, plus a `dropped` count.
   - `low = nearest_rank(levels, 0.10)`, `high = nearest_rank(levels, 0.90)`.
   - min: start zone (`is_start`) → keep `min_level` (1). Otherwise `min_level` if `abs(min_level - low) <= LEVEL_TOLERANCE`, else `low`.
   - max: `max(max_level, high)` — only raised, never lowered (ATT `lvl` is a minimum level, so quest data underestimates a zone's top, 005 D2 facts).
   - guarantee `min <= max` (holds by construction because `low <= high`; assert it).
 - `_zone_level_lines` columns: `zone | zones.csv | n | ATT lvl min / p10 / median / p90 / max | proposed | flag`. `proposed` = `a-b` when it differs from `zones.csv`, `-` when equal, `too few` when `None`; `FLAG` exactly when `proposed` differs. Header line text in `build_report` states the rule in one line.
 
-Known effect, checked by hand on the current `quests.csv` (approximate, includes the 82 zone-default rows; the tool's numbers are authoritative): Teldrassil (max 42 outliers, p90 ≈ 6), Mulgore, Tirisfal Glades, Dun Morogh, Ashenvale (p10 17, p90 25) and Silithus (p10 53, p90 60) stop flagging and stay unchanged; Dustwallow Marsh 35-45 → 30-45; Alterac Mountains 30-40 → 26-44; Darkshore 10-20 → 7-20.
+Known effect (corrected 2026-11-29 from the tool on ATT b6c3d54, with the outlier window): Darkshore 10-20 → 7-20, Redridge Mountains 15-25 → 12-25, Stonetalon Mountains 15-27 → 12-27, Alterac Mountains 30-40 → 26-44, Desolace 30-40 → 25-40, Badlands 35-45 → 28-45, Swamp of Sorrows 35-45 → 30-45, Dustwallow Marsh 35-45 → 30-45, Tanaris 40-50 → 40-55, Searing Gorge 43-50 → 40-50, Western Plaguelands 51-58 → 48-58, Winterspring 53-60 → 50-60, Eastern Plaguelands 53-60 → 50-60. All other zones are unchanged (Teldrassil, Mulgore and Westfall only because of the window: without it the unwindowed p90 gave 1-42, 1-40 and 10-40). The original hand estimate (Teldrassil p90 ≈ 6) was wrong.
 
 ## Security and user data
 None. ATT stays data only (`tools/att_lua.py`, never executed).
@@ -54,7 +55,7 @@ None directly; the regenerated guide's zone table and the item descriptions ("Le
 4. Implement `nearest_rank`, `propose_zone_range` and the new section 4 in `tools/import_att.py`; re-run `python tools/import_att.py`.
 5. Paste section 4 into the PR. Copy every proposed `a-b` into `zones.csv` (only those rows). Do not change `faction`, `is_start`, `release`.
 6. Re-run `python tools/import_att.py` (the 82 zone-default quests take the new `min_level`), confirm section 4 now has no `FLAG`, and `python tools/import_att.py --check` exits 0.
-7. `zones.csv` header: replace "min_level/max_level/faction: commonly published Classic Era zone level ranges, NOT machine-verified" with two lines: ranges are the published Classic Era ranges, adjusted in plan 021 by the rule in `tools/import_att.py` report section 4 (p10 of ATT quest levels for min when more than 2 off, max raised to p90); still provisional until checked in the live client.
+7. `zones.csv` header: replace "min_level/max_level/faction: commonly published Classic Era zone level ranges, NOT machine-verified" with two lines: ranges are the published Classic Era ranges, adjusted in plan 021 by the rule in `tools/import_att.py` report section 4 (quest levels more than 10 outside the range ignored; p10 of ATT quest levels for min when more than 2 off, max raised to p90); still provisional until checked in the live client.
 8. `python tools/gen_addon_data.py`.
 9. README "Unconfirmed content": the zone range sentence names the rule (one sentence). CHANGELOG `[Unreleased]`: `### Changed` "Quest data updated from AllTheThings (commit b6c3d54): N new and M removed quests for new seeds." and "Zone level ranges of <list> adjusted to the quest levels in the data; new seeds use the new ranges in logic." (fill N, M and the list from the real run).
 10. Verify: `ruff check .`, `pytest`, `bash scripts/ci.sh`. A failing logic test (e.g. bracket coverage per faction, early-zone candidates at level 11, goal-level tests) means the rule left a gap: stop and report it with the zone rows involved; do not hand-tune ranges outside the rule.
@@ -62,7 +63,7 @@ None directly; the regenerated guide's zone table and the item descriptions ("Le
 ## Tests
 - `tests/test_import_att.py`:
   - `nearest_rank([1..10], 0.10) == 1`, `(…, 0.90) == 9`, single element → that element.
-  - `propose_zone_range`: fewer than 8 levels → `None`; start zone (Elwynn 1-10) with levels 5..12 → min stays 1, max raised to p90; non-start zone with p10 within 2 of `min_level` → min unchanged; p10 three below → min = p10; p90 below `max_level` → max unchanged (never lowered); one outlier (seven levels 2-6 plus 42 among ≥ 10 values) → max unchanged (pins the Teldrassil case).
+  - `propose_zone_range`: fewer than 8 levels → `None`; start zone (Elwynn 1-10) with levels 5..12 → min stays 1, max raised to p90; non-start zone with p10 within 2 of `min_level` → min unchanged; p10 three below → min = p10; p90 below `max_level` → max unchanged (never lowered); one outlier (seven levels 2-6 plus 42 among ≥ 10 values) → max unchanged; window: Teldrassil-like zone 1-10 with 34 levels 1-10 plus 4 at 42 → max unchanged; Westfall-like zone 10-20 with 28 levels 10-20 plus 5 at 40 → max unchanged; a level exactly `max_level + 10` is kept, `max_level + 11` dropped; levels that fall below 8 after dropping → `None`.
   - replaces `test_zone_levels_flag_a_minimum_gap_and_a_too_low_maximum`: rows built from the shipped zones; Westfall with ≥ 8 levels whose p90 is 21 → `FLAG` and proposed `10-21`; Elwynn with a high min → no `FLAG` (start zone); a zone with 3 levels → "too few", no `FLAG`.
 - Existing: `test_shipped_quests_come_from_the_pinned_att_commit` (header names the new SHA), the shipped-data and logic suites (`test_world`, `test_goal_level`, `test_rules`, `test_categories`) and `gen_addon_data --check` cover the regenerated data.
 
