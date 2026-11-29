@@ -1,6 +1,6 @@
 # 022 — One-click release from the Actions tab
 
-Status: approved
+Status: implemented (first dry-run dispatch possible once release.yml is on main)
 Type: feature (CI/tooling)
 Version impact: none — CI/tooling only (`docs/ai/versioning.md`: "Docs/CI/test-only changes need no release"). Nothing is tagged or released by this plan.
 
@@ -80,3 +80,5 @@ Resolved 2026-11-29: the programmer accepted every recommendation below. D3 expl
 - A dispatch run that fails before `gh release create` leaves no tag, so it can simply be started again. If `gh release create` fails after the tag was created, the tag stays without a release and a new dispatch stops at the tag-absent check. Per `versioning.md` the tag is not deleted or moved without asking: report it; the programmer either creates the release by hand for the existing tag or approves deleting the tag.
 - Anyone with write access can press the button; an environment with required reviewers would restrict it, but needs a paid plan on private repos. Not added.
 - `github.sha` of a dispatch is `main`'s head at dispatch time; a commit merged during the run is not released (by design, `--target "$SHA"`).
+- Review fix: the concurrency group is `release-v<version>` for both a dispatch and a tag push, so the two queue. With `cancel-in-progress: false` a third run of the same version replaces the pending second one; the tag-absent checks still stop a double release.
+- Accepted minor review notes: the Python mirror of the group expression only restates it (the exact-string assertion is the real pin); the publish and release-target tests check substrings, not the branch order or the exit-code-2 case; the not-found check depends on the `gh` CLI's "HTTP 404" wording and fails safe.
