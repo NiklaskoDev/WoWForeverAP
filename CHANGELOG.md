@@ -16,7 +16,8 @@ Sections per version: Added, Changed, Fixed, Removed, Security.
 ### Changed
 - Quests the game has not loaded yet show their English name instead of "Quest <id>" (plan 020); the game's own (localised) title replaces it once loaded. "Quest <id>" stays only for quests the data does not know.
 - Quest and recipe data updated from AllTheThings (commit b6c3d54; plan 021): 16 new and 12 removed quests and 68 more recipes (88 new, 20 gone, 27 with a changed learn level) for new seeds. The same seed number and options now generate a different world than before; hosts must generate and play with one apworld version.
-- `tools/import_att.py` report section 4 proposes zone level ranges from the 10th and 90th percentile of ATT's quest levels (`propose_zone_range`); it only proposes, `zones.csv` is unchanged.
+- `tools/import_att.py` report section 4 proposes zone level ranges from the 10th and 90th percentile of ATT's quest levels, ignoring quest levels more than 10 outside the zone's range (`propose_zone_range`).
+- Zone level ranges of Darkshore, Redridge Mountains, Stonetalon Mountains, Alterac Mountains, Desolace, Badlands, Swamp of Sorrows, Dustwallow Marsh, Tanaris, Searing Gorge, Western Plaguelands, Winterspring and Eastern Plaguelands adjusted to the quest levels in the data (plan 021); new seeds use the new ranges in logic, so the same seed number and options generate a different world again.
 
 ## [0.3.2] - 2026-11-22
 ### Fixed

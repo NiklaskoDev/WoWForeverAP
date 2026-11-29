@@ -11004,8 +11004,8 @@ ns.Data = {
 		},
 		[1416] = {
 			["faction"] = "both",
-			["max"] = 40,
-			["min"] = 30,
+			["max"] = 44,
+			["min"] = 26,
 			["name"] = "Alterac Mountains",
 			["release"] = 1,
 		},
@@ -11019,7 +11019,7 @@ ns.Data = {
 		[1418] = {
 			["faction"] = "both",
 			["max"] = 45,
-			["min"] = 35,
+			["min"] = 28,
 			["name"] = "Badlands",
 			["release"] = 1,
 		},
@@ -11047,14 +11047,14 @@ ns.Data = {
 		[1422] = {
 			["faction"] = "both",
 			["max"] = 58,
-			["min"] = 51,
+			["min"] = 48,
 			["name"] = "Western Plaguelands",
 			["release"] = 1,
 		},
 		[1423] = {
 			["faction"] = "both",
 			["max"] = 60,
-			["min"] = 53,
+			["min"] = 50,
 			["name"] = "Eastern Plaguelands",
 			["release"] = 1,
 		},
@@ -11082,7 +11082,7 @@ ns.Data = {
 		[1427] = {
 			["faction"] = "both",
 			["max"] = 50,
-			["min"] = 43,
+			["min"] = 40,
 			["name"] = "Searing Gorge",
 			["release"] = 1,
 		},
@@ -11124,7 +11124,7 @@ ns.Data = {
 		[1433] = {
 			["faction"] = "alliance",
 			["max"] = 25,
-			["min"] = 15,
+			["min"] = 12,
 			["name"] = "Redridge Mountains",
 			["release"] = 1,
 		},
@@ -11138,7 +11138,7 @@ ns.Data = {
 		[1435] = {
 			["faction"] = "both",
 			["max"] = 45,
-			["min"] = 35,
+			["min"] = 30,
 			["name"] = "Swamp of Sorrows",
 			["release"] = 1,
 		},
@@ -11166,7 +11166,7 @@ ns.Data = {
 		[1439] = {
 			["faction"] = "alliance",
 			["max"] = 20,
-			["min"] = 10,
+			["min"] = 7,
 			["name"] = "Darkshore",
 			["release"] = 1,
 		},
@@ -11187,14 +11187,14 @@ ns.Data = {
 		[1442] = {
 			["faction"] = "both",
 			["max"] = 27,
-			["min"] = 15,
+			["min"] = 12,
 			["name"] = "Stonetalon Mountains",
 			["release"] = 1,
 		},
 		[1443] = {
 			["faction"] = "both",
 			["max"] = 40,
-			["min"] = 30,
+			["min"] = 25,
 			["name"] = "Desolace",
 			["release"] = 1,
 		},
@@ -11208,13 +11208,13 @@ ns.Data = {
 		[1445] = {
 			["faction"] = "both",
 			["max"] = 45,
-			["min"] = 35,
+			["min"] = 30,
 			["name"] = "Dustwallow Marsh",
 			["release"] = 1,
 		},
 		[1446] = {
 			["faction"] = "both",
-			["max"] = 50,
+			["max"] = 55,
 			["min"] = 40,
 			["name"] = "Tanaris",
 			["release"] = 1,
@@ -11257,7 +11257,7 @@ ns.Data = {
 		[1452] = {
 			["faction"] = "both",
 			["max"] = 60,
-			["min"] = 53,
+			["min"] = 50,
 			["name"] = "Winterspring",
 			["release"] = 1,
 		},

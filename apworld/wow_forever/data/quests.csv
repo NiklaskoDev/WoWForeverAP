@@ -1024,7 +1024,7 @@ quest_id,name,zone_ui_map_id,req_level,faction,release,prereq_quest_ids,extra_zo
 6143,Other Fish to Fry,1443,32,horde,1,,,
 6161,Claim Rackmore's Treasure!,1443,30,both,1,,,
 79229,Highway Robbery,1443,30,both,1,,,
-92811,Economic Warfare (Magram),1443,30,alliance,1,,,
+92811,Economic Warfare (Magram),1443,25,alliance,1,,,
 93224,Carved Centaur Totems [A],1443,30,alliance,1,,,
 93225,Carved Centaur Totems [H],1443,30,horde,1,,,
 93465,Notes on Draenethyst,1443,30,horde,1,93464,,

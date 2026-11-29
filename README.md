@@ -63,7 +63,7 @@ Game data lives in `apworld/wow_forever/data/*.csv`; each file names its sources
   `profession db`, the recipe items from the zone and dungeon files, and `.config/.wago` SkillLineAbility,
   ItemXItemEffect and ItemEffect for the skill lines and the item-to-spell link. The report (`data_capture/recipe_report.txt`)
   lists everything left out.
-- Zone level ranges and profession tier limits are commonly published Classic Era values.
+- Zone level ranges (adjusted to ATT's quest levels, plan 021) and profession tier limits start from commonly published Classic Era values.
 
 `addon/WoWForeverAP/Data/Generated.lua` is generated from these CSVs by `tools/gen_addon_data.py`; never edit
 it by hand. The same tool writes the "Item reference" section of the game guide between its generated markers
@@ -170,8 +170,11 @@ Provisional data files:
 - `zones.csv`: ids and names from the Classic UiMap table; level ranges and factions from published Classic
   Era values; Zephra's Isle (2521) from AllTheThings (its 1-12 range is provisional: ATT's quest levels there are
   2-8). Cities, battlegrounds, dungeons and the other new Forever zones (Mount Hyjal 2482, Rivergladss 2548,
-  Shendralas 2652) are not in the data yet. `tools/import_att.py` cross-checks the level ranges against ATT's quest
-  levels in its report (it is a minimum level, so zone maxima are only a lower bound) and changes nothing.
+  Shendralas 2652) are not in the data yet. Plan 021 adjusted 13 ranges with the rule in `tools/import_att.py`
+  (report section 4): quest levels more than 10 outside a zone's range are ignored, the minimum moves to the 10th
+  percentile of ATT's quest levels when more than 2 off (never in a start zone), the maximum is only raised to the
+  90th percentile (a quest level is a minimum level, so zone maxima are only a lower bound); the result stays
+  provisional until checked in the live client.
 - `quests.csv`: generated from the AllTheThings Forever database (about 1,700 quests, 1,000 to 1,100 per faction), which is
   community-maintained and partly unverified for Forever; the ids, levels, prerequisites and the leaving-out rules
   need a check in the live client. `req_level` is ATT's minimum level (the zone's minimum when ATT has none).

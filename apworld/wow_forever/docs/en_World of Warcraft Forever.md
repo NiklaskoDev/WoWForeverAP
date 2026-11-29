@@ -271,36 +271,36 @@ Each zone is one item, `Zone: <zone>`. Once it has arrived you may quest, kill f
 | Zone: Tirisfal Glades | Horde | 1-10 | yes | Scarlet Monastery | Launch |
 | Zone: Zephra's Isle | both factions | 1-12 | yes |  | Launch |
 | Zone: Westfall | Alliance | 10-20 |  | The Deadmines | Launch |
-| Zone: Darkshore | Alliance | 10-20 |  |  | Launch |
+| Zone: Darkshore | Alliance | 7-20 |  |  | Launch |
 | Zone: Loch Modan | Alliance | 10-20 |  |  | Launch |
-| Zone: Redridge Mountains | Alliance | 15-25 |  |  | Launch |
+| Zone: Redridge Mountains | Alliance | 12-25 |  |  | Launch |
 | Zone: Duskwood | Alliance | 18-30 |  |  | Launch |
 | Zone: Wetlands | Alliance | 20-30 |  |  | Launch |
 | Zone: Silverpine Forest | Horde | 10-20 |  | Shadowfang Keep | Launch |
 | Zone: The Barrens | Horde | 10-25 |  | Wailing Caverns, Razorfen Kraul and Razorfen Downs | Launch |
 | Zone: Ashenvale | both factions | 18-30 |  | Blackfathom Deeps | Launch |
-| Zone: Stonetalon Mountains | both factions | 15-27 |  |  | Launch |
+| Zone: Stonetalon Mountains | both factions | 12-27 |  |  | Launch |
 | Zone: Hillsbrad Foothills | both factions | 20-30 |  |  | Launch |
 | Zone: Thousand Needles | both factions | 25-35 |  |  | Launch |
 | Zone: Arathi Highlands | both factions | 30-40 |  |  | Launch |
-| Zone: Alterac Mountains | both factions | 30-40 |  |  | Launch |
-| Zone: Desolace | both factions | 30-40 |  | Maraudon | Launch |
+| Zone: Alterac Mountains | both factions | 26-44 |  |  | Launch |
+| Zone: Desolace | both factions | 25-40 |  | Maraudon | Launch |
 | Zone: Stranglethorn Vale | both factions | 30-45 |  |  | Launch |
-| Zone: Badlands | both factions | 35-45 |  | Uldaman | Launch |
-| Zone: Swamp of Sorrows | both factions | 35-45 |  | The Temple of Atal'Hakkar | Launch |
-| Zone: Dustwallow Marsh | both factions | 35-45 |  |  | Launch |
+| Zone: Badlands | both factions | 28-45 |  | Uldaman | Launch |
+| Zone: Swamp of Sorrows | both factions | 30-45 |  | The Temple of Atal'Hakkar | Launch |
+| Zone: Dustwallow Marsh | both factions | 30-45 |  |  | Launch |
 | Zone: The Hinterlands | both factions | 40-50 |  |  | Launch |
-| Zone: Tanaris | both factions | 40-50 |  | Zul'Farrak | Launch |
+| Zone: Tanaris | both factions | 40-55 |  | Zul'Farrak | Launch |
 | Zone: Feralas | both factions | 40-50 |  | Dire Maul | Launch |
-| Zone: Searing Gorge | both factions | 43-50 |  |  | Launch |
+| Zone: Searing Gorge | both factions | 40-50 |  |  | Launch |
 | Zone: Azshara | both factions | 45-55 |  |  | Launch |
 | Zone: Blasted Lands | both factions | 45-55 |  |  | Launch |
 | Zone: Un'Goro Crater | both factions | 48-55 |  |  | Launch |
 | Zone: Felwood | both factions | 48-55 |  |  | Launch |
 | Zone: Burning Steppes | both factions | 50-58 |  |  | Launch |
-| Zone: Western Plaguelands | both factions | 51-58 |  | Scholomance | Launch |
-| Zone: Winterspring | both factions | 53-60 |  |  | Launch |
-| Zone: Eastern Plaguelands | both factions | 53-60 |  |  | Launch |
+| Zone: Western Plaguelands | both factions | 48-58 |  | Scholomance | Launch |
+| Zone: Winterspring | both factions | 50-60 |  |  | Launch |
+| Zone: Eastern Plaguelands | both factions | 50-60 |  |  | Launch |
 | Zone: Silithus | both factions | 55-60 |  |  | Launch |
 | Zone: Moonglade | both factions | 55-60 |  |  | Launch |
 | Zone: Deadwind Pass | both factions | 55-60 |  |  | Launch |
