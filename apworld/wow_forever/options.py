@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass
 
-from Options import Choice, DefaultOnToggle, OptionSet, PerGameCommonOptions, Range, Toggle
+from Options import Choice, DefaultOnToggle, OptionCounter, OptionSet, PerGameCommonOptions, Range, Toggle
 
 from .data_loader import MAX_GOAL_LEVEL, load_game_data
 
@@ -48,6 +48,63 @@ class GoalLevel(Range):
     range_start = 10
     range_end = MAX_GOAL_LEVEL
     default = MAX_GOAL_LEVEL
+
+
+class Goal(Choice):
+    """What wins the game. level: reach Goal Level. professions: get every goal profession (the selected primary
+    professions) to Goal Profession Skill. level_and_professions: both."""
+    display_name = "Goal"
+    option_level = 0
+    option_professions = 1
+    option_level_and_professions = 2
+    default = 0
+
+
+# Goal kinds as written to the slot data (the Choice keys).
+GOAL_LEVEL = "level"
+GOAL_PROFESSIONS = "professions"
+GOAL_LEVEL_AND_PROFESSIONS = "level_and_professions"
+
+
+def goal_includes_level(goal_kind: str) -> bool:
+    """Whether reaching the goal level is part of the goal; an unknown kind (an older seed) counts as level."""
+    return goal_kind != GOAL_PROFESSIONS
+
+
+def goal_includes_professions(goal_kind: str) -> bool:
+    """Whether the goal professions at the goal skill are part of the goal."""
+    return goal_kind in (GOAL_PROFESSIONS, GOAL_LEVEL_AND_PROFESSIONS)
+
+
+MAX_PROFESSION_SKILL = max(tier.max_skill for tier in _DATA.profession_tiers)
+
+
+class GoalProfessionSkill(Range):
+    """Profession skill every goal profession must reach for a professions goal. It has to fit under the tiers
+    that Goal Level and Content Release allow. Ignored when the goal is level."""
+    display_name = "Goal Profession Skill"
+    range_start = 75
+    range_end = MAX_PROFESSION_SKILL
+    default = range_end
+
+
+class StartingLevel(Range):
+    """Level of the character(s) you link. Level checks up to it are left out and the logic counts it as reached.
+    Progress made before linking never counts."""
+    display_name = "Starting Level"
+    range_start = 1
+    range_end = MAX_GOAL_LEVEL - 1
+    default = 1
+
+
+class StartingSkills(OptionCounter):
+    """Profession skill your character already has, e.g. {alchemy: 150}. Skill checks up to it are left out and
+    the profession tiers it needs are given at the start."""
+    display_name = "Starting Skills"
+    valid_keys = frozenset(profession.key for profession in _DATA.professions)
+    min = 0
+    max = MAX_PROFESSION_SKILL
+    default: dict[str, int] = {}
 
 
 class Professions(OptionSet):
@@ -233,6 +290,10 @@ class WoWForeverOptions(PerGameCommonOptions):
     start_zone: StartZone
     content_release: ContentRelease
     goal_level: GoalLevel
+    goal: Goal
+    goal_profession_skill: GoalProfessionSkill
+    starting_level: StartingLevel
+    starting_skills: StartingSkills
     professions: Professions
     profession_mode: ProfessionMode
     team_size: TeamSize

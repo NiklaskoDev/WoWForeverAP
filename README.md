@@ -130,6 +130,11 @@ Client facts (D2):
   check, never an error. An event the client does not know is skipped (`C_EventUtils.IsEventValid`). Also
   unconfirmed: that `ENCOUNTER_END` fires for the Classic dungeon bosses of Forever at all, and that the 12.x
   "secret value" restrictions leave its payload readable.
+- **Profession goal and existing character (plan 016).** Checked against the 12.1.5 UI source, unconfirmed for the
+  Forever client: `C_QuestLog.IsQuestFlaggedCompleted(questID)` (the link counts how many quests of the seed the
+  character has already completed; without the API the count is skipped silently). Open point for the live check:
+  that the 12.x "secret value" rules (`SecretArguments = "AllowedWhenUntainted"` in the API documentation) leave
+  the call usable from the addon at link time.
 - **`## AddonCompartmentFunc`** and the `StaticPopup` link prompt (button3 / `OnAlt`) are Mainline features.
 
 Provisional data files:

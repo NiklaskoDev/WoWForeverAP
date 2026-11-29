@@ -1,5 +1,6 @@
 import itertools
 import json
+import logging
 import pkgutil
 from typing import Any, ClassVar, TextIO
 
@@ -13,13 +14,21 @@ from .data_loader import GameData, Profession, ProfessionMaterial, ProfessionTie
 from .descriptions import build_item_descriptions
 from .items import CARE_PACKAGE_ITEM_NAME, FILLER_ITEM_NAME, GAME_NAME, ITEM_NAME_TO_ID, ITEM_TABLE, WoWForeverItem
 from .locations import LocationSpec, build_location_name_to_id
-from .options import RANDOM_START_ZONE, WoWForeverOptions, category_switches, category_weights, primary_limit
+from .options import (
+    RANDOM_START_ZONE,
+    WoWForeverOptions,
+    category_switches,
+    category_weights,
+    goal_includes_professions,
+    primary_limit,
+)
 from .settings import WoWForeverSettings
 from .start_info import start_info_lines
 
 SLOT_DATA_SCHEMA = 1
 EARLY_ZONE_LEVEL = 11  # the early zone must be able to carry a character past the start zone's range
 WORLD_VERSION_FALLBACK = "0.0.0"
+LOGGER = logging.getLogger(__name__)
 
 
 def run_client(*args: str) -> None:
@@ -67,6 +76,13 @@ class WoWForeverWorld(World):
     data: GameData
     content_release: int
     goal_level: int
+    goal_kind: str
+    goal_skill: int
+    goal_skill_line_ids: frozenset[int]
+    goal_location_ids: tuple[int, ...]
+    starting_level: int
+    starting_skills: dict[int, int]
+    precollected_tiers: dict[int, int]
     faction: str
     allowed_zones: tuple[Zone, ...]
     start_zone: Zone
@@ -93,13 +109,72 @@ class WoWForeverWorld(World):
         self.selected_professions = self._select_professions()
         self.selected_skill_line_ids = frozenset(profession.skill_line_id for profession in self.selected_professions)
         self._check_self_found_materials()
+        self._set_goal_and_start()
         self.bracket_zone_ids = rules.compute_bracket_zone_ids(self.allowed_zones, self.goal_level)
         self.location_specs = locations.select_locations(
             self.content_release, self.faction, frozenset(zone.ui_map_id for zone in self.allowed_zones),
             frozenset(profession.skill_line_id for profession in self.selected_professions),
             self.options.level_milestone_step.value, self.options.profession_milestone_step.value, self.data,
             category_weights(self.options), self.random, self.options.quest_weight.value,
-            goal_level=self.goal_level)
+            goal_level=self.goal_level, starting_level=self.starting_level, starting_skills=self.starting_skills,
+            goal_skill_line_ids=self.goal_skill_line_ids, goal_skill=self.goal_skill)
+        self.goal_location_ids = self._goal_location_ids()
+
+    def _set_goal_and_start(self) -> None:
+        """Goal kind, goal professions and what the linked character already has; invalid combinations are
+        OptionErrors. Draws no random numbers, so default seeds stay what they were."""
+        self.goal_kind = self.options.goal.current_key
+        self.goal_skill = self.options.goal_profession_skill.value
+        self.starting_level = self.options.starting_level.value
+        if self.starting_level >= self.goal_level:
+            raise OptionError(f"{self.player_name}: starting_level {self.starting_level} is not below goal_level "
+                              f"{self.goal_level}, so there would be nothing left to do")
+        top_skill = max((tier.max_skill for tier in self.allowed_tiers), default=0)
+        self.starting_skills = self._starting_skills(top_skill)
+        # The tier a skill sits in is already trained, so its Progressive items (and those below) start collected.
+        self.precollected_tiers = {line: rules.tier_for(self, skill).tier
+                                   for line, skill in self.starting_skills.items()}
+        self.goal_skill_line_ids = frozenset()
+        if goal_includes_professions(self.goal_kind):
+            self.goal_skill_line_ids = self._goal_professions(top_skill)
+
+    def _starting_skills(self, top_skill: int) -> dict[int, int]:
+        skills: dict[int, int] = {}
+        for key, skill in self.options.starting_skills.value.items():
+            profession = next((p for p in self.selected_professions if p.key == key), None)
+            if profession is None:
+                LOGGER.warning(f"{self.player_name}: starting_skills {key} ignored, not a selected profession")
+                continue
+            if skill > top_skill:
+                raise OptionError(
+                    f"{self.player_name}: starting_skills {key} {skill} is above {top_skill}, the highest skill "
+                    "goal_level and content_release allow")
+            if skill > 0:
+                skills[profession.skill_line_id] = skill
+        return skills
+
+    def _goal_professions(self, top_skill: int) -> frozenset[int]:
+        """The professions that must reach goal_profession_skill: the selected primaries."""
+        if self.goal_skill > top_skill:
+            raise OptionError(
+                f"{self.player_name}: goal_profession_skill {self.goal_skill} is above {top_skill}, the highest "
+                f"skill goal_level {self.goal_level} and content_release allow. Lower it or raise goal_level")
+        primaries = frozenset(p.skill_line_id for p in self.selected_professions if p.kind == "primary")
+        if not primaries:
+            raise OptionError(f"{self.player_name}: the goal is professions, but no primary profession is selected "
+                              "in professions")
+        started = sorted(self.data.professions_by_id[line].name for line in primaries
+                         if self.starting_skills.get(line, 0) >= self.goal_skill)
+        if started:
+            raise OptionError(f"{self.player_name}: starting_skills of {', '.join(started)} already reach "
+                              f"goal_profession_skill {self.goal_skill}")
+        return primaries
+
+    def _goal_location_ids(self) -> tuple[int, ...]:
+        return tuple(sorted(
+            spec.address for spec in self.location_specs
+            if spec.kind is locations.LocationKind.PROFESSION_SKILL and spec.skill == self.goal_skill
+            and spec.skill_line_id in self.goal_skill_line_ids))
 
     def _select_professions(self) -> tuple[Profession, ...]:
         """The professions of the seed: those listed in Professions, cut down to the mode's primary limit."""
@@ -166,14 +241,18 @@ class WoWForeverWorld(World):
         self.care_package_count = sum(1 for item in pool if item.name == CARE_PACKAGE_ITEM_NAME)
         self.multiworld.itempool += pool
         self.multiworld.push_precollected(self.create_item(self.start_zone.item_name))
+        for skill_line_id, tier_count in self.precollected_tiers.items():
+            for _ in range(tier_count):
+                self.multiworld.push_precollected(self.create_item(self.data.professions_by_id[skill_line_id].item_name))
         early_zone = self._pick_early_zone()
         if early_zone is not None:
             self.multiworld.early_items[self.player][early_zone.item_name] = 1
 
     def _pick_early_zone(self) -> Zone | None:
+        level = max(EARLY_ZONE_LEVEL, self.starting_level + 1)
         candidates = sorted(
             (zone for zone in self.allowed_zones
-             if zone.ui_map_id != self.start_zone.ui_map_id and zone.min_level <= EARLY_ZONE_LEVEL <= zone.max_level),
+             if zone.ui_map_id != self.start_zone.ui_map_id and zone.min_level <= level <= zone.max_level),
             key=lambda zone: zone.ui_map_id)
         return self.random.choice(candidates) if candidates else None
 
@@ -191,6 +270,11 @@ class WoWForeverWorld(World):
             "start_zone": self.start_zone.ui_map_id,
             "content_release": self.content_release,
             "goal_level": self.goal_level,
+            "goal": self.goal_kind,
+            "goal_skill": self.goal_skill,
+            "goal_locations": list(self.goal_location_ids),
+            "starting_level": self.starting_level,
+            "starting_skills": dict(self.starting_skills),
             "professions": [profession.skill_line_id for profession in self.selected_professions],
             "level_step": self.options.level_milestone_step.value,
             "profession_step": self.options.profession_milestone_step.value,

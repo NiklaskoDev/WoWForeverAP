@@ -1,12 +1,14 @@
 """Plain-text summary of a slot's faction, start zone, goal level and professions.
 
-Pure and free of client imports, so the spoiler log (generation) and the client's /start share it. It reads only
-slot data keys that exist since v0.1.0.
+Pure and free of client imports, so the spoiler log (generation) and the client's /start share it. The five base
+lines read only slot data keys that exist since v0.1.0; the goal and starting level lines appear only when the
+slot data has those (later) keys and they differ from the defaults.
 """
 from collections.abc import Mapping
 from typing import Any
 
 from .data_loader import GameData
+from .options import GOAL_LEVEL_AND_PROFESSIONS, GOAL_PROFESSIONS
 
 UNKNOWN = "unknown"
 NONE = "none"
@@ -30,7 +32,8 @@ def _profession_names(skill_line_ids: Any, data: GameData, kind: str) -> str:
 
 
 def start_info_lines(slot_data: Mapping[str, Any], data: GameData) -> list[str]:
-    """The five lines of the start info; a missing slot data key shows as "unknown"."""
+    """The start info lines: five always (a missing slot data key shows as "unknown"), then the profession goal
+    and the starting level when the seed has them."""
     faction = slot_data.get("faction")
     zone_id = slot_data.get("start_zone")
     goal = slot_data.get("goal_level")
@@ -39,10 +42,19 @@ def start_info_lines(slot_data: Mapping[str, Any], data: GameData) -> list[str]:
     if professions is not None:
         primary = _profession_names(professions, data, "primary")
         secondary = _profession_names(professions, data, "secondary")
-    return [
+    lines = [
         f"Faction: {str(faction).capitalize() if faction else UNKNOWN}",
         f"Start zone: {_zone_name(zone_id, data) if zone_id is not None else UNKNOWN}",
         f"Goal level: {goal if goal is not None else UNKNOWN}",
         f"Primary professions: {primary}",
         f"Secondary professions: {secondary}",
     ]
+    goal_kind, goal_skill = slot_data.get("goal"), slot_data.get("goal_skill")
+    if goal_kind == GOAL_PROFESSIONS:
+        lines.append(f"Goal: professions at skill {goal_skill}")
+    elif goal_kind == GOAL_LEVEL_AND_PROFESSIONS:
+        lines.append(f"Goal: level {goal} and professions at skill {goal_skill}")
+    starting_level = slot_data.get("starting_level")
+    if isinstance(starting_level, int) and starting_level > 1:
+        lines.append(f"Starting level: {starting_level}")
+    return lines

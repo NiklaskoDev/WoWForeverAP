@@ -6,7 +6,7 @@ It never touches the game process, its memory, its network traffic or its input.
 """
 import asyncio
 import logging
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +24,7 @@ from NetUtils import ClientStatus
 
 from ..data_loader import load_game_data
 from ..items import GAME_NAME
+from ..options import GOAL_LEVEL, goal_includes_level, goal_includes_professions
 from ..start_info import start_info_lines
 from . import inbox, savedvars
 
@@ -41,6 +42,17 @@ def pending_checks(outbox: Iterable[int], checked: Iterable[int], server_locatio
 def goal_to_send(goal_reached: bool, goal_already_sent: bool) -> bool:
     """The goal status is sent once, when a linked character reached the goal."""
     return goal_reached and not goal_already_sent
+
+
+def goal_reached(slot_data: Mapping[str, Any], addon_goal: bool, checked: Iterable[int]) -> bool:
+    """Whether the slot's goal is met. The level part is the addon's flag; the profession part is decided here
+    from the server's checked locations, so characters on several accounts can share it. Slot data of seeds
+    before the profession goal has no ``goal`` key and counts as a level goal."""
+    kind = slot_data.get("goal", GOAL_LEVEL)
+    level_done = addon_goal if goal_includes_level(kind) else True
+    professions_done = (not goal_includes_professions(kind)
+                        or set(slot_data.get("goal_locations", ())) <= set(checked))
+    return level_done and professions_done
 
 
 def slot_key_for(seed_name: str, slot_name: str) -> str:
@@ -207,7 +219,8 @@ class WoWForeverContext(CommonContext):
         if new_checks:
             await self.check_locations(new_checks)
             LOGGER.info("Sent %d new checks.", len(new_checks))
-        if goal_to_send(self.saved_state.goal_reached(slot_key), self.finished_game):
+        goal_met = goal_reached(self.slot_data, self.saved_state.goal_reached(slot_key), self.checked_locations)
+        if goal_to_send(goal_met, self.finished_game):
             self.finished_game = True  # CommonClient resends the status after a reconnect
             await self.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])
             LOGGER.info("Goal reached: sent to the server.")

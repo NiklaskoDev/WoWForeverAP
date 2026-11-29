@@ -7,6 +7,7 @@ from worlds.generic.Rules import set_rule
 
 from .data_loader import GameData, MaterialBracket, Profession, ProfessionMaterial, ProfessionTier, Zone
 from .locations import GOAL_LOCATION_NAME, LocationKind, LocationSpec
+from .options import goal_includes_level, goal_includes_professions
 
 if TYPE_CHECKING:
     from . import WoWForeverWorld
@@ -29,9 +30,17 @@ def has_zone(state: CollectionState, world: "WoWForeverWorld", ui_map_id: int) -
     return state.has(world.data.zones_by_id[ui_map_id].item_name, world.player)
 
 
+def _first_open_bracket(starting_level: int) -> int:
+    """Start of the bracket a character of ``starting_level`` is still in (1 for a new character)."""
+    return 1 + ((starting_level - 1) // LEVEL_BRACKET_SIZE) * LEVEL_BRACKET_SIZE
+
+
 def can_reach_level(state: CollectionState, world: "WoWForeverWorld", level: int) -> bool:
-    """A character can level to ``level`` when every 5-level bracket below it has an unlocked zone."""
-    for bracket in range(1, level, LEVEL_BRACKET_SIZE):
+    """A character can level to ``level`` when every 5-level bracket between its starting level and ``level`` has
+    an unlocked zone. Levels up to the starting level are reached by definition."""
+    if level <= world.starting_level:
+        return True
+    for bracket in range(_first_open_bracket(world.starting_level), level, LEVEL_BRACKET_SIZE):
         if not any(has_zone(state, world, zone_id) for zone_id in world.bracket_zone_ids.get(bracket, ())):
             return False
     return True
@@ -58,6 +67,15 @@ def has_profession_tier(state: CollectionState, world: "WoWForeverWorld", skill_
     tier = tier_for(world, skill)
     item_name = world.data.professions_by_id[skill_line_id].item_name
     return state.count(item_name, world.player) >= tier.tier and can_reach_level(state, world, tier.required_level)
+
+
+def can_reach_goal(state: CollectionState, world: "WoWForeverWorld") -> bool:
+    """The goal: the goal level, every goal profession at the goal skill, or both, as the goal option says."""
+    if goal_includes_level(world.goal_kind) and not can_reach_level(state, world, world.goal_level):
+        return False
+    return not goal_includes_professions(world.goal_kind) or all(
+        has_profession_tier(state, world, line, world.goal_skill)
+        and has_material_access(state, world, line, world.goal_skill) for line in world.goal_skill_line_ids)
 
 
 def has_market_access(world: "WoWForeverWorld") -> bool:
@@ -173,5 +191,5 @@ def set_rules(world: "WoWForeverWorld") -> None:
     """Attach rules to every location and set the completion condition."""
     for spec in world.location_specs:
         set_rule(world.get_location(spec.name), _rule_for(world, spec))
-    set_rule(world.get_location(GOAL_LOCATION_NAME), lambda state: can_reach_level(state, world, world.goal_level))
+    set_rule(world.get_location(GOAL_LOCATION_NAME), lambda state: can_reach_goal(state, world))
     world.multiworld.completion_condition[world.player] = lambda state: state.has("Victory", world.player)

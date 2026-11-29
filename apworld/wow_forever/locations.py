@@ -94,11 +94,12 @@ def allowed_tiers(data: GameData, content_release: int, goal_level: int) -> tupl
     return tuple(allowed)
 
 
-def milestone_levels(step: int, goal_level: int) -> list[int]:
-    """Levels with a 'Reach Level' check: every ``step`` levels after 1, and the goal level always."""
+def milestone_levels(step: int, goal_level: int, starting_level: int = 1) -> list[int]:
+    """Levels with a 'Reach Level' check: every ``step`` levels after 1, and the goal level always. Levels the
+    character already has (``starting_level`` and below) are left out; the goal level must be above it."""
     levels = set(range(1 + step, goal_level + 1, step))
     levels.add(goal_level)
-    return sorted(levels)
+    return sorted(level for level in levels if level > starting_level)
 
 
 def sample_by_weight(candidates: Sequence[_T], weight: int, rng: random.Random | None) -> list[_T]:
@@ -158,29 +159,43 @@ def select_locations(
     quest_weight: int = 100,
     *,
     goal_level: int = MAX_GOAL_LEVEL,
+    starting_level: int = 1,
+    starting_skills: Mapping[int, int] | None = None,
+    goal_skill_line_ids: frozenset[int] = frozenset(),
+    goal_skill: int = 0,
 ) -> list[LocationSpec]:
     """Locations of one seed (all filtered by release and faction), without the event location.
 
     ``quest_weight`` is the percentage of the eligible quests to include. ``category_weights`` holds the extra
     categories (boss, discovery, reputation, pvp) that are on, each with the percentage of its eligible locations
     to include. Sampling uses ``rng`` (quests first); absent categories add nothing. Nothing that needs a level
-    above ``goal_level`` is included."""
+    above ``goal_level`` is included.
+
+    A character that already has ``starting_level`` and ``starting_skills`` (skill line id -> skill) gets no
+    level or skill checks it can never fire, and no quests below its level (it cannot turn those in again).
+    The goal professions (``goal_skill_line_ids``) always get a check at ``goal_skill``, on or off the step."""
     data = data or load_game_data()
+    starting_skills = starting_skills or {}
     quest_specs = [
         LocationSpec(quest.location_name, ids.location_id(ids.LocCat.QUEST, quest.quest_id),
                      data.zones_by_id[quest.zone_ui_map_id].name, LocationKind.QUEST, quest_id=quest.quest_id)
         for quest in data.quests
         if (quest.release <= content_release and quest.faction in (faction, "both")
-            and quest.effective_level <= goal_level and allowed_zone_ids.issuperset(quest.effective_zones))]
+            and starting_level <= quest.effective_level <= goal_level
+            and allowed_zone_ids.issuperset(quest.effective_zones))]
     specs: list[LocationSpec] = sample_by_weight(quest_specs, quest_weight, rng)
-    for level in milestone_levels(level_step, goal_level):
+    for level in milestone_levels(level_step, goal_level, starting_level):
         specs.append(LocationSpec(level_location_name(level), ids.location_id(ids.LocCat.LEVEL, level),
                                   CHARACTER_REGION, LocationKind.LEVEL, level=level))
     top_skill = max((t.max_skill for t in allowed_tiers(data, content_release, goal_level)), default=0)
     for profession in data.professions:
         if profession.skill_line_id not in profession_ids or profession.release > content_release:
             continue
-        for skill in range(profession_step, top_skill + 1, profession_step):
+        skills = set(range(profession_step, top_skill + 1, profession_step))
+        if profession.skill_line_id in goal_skill_line_ids:
+            skills.add(goal_skill)
+        already_have = starting_skills.get(profession.skill_line_id, 0)
+        for skill in sorted(skill for skill in skills if skill > already_have):
             native = ids.profession_skill_native(profession.skill_line_id, skill)
             specs.append(LocationSpec(
                 profession_location_name(profession.name, skill),

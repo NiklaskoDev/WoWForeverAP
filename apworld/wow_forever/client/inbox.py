@@ -30,6 +30,15 @@ _OPTION_KEYS = {
     "categories": "categories",
 }
 
+# Keys added after v0.1.0: copied only when the slot data has them, so older seeds still build.
+_OPTIONAL_OPTION_KEYS = {
+    "goal": "goalKind",
+    "goal_skill": "goalSkill",
+    "goal_locations": "goalLocations",
+    "starting_level": "startingLevel",
+    "starting_skills": "startingSkills",
+}
+
 
 class InboxError(RuntimeError):
     """The inbox cannot be built or written; the message tells the player what to do."""
@@ -58,7 +67,7 @@ def build(
         "seed": seed,
         "slot": slot,
         "worldVersion": slot_data["world_version"],
-        "options": {inbox_key: slot_data[data_key] for data_key, inbox_key in _OPTION_KEYS.items()},
+        "options": _options(slot_data),
         "locations": {location_id: True for location_id in server_locations},
         "checked": {location_id: True for location_id in checked},
         "items": [
@@ -67,6 +76,13 @@ def build(
         ],
         "hints": _capped_hints(hints),
     }
+
+
+def _options(slot_data: Mapping[str, Any]) -> dict[str, Any]:
+    options = {inbox_key: slot_data[data_key] for data_key, inbox_key in _OPTION_KEYS.items()}
+    options.update({inbox_key: slot_data[data_key] for data_key, inbox_key in _OPTIONAL_OPTION_KEYS.items()
+                    if data_key in slot_data})
+    return options
 
 
 def hint_entry(

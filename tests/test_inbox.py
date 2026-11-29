@@ -58,6 +58,43 @@ def test_build_follows_the_inbox_schema():
     }
 
 
+GOAL_SLOT_DATA = {
+    "goal": "level_and_professions", "goal_skill": 230, "goal_locations": [5130171230, 5130186230],
+    "starting_level": 20, "starting_skills": {171: 150},
+}
+
+
+def test_build_copies_the_goal_and_starting_keys_when_the_slot_data_has_them():
+    options = build(slot_data={**SLOT_DATA, **GOAL_SLOT_DATA})["options"]
+    assert options["goalKind"] == "level_and_professions"
+    assert options["goalSkill"] == 230
+    assert options["goalLocations"] == [5130171230, 5130186230]
+    assert options["startingLevel"] == 20
+    assert options["startingSkills"] == {171: 150}
+    assert options["goalLevel"] == 60  # the required keys are untouched
+
+
+def test_build_leaves_the_goal_and_starting_keys_out_for_slot_data_of_older_seeds():
+    options = build()["options"]
+    for key in ("goalKind", "goalSkill", "goalLocations", "startingLevel", "startingSkills"):
+        assert key not in options
+
+
+def test_build_copies_only_the_optional_keys_that_are_present():
+    options = build(slot_data={**SLOT_DATA, "starting_level": 5})["options"]
+    assert options["startingLevel"] == 5
+    assert "goalKind" not in options and "startingSkills" not in options
+
+
+def test_the_goal_and_starting_keys_survive_the_lua_round_trip(tmp_path):
+    wow = make_wow(tmp_path)
+    inbox.write(wow, "seed1:Me", build(slot_data={**SLOT_DATA, **GOAL_SLOT_DATA}))
+    options = read_inbox(wow)["slots"]["seed1:Me"]["options"]
+    assert options["goalLocations"] == [5130171230, 5130186230]
+    assert options["startingSkills"] == {171: 150}
+    assert options["goalKind"] == "level_and_professions"
+
+
 def test_build_keeps_received_order_and_names_unknown_senders():
     slot = build(received_items=[Item(2, 1, 9), Item(1, 1, 1)])
     assert [item["id"] for item in slot["items"]] == [2, 1]

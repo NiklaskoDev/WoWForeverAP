@@ -21,7 +21,8 @@ unlocks it arrives. What you do in the game sends out checks.
   - reaching a character level (every `level_milestone_step` levels, and always the goal level),
   - reaching a profession skill (every `profession_milestone_step` points, up to the top tier of your content release),
   - the optional categories below (bosses, area discoveries, reputation, PvP).
-- **Goal:** any linked character reaches the goal level (`goal_level`, 10-60, default 60).
+- **Goal:** set by `goal`: any linked character reaches the goal level (`level`, `goal_level` 10-60, default 60),
+  your goal professions get to `goal_profession_skill` (`professions`), or both (`level_and_professions`).
 
 The `goal_level` slider shortens the game: everything that needs a level above it is left out of the seed. That
 is every zone that starts above the goal level, quests, reputation and PvP checks and dungeons whose level is above
@@ -29,6 +30,41 @@ it, and the profession tiers whose trainer level or material level is above it (
 one is cut, never the other way round, so a low goal level may leave only the first tiers). A zone that
 spans the goal level stays, with its lower quests. In the game, zones above the goal level show as "not in your
 seed".
+
+### Profession goal
+
+With `goal` set to `professions` or `level_and_professions`, the game is won when **every goal profession**
+has reached `goal_profession_skill` (75-300, default 300). The goal professions are the primary professions of
+your seed (with `profession_mode` solo that is two; secondary professions are never goal professions). Each one
+gets a check "<Profession> <skill>" at exactly that skill, even when the skill is not a multiple of
+`profession_milestone_step`; the goal is complete when all of those checks are done. The skill has to fit under
+the tiers that `goal_level` and `content_release` allow, otherwise generation stops with a message. `goal_level`
+still caps the content of the seed in every goal kind. With a professions goal, reaching the goal level wins
+nothing by itself.
+
+The client decides a profession goal from the checks the server knows, so the characters of one slot may be on
+different accounts. The addon only tells you in chat when all goal skills are recorded; `/reload` or log out so
+the client can send them. Seeds from before this option are level goals.
+
+### Starting from an existing character
+
+A partly levelled alt can join a seed. `starting_level` (1-59, default 1) and `starting_skills` (for example
+`{alchemy: 150}`) say what the character already has:
+
+- No "Reach Level" check at or below `starting_level` and no profession skill check at or below the starting skill
+  is in the seed, and the logic counts those levels as reached. `starting_level` has to be below `goal_level`.
+- Quests below `starting_level` are left out of the seed: the character has finished them and cannot turn them in
+  again. When linking, the addon also tells you how many quests of the seed the character has already completed;
+  those checks stay open.
+- The profession tiers the starting skill needs (the tier it sits in and the ones below) are given at the start,
+  so the pool has that many *Progressive* items fewer. A starting skill of 150 gives two, 160 gives three.
+  Generation stops with a message when a starting skill is above the top allowed tier or at or above the goal
+  skill of a goal profession. A starting skill for a profession that is not in the seed is ignored with a warning.
+- It is one value for the whole slot, so every linked character is assumed to be at least that far.
+- Progress made **before** linking never counts. Linking a character above the starting level or skills shows a
+  warning in chat. Linking one below them works, but then the logic is ahead of you: you have to play through zones
+  that are still locked (honor system).
+- The early zone that covers level 11 is chosen above the starting level instead when that is higher.
 
 ### Profession modes
 
@@ -48,8 +84,9 @@ mail and shared banks all off, only picks whose crafting professions can reach t
 possible, and generation stops with a message when there is none. In team mode the seed does not say who takes
 which profession: sort that out among yourselves.
 
-`/start` in the client and `/wfap start` in the game show your faction, start zone, goal level and professions;
-the spoiler log lists the same lines for every slot.
+`/start` in the client and `/wfap start` in the game show your faction, start zone, goal level and professions
+(and the profession goal and starting level when the seed has them); the spoiler log lists the same lines for every
+slot.
 
 Your start zone is unlocked from the beginning (`start_zone`), and one more zone of your faction that covers
 level 11 is sent early so you are never stuck. The logic assumes a character needs a zone that covers every five levels

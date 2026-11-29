@@ -5,7 +5,7 @@ from pathlib import Path
 from NetUtils import NetworkSlot, SlotType
 from worlds.wow_forever.client import wow_client
 from worlds.wow_forever.client.lua_table import parse_assignments
-from worlds.wow_forever.client.wow_client import goal_to_send, pending_checks, slot_key_for
+from worlds.wow_forever.client.wow_client import goal_reached, goal_to_send, pending_checks, slot_key_for
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SEED = "AP_1234"
@@ -36,6 +36,31 @@ def test_goal_is_sent_once():
     assert goal_to_send(True, True) is False
     assert goal_to_send(False, False) is False
     assert goal_to_send(False, True) is False
+
+
+GOAL_A, GOAL_B = 5130171230, 5130186230  # "Alchemy 230", "Mining 230"
+
+
+def test_a_level_goal_follows_the_addon_flag():
+    for slot_data in ({"goal": "level"}, {}):  # a seed from before the profession goal has no goal key
+        assert goal_reached(slot_data, True, []) is True
+        assert goal_reached(slot_data, False, [GOAL_A]) is False
+
+
+def test_a_profession_goal_ignores_the_addon_flag_and_needs_every_goal_location_checked():
+    slot_data = {"goal": "professions", "goal_locations": [GOAL_A, GOAL_B], "goal_level": 60}
+    assert goal_reached(slot_data, False, [GOAL_A, GOAL_B]) is True
+    assert goal_reached(slot_data, True, [GOAL_A]) is False
+    assert goal_reached(slot_data, True, []) is False
+    assert goal_reached(slot_data, False, iter([GOAL_B, GOAL_A, 7])) is True  # any iterable, extra checks are fine
+
+
+def test_a_level_and_professions_goal_needs_both_halves():
+    slot_data = {"goal": "level_and_professions", "goal_locations": [GOAL_A, GOAL_B]}
+    assert goal_reached(slot_data, True, [GOAL_A, GOAL_B]) is True
+    assert goal_reached(slot_data, False, [GOAL_A, GOAL_B]) is False
+    assert goal_reached(slot_data, True, [GOAL_A]) is False
+    assert goal_reached(slot_data, False, []) is False
 
 
 def test_slot_key_combines_seed_and_slot_name():
@@ -118,6 +143,29 @@ def test_second_sync_sends_nothing_new_and_goal_only_once(tmp_path):
 
     ctx = run_with_context(wow, scenario)
     assert ctx.sent == []
+
+
+def sync_with_slot_data(wow_path: Path, extra: dict, checked: set[int]):
+    async def scenario(ctx):
+        ctx.slot_data.update(extra)
+        ctx.checked_locations = set(checked)
+        await ctx.sync_from_savedvars()
+
+    return run_with_context(wow_path, scenario)
+
+
+def test_a_profession_goal_is_not_sent_while_a_goal_location_is_open_even_with_the_addon_goal_flag(tmp_path):
+    extra = {"goal": "professions", "goal_locations": [GOAL_A, GOAL_B]}
+    ctx = sync_with_slot_data(make_wow(tmp_path), extra, {GOAL_A})
+    assert {"cmd": "StatusUpdate", "status": 30} not in ctx.sent
+    assert ctx.finished_game is False
+
+
+def test_a_profession_goal_is_sent_once_every_goal_location_is_checked(tmp_path):
+    extra = {"goal": "professions", "goal_locations": [GOAL_A, GOAL_B]}
+    ctx = sync_with_slot_data(make_wow(tmp_path), extra, {GOAL_A, GOAL_B})
+    assert {"cmd": "StatusUpdate", "status": 30} in ctx.sent
+    assert ctx.finished_game is True
 
 
 def test_sync_does_not_send_for_another_slot(tmp_path):

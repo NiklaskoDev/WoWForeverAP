@@ -186,6 +186,31 @@ class TestStartInfoLines(unittest.TestCase):
         self.assertEqual(lines[1], "Start zone: zone 1234")
         self.assertEqual(lines[3], "Primary professions: profession 123, Alchemy")
 
+    def test_default_slot_data_of_the_goal_keys_adds_no_line(self):
+        level_goal = {**self.full, "goal": "level", "goal_skill": 300, "goal_locations": [], "starting_level": 1,
+                      "starting_skills": {}}
+        self.assertEqual(start_info_lines(level_goal, self.data), start_info_lines(self.full, self.data))
+        self.assertEqual(len(start_info_lines(level_goal, self.data)), 5)
+
+    def test_a_professions_goal_adds_one_line_after_the_five(self):
+        lines = start_info_lines({**self.full, "goal": "professions", "goal_skill": 230}, self.data)
+        self.assertEqual(lines[:5], start_info_lines(self.full, self.data))
+        self.assertEqual(lines[5:], ["Goal: professions at skill 230"])
+
+    def test_a_level_and_professions_goal_names_both(self):
+        lines = start_info_lines({**self.full, "goal": "level_and_professions", "goal_skill": 150}, self.data)
+        self.assertEqual(lines[5:], ["Goal: level 60 and professions at skill 150"])
+
+    def test_a_starting_level_above_one_adds_a_line_and_one_adds_none(self):
+        self.assertEqual(start_info_lines({**self.full, "starting_level": 20}, self.data)[5:],
+                         ["Starting level: 20"])
+        self.assertEqual(len(start_info_lines({**self.full, "starting_level": 1}, self.data)), 5)
+
+    def test_goal_and_starting_level_lines_come_in_that_order(self):
+        lines = start_info_lines({**self.full, "goal": "professions", "goal_skill": 300, "starting_level": 12},
+                                 self.data)
+        self.assertEqual(lines[5:], ["Goal: professions at skill 300", "Starting level: 12"])
+
     def test_missing_keys_show_unknown(self):
         self.assertEqual(start_info_lines({}, self.data), [
             "Faction: unknown", "Start zone: unknown", "Goal level: unknown",
