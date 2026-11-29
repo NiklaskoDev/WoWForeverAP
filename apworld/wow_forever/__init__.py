@@ -2,6 +2,7 @@ import itertools
 import json
 import logging
 import pkgutil
+from collections.abc import Mapping
 from typing import Any, ClassVar, TextIO
 
 from BaseClasses import Tutorial
@@ -9,7 +10,7 @@ from Options import OptionError
 from worlds.AutoWorld import WebWorld, World
 from worlds.LauncherComponents import Component, Type, components, launch
 
-from . import items, locations, regions, rules
+from . import items, locations, regions, rules, tracker
 from .data_loader import (
     GameData,
     Profession,
@@ -29,6 +30,7 @@ from .options import (
     category_weights,
     goal_includes_professions,
     primary_limit,
+    world_option_names,
 )
 from .settings import WoWForeverSettings
 from .start_info import start_info_lines
@@ -78,11 +80,13 @@ class WoWForeverWorld(World):
     options: WoWForeverOptions
     settings_key = "wow_forever_options"
     settings: ClassVar[WoWForeverSettings]
+    ut_can_gen_without_yaml = True  # Universal Tracker regenerates from slot data alone, see interpret_slot_data
 
     item_name_to_id = ITEM_NAME_TO_ID
     location_name_to_id = build_location_name_to_id(load_game_data())
 
     data: GameData
+    tracker_slot_data: Mapping[str, Any] | None
     content_release: int
     goal_level: int
     goal_kind: str
@@ -105,7 +109,18 @@ class WoWForeverWorld(World):
     location_specs: list[LocationSpec]
     recipe_sources_by_spell: dict[int, tuple[RecipeSource, ...]]
 
+    @staticmethod
+    def interpret_slot_data(slot_data: dict[str, Any]) -> dict[str, Any]:
+        """Universal Tracker hook: a truthy result makes it regenerate this world, passing the result back as
+        ``multiworld.re_gen_passthrough``. The slot data holds everything the regeneration needs."""
+        return slot_data
+
     def generate_early(self) -> None:
+        # Set first: Universal Tracker regenerates from an empty YAML and another seed, so the options come from the
+        # slot data and every random draw below that the logic depends on is replaced by a value of the slot data.
+        self.tracker_slot_data = tracker.passthrough(self.multiworld)
+        if self.tracker_slot_data is not None:
+            tracker.restore_options(self.options, self.tracker_slot_data)
         self.data = load_game_data()
         self.content_release = self.options.content_release.value
         self.goal_level = self.options.goal_level.value
@@ -127,12 +142,21 @@ class WoWForeverWorld(World):
             self.content_release, self.faction, frozenset(zone.ui_map_id for zone in self.allowed_zones),
             frozenset(profession.skill_line_id for profession in self.selected_professions),
             self.options.level_milestone_step.value, self.options.profession_milestone_step.value, self.data,
-            category_weights(self.options), self.random, self.options.quest_weight.value,
+            self._category_weights(), self.random, self._quest_weight(),
             goal_level=self.goal_level, starting_level=self.starting_level, starting_skills=self.starting_skills,
             goal_skill_line_ids=self.goal_skill_line_ids, goal_skill=self.goal_skill,
             recipe_sources=frozenset(self.options.recipe_sources.value))
         self.recipe_sources_by_spell = self._recipe_sources_by_spell()
         self.goal_location_ids = self._goal_location_ids()
+
+    def _quest_weight(self) -> int:
+        # Under Universal Tracker every eligible location exists (weight 100): its seed would sample others, and it
+        # shows only the locations the server has.
+        return 100 if self.tracker_slot_data is not None else self.options.quest_weight.value
+
+    def _category_weights(self) -> dict[str, int]:
+        weights = category_weights(self.options)
+        return {key: 100 for key in weights} if self.tracker_slot_data is not None else weights
 
     def _recipe_sources_by_spell(self) -> dict[int, tuple[RecipeSource, ...]]:
         """The ways to learn every recipe of the seed (what selected it), for the access rules."""
@@ -171,6 +195,9 @@ class WoWForeverWorld(World):
         Draws one random number, and only when the start zone does not reach the next level."""
         if self.starting_level < self.start_zone.max_level:
             return None
+        if self.tracker_slot_data is not None:
+            level_zone_id = self.tracker_slot_data.get("level_zone", 0)
+            return self.data.zones_by_id[level_zone_id] if level_zone_id else None
         next_level = self.starting_level + 1
         bracket = rules.first_open_bracket(self.starting_level)
         candidates = [
@@ -224,6 +251,9 @@ class WoWForeverWorld(World):
 
     def _select_professions(self) -> tuple[Profession, ...]:
         """The professions of the seed: those listed in Professions, cut down to the mode's primary limit."""
+        if self.tracker_slot_data is not None:
+            chosen = {int(line) for line in self.tracker_slot_data["professions"]}
+            return tuple(profession for profession in self.data.professions if profession.skill_line_id in chosen)
         candidates = tuple(
             profession for profession in self.data.professions
             if profession.key in self.options.professions.value and profession.release <= self.content_release)
@@ -257,6 +287,8 @@ class WoWForeverWorld(World):
 
     def _resolve_start_zone(self) -> Zone:
         start_zones = [zone for zone in self.allowed_zones if zone.is_start]
+        if self.tracker_slot_data is not None:
+            return self.data.zones_by_id[self.tracker_slot_data["start_zone"]]
         chosen = self.options.start_zone.value
         if chosen == RANDOM_START_ZONE:
             if not start_zones:
@@ -285,6 +317,10 @@ class WoWForeverWorld(World):
         location_count = len(self.multiworld.get_unfilled_locations(self.player))
         pool = items.build_pool(self, location_count)
         self.care_package_count = sum(1 for item in pool if item.name == CARE_PACKAGE_ITEM_NAME)
+        if self.tracker_slot_data is not None:
+            # More locations exist here than in the seed, so the pool would hold more care packages than it did.
+            self.care_package_count = self.tracker_slot_data.get("economy", {}).get(
+                "carePackages", self.care_package_count)
         self.multiworld.itempool += pool
         self.multiworld.push_precollected(self.create_item(self.start_zone.item_name))
         if self.level_zone is not None:
@@ -338,6 +374,7 @@ class WoWForeverWorld(World):
                 "carePackageStacks": self.options.care_package_stacks.value,
             },
             "categories": category_switches(self.options),
+            "options": self.options.as_dict(*world_option_names()),
         }
 
     def write_spoiler_header(self, spoiler_handle: TextIO) -> None:

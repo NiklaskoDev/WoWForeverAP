@@ -8,6 +8,9 @@ PvP milestones and learned recipes. It doubles as a guided way to level alts and
 Several characters (one account or many players) can link to one slot; their checks are merged by the
 Archipelago server and unlocks apply to every linked character.
 
+Universal Tracker support: the slot data carries every option, so the community tracker shows the checks in
+logic without a YAML (see the setup guide).
+
 This project is not affiliated with, endorsed by or sponsored by Blizzard Entertainment. World of
 Warcraft is a trademark of Blizzard Entertainment, Inc.
 

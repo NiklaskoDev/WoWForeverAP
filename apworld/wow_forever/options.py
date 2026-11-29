@@ -1,5 +1,5 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
 from Options import Choice, DefaultOnToggle, OptionCounter, OptionSet, PerGameCommonOptions, Range, Toggle
 
@@ -375,3 +375,10 @@ def category_weights(options: WoWForeverOptions) -> dict[str, int]:
     """Weight (percent) of every extra check category that is on; categories that are off are absent."""
     return {key: getattr(options, weight).value for key, (toggle, weight) in CATEGORY_OPTIONS.items()
             if getattr(options, toggle)}
+
+
+def world_option_names() -> tuple[str, ...]:
+    """Names of every option of this world (the common Archipelago options excluded), in field order. Read from the
+    dataclass, so an option added later is included without being listed anywhere."""
+    common = {field.name for field in fields(PerGameCommonOptions)}
+    return tuple(field.name for field in fields(WoWForeverOptions) if field.name not in common)

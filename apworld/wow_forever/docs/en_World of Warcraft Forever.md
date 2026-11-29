@@ -239,6 +239,12 @@ the Archipelago client never touches the running game. Information moves through
 
 Nothing here sends keystrokes, reads game memory, watches network traffic or starts and stops the game.
 
+## Can I track my checks outside the game?
+
+Yes: the slot works with Universal Tracker, which shows the checks that are in logic without a YAML. The slot
+data carries every option of the seed, so the tracker regenerates the same logic. See "Tracking with Universal
+Tracker" in the setup guide.
+
 ## What do I see in the game?
 
 Chat messages with the `[AP]` prefix: when a check is recorded ("N checks waiting - /reload or log out to
