@@ -1,6 +1,6 @@
 # 016 — Profession goal and starting from an existing character
 
-Status: approved (amended 2026-11-29, see "Amendment 2026-11-29")
+Status: implemented (amended 2026-11-29; live-client check pending)
 Type: feature
 Version impact: minor — new options, additive slot-data and inbox keys, backward compatible; defaults keep today's seeds identical (default-seed digest test unchanged). Next release would be 0.4.0. No version bump or release without the programmer's word.
 
@@ -184,6 +184,8 @@ Resolved 2026-11-29: the programmer accepted every recommendation below.
 - **D9 Level-fitting zone** (amendment 2026-11-29). Decided by the programmer: option 1, unlock one faction zone covering the next level when `starting_level` is above the start zone's range. The new `level_zone` slot-data / `levelZone` inbox key falls under D8 (additive, optional). Refinements in the amendment are recommendations within that choice (bracket filter, start zones excluded, early zone kept); none changes the design.
 
 ## Risks / follow-ups
+- Follow-up (review, minor): `_starting_skills` warns "ignored, not a selected profession" also for a value of 0; skip the warning when the skill is 0.
+- Note (review): `LINK_QUESTS_DONE` also fires on default seeds (starting level 1); the text says the checks stay open, which matches D4 (a).
 - Plans 017–022 are written in parallel and also touch `options.py`, `__init__.py`, `select_locations`, slot data and `inbox.py`: expect merge conflicts; the second plan to land rebases. Plan 017 should leave out recipes with `learned_at <= starting_skills[line]` once this lands (noted in 017).
 - `starting_level` makes level brackets below it free in logic; a player who links a character that is actually lower still has to level through locked zones (honor system; the link warning only covers "higher").
 - An old addon with a new professions-goal seed would print "Goal reached!" at the goal level; the client ignores that flag for profession goals (D5), so only the message is wrong. Ship addon and apworld together. An old addon ignores `levelZone` (only the `/wfap start` line is missing; the zone still shows unlocked via the received item).
