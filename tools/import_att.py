@@ -11,6 +11,7 @@ check changes any CSV other than quests.csv. See docs/plans/005-att-quest-import
 import argparse
 import csv
 import io
+import math
 import re
 import statistics
 import sys
@@ -34,7 +35,10 @@ DEFAULT_REPORT = ROOT / "data_capture" / "att_report.txt"
 FIRST_RELEASE = 1
 MAX_LEVEL = 60
 MAX_NAME_LENGTH = 100
-LEVEL_TOLERANCE = 2  # zones.csv levels are flagged when they differ from ATT's quest levels by more than this
+LEVEL_TOLERANCE = 2  # a zone's min_level is only moved when it is more than this far from ATT's p10 quest level
+LEVEL_SAMPLE_MIN = 8  # zones with fewer ATT-levelled quests are left as they are
+LOW_QUANTILE = 0.10
+HIGH_QUANTILE = 0.90
 
 # Race identifiers of ATT's races constants. A new race must be added here deliberately (it decides the faction).
 ALLIANCE_RACES = frozenset({"HUMAN", "DWARF", "NIGHTELF", "GNOME", "SKYBORNE_ALLIANCE"})
@@ -511,22 +515,49 @@ def render_quests_csv(rows: Iterable[AttQuestRow], zones: Mapping[int, Any], sha
         for row in ordered])
 
 
+def nearest_rank(sorted_levels: list[int], quantile: float) -> int:
+    """The nearest-rank quantile of a non-empty ascending list."""
+    return sorted_levels[max(1, math.ceil(quantile * len(sorted_levels))) - 1]
+
+
+def propose_zone_range(levels: list[int], zone: Any) -> tuple[int, int] | None:
+    """The level range ATT's quest levels suggest for a zone, or None when there are too few of them.
+
+    The minimum moves to the 10th percentile only when zones.csv is more than LEVEL_TOLERANCE away, and never in a
+    start zone. The maximum is only raised, to the 90th percentile: ATT's lvl is a minimum level, so quest data
+    underestimates how high a zone goes, and a few outliers must not move either end. See plan 021."""
+    if len(levels) < LEVEL_SAMPLE_MIN:
+        return None
+    ordered = sorted(levels)
+    low, high = nearest_rank(ordered, LOW_QUANTILE), nearest_rank(ordered, HIGH_QUANTILE)
+    keeps_min = zone.is_start or abs(zone.min_level - low) <= LEVEL_TOLERANCE
+    proposed = (zone.min_level if keeps_min else low, max(zone.max_level, high))
+    assert proposed[0] <= proposed[1], f"{zone.name}: proposed range {proposed} is empty"
+    return proposed
+
+
 def _zone_level_lines(rows: list[AttQuestRow], zones: Mapping[int, Any]) -> list[str]:
     levels: dict[int, list[int]] = defaultdict(list)
     for row in rows:
         if row.att_level is not None:
             levels[row.zone_id].append(row.att_level)
-    lines = ["zone                   zones.csv  ATT quest lvl (min / median / max)  flag"]
+    lines = ["zone                   zones.csv    n  ATT quest lvl (min / p10 / median / p90 / max)  proposed  flag"]
     for zone_id, zone in zones.items():
-        found = levels.get(zone_id)
+        found = sorted(levels.get(zone_id, []))
+        head = f"{zone.name:<22} {f'{zone.min_level}-{zone.max_level}':<9} {len(found):>4}  "
         if not found:
-            lines.append(f"{zone.name:<22} {zone.min_level:>3}-{zone.max_level:<3}    no quest levels")
+            lines.append(head + "no quest levels")
             continue
-        low, high = min(found), max(found)
-        flagged = abs(zone.min_level - low) > LEVEL_TOLERANCE or zone.max_level < high
-        median = statistics.median(found)
-        lines.append(f"{zone.name:<22} {zone.min_level:>3}-{zone.max_level:<3}    {low:>3} / {median:>5g} / "
-                     f"{high:>3}{'':<14}{'FLAG' if flagged else ''}")
+        proposal = propose_zone_range(found, zone)
+        current = (zone.min_level, zone.max_level)
+        if proposal is None:
+            proposed = "too few"
+        else:
+            proposed = "-" if proposal == current else f"{proposal[0]}-{proposal[1]}"
+        flag = "FLAG" if proposal not in (None, current) else ""
+        spread = (f"{found[0]:>3} / {nearest_rank(found, LOW_QUANTILE):>3} / {statistics.median(found):>5g} / "
+                  f"{nearest_rank(found, HIGH_QUANTILE):>3} / {found[-1]:>3}")
+        lines.append(f"{head}{spread:<46}  {proposed:<8}  {flag}".rstrip())
     return lines
 
 
@@ -594,8 +625,9 @@ def build_report(result: ImportResult, game_data: Any, skill_lines: set[int], ra
     defaulted = [row for row in result.rows if row.att_level is None]
     lines += ["", f"  {len(defaulted)} kept quests have no lvl in ATT and use the zone's min_level: "
               + ", ".join(str(row.quest_id) for row in defaulted)]
-    lines += ["", "4. Zone level cross-check (flag: min differs by more than "
-              f"{LEVEL_TOLERANCE}, or max_level is below the highest quest lvl)"]
+    lines += ["", "4. Zone level cross-check (proposed range: min = p10 of ATT quest levels when zones.csv is more "
+              f"than {LEVEL_TOLERANCE} off, never in a start zone; max raised to p90, never lowered; "
+              f"fewer than {LEVEL_SAMPLE_MIN} levelled quests: unchanged; flag: proposed differs from zones.csv)"]
     lines += ["  " + line for line in _zone_level_lines(result.rows, zones)]
     lines += ["", "5. Profession cross-check"]
     lines += ["  " + line for line in _profession_lines(game_data, skill_lines, ranks)]

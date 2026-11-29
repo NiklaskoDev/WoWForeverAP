@@ -339,15 +339,69 @@ def test_the_report_lists_reasons_zones_and_profession_flags(imported):
     assert "no character-level requirement for profession tiers" in report
 
 
-def test_zone_levels_flag_a_minimum_gap_and_a_too_low_maximum():
+def _zone(ui_map_id):
+    return data_loader.parse_game_data(tool.shipped_data_files()).zones_by_id[ui_map_id]
+
+
+def _rows(zone_id, levels):
+    return [AttQuestRow(number, f"Q{number}", zone_id, level, "both", (), (), level)
+            for number, level in enumerate(levels, start=zone_id * 100)]
+
+
+def test_nearest_rank_picks_the_element_at_the_ceiling_of_the_rank():
+    levels = list(range(1, 11))
+    assert tool.nearest_rank(levels, 0.10) == 1
+    assert tool.nearest_rank(levels, 0.90) == 9
+    assert tool.nearest_rank(levels, 1.0) == 10
+    assert tool.nearest_rank([7], 0.10) == 7
+    assert tool.nearest_rank([7], 0.90) == 7
+
+
+ELWYNN, WESTFALL, DARKSHORE, TELDRASSIL = 1429, 1436, 1439, 1438
+
+
+def test_a_zone_with_fewer_than_eight_levels_has_no_proposal():
+    assert tool.propose_zone_range([30] * (tool.LEVEL_SAMPLE_MIN - 1), _zone(WESTFALL)) is None
+    assert tool.propose_zone_range([13] * tool.LEVEL_SAMPLE_MIN, _zone(WESTFALL)) == (13, 20)
+
+
+def test_a_start_zone_keeps_its_minimum_and_only_raises_its_maximum():
+    elwynn = _zone(ELWYNN)  # 1-10, start zone
+    assert tool.propose_zone_range(list(range(5, 13)), elwynn) == (1, 12)  # p90 of 5..12 is 12
+
+
+def test_the_minimum_moves_to_p10_only_when_more_than_two_levels_off():
+    westfall = _zone(WESTFALL)  # 10-20, not a start zone
+    within = [8, 9, 10, 12, 14, 15, 16, 18]  # p10 8: two below 10
+    assert tool.propose_zone_range(within, westfall) == (10, 20)
+    beyond = [7, 9, 10, 12, 14, 15, 16, 18]  # p10 7: three below 10
+    assert tool.propose_zone_range(beyond, westfall) == (7, 20)
+    above = [13, 14, 15, 16, 17, 18, 19, 20]  # p10 13: three above 10
+    assert tool.propose_zone_range(above, westfall) == (13, 20)
+
+
+def test_the_maximum_is_only_raised_never_lowered():
+    westfall = _zone(WESTFALL)
+    assert tool.propose_zone_range([10, 11, 12, 13, 14, 15, 16, 17], westfall) == (10, 20)
+    assert tool.propose_zone_range([10, 11, 12, 13, 14, 15, 16, 24, 24, 24], westfall) == (10, 24)
+
+
+def test_one_outlier_among_ten_levels_moves_neither_end():
+    teldrassil = _zone(TELDRASSIL)  # 1-10, start zone
+    assert tool.propose_zone_range([2, 3, 4, 4, 5, 5, 6, 6, 6, 42], teldrassil) == (1, 10)
+    assert tool.propose_zone_range([8, 9, 10, 11, 12, 13, 14, 15, 16, 55], _zone(WESTFALL)) == (10, 20)
+
+
+def test_the_report_flags_exactly_the_zones_whose_proposal_differs():
     zones = data_loader.parse_game_data(tool.shipped_data_files()).zones_by_id
-    rows = [AttQuestRow(1, "A", 1429, 5, "both", (), (), 5), AttQuestRow(2, "B", 1429, 6, "both", (), (), 6),
-            AttQuestRow(3, "C", 1436, 11, "both", (), (), 11), AttQuestRow(4, "D", 1436, 21, "both", (), (), 21),
-            AttQuestRow(5, "E", 1426, 3, "both", (), (), 3), AttQuestRow(6, "F", 1426, 8, "both", (), (), 8)]
-    lines = {line.split("  ")[0]: line for line in tool._zone_level_lines(rows, zones)}
-    assert lines["Elwynn Forest"].endswith("FLAG")  # min 5 vs 1: more than 2 apart
-    assert lines["Westfall"].endswith("FLAG")  # max 21 above max_level 20
-    assert not lines["Dun Morogh"].endswith("FLAG")
+    rows = (_rows(WESTFALL, [10, 11, 12, 13, 14, 15, 18, 18, 21, 21])  # p90 21 above max 20
+            + _rows(ELWYNN, [5, 5, 6, 6, 7, 7, 8, 8, 9, 10])  # high minimum in a start zone
+            + _rows(DARKSHORE, [10, 15, 18]))  # too few levels
+    lines = {line.split("  ")[0].strip(): line for line in tool._zone_level_lines(rows, zones)}
+    assert lines["Westfall"].split()[-2:] == ["10-21", "FLAG"]
+    assert "FLAG" not in lines["Elwynn Forest"] and lines["Elwynn Forest"].split()[-1] == "-"
+    assert "too few" in lines["Darkshore"] and "FLAG" not in lines["Darkshore"]
+    assert lines["Dun Morogh"].endswith("no quest levels")
 
 
 def test_skill_ranks_keep_the_lowest_skill_per_rank():
