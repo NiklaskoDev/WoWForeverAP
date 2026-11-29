@@ -1,6 +1,6 @@
 # 017 — Recipe checks
 
-Status: approved
+Status: implemented (live-client check pending; keep recipe_checks off by default until it passes)
 Type: feature
 Version impact: minor — new optional location category, new data file, new options; default off, so today's seeds stay identical (default-seed digest test unchanged). Next release would be 0.4.0. No version bump or release without the programmer's word.
 
@@ -129,6 +129,8 @@ Resolved 2026-11-29: the programmer accepted every recommendation below. Locatio
 - **D6 Pre-link recipes.** A recipe known at link time never counts (baseline snapshot; without a working "is known" API only `NEW_RECIPE_LEARNED` events count). Confirm; alternative is to accept any known recipe at scan time (counts pre-link progress). Recommendation: baseline as described.
 
 ## Risks / follow-ups
+- Implemented deviations (review, accepted), parsing details of the real ATT data at 8352616: Cooking and Mining-smelt trainer lists are read from the `--- TRAINER ---` lines of `profession db/*.lua` (only 7 professions have `.config/structures` files); only rank groups are taken from structures (specialisation, Merchant's Favor and Discolored Healing Potion groups are left out); structure references (`groups = X_RECIPES.KEY`, `appendGroups`) are resolved; dungeons match on `instanceroot(...) -- Name` comments and file names; non-city maps outside zones.csv are `zone-not-in-data` instead of always open; NPC `races` narrow a zone's side (`faction-mismatch`); items with reputation, currency, classes, `u` or a failing timeline are excluded; 39 auto-learned recipes (not 34); `Recipes.known` is true if either known-API says so; all recipe events go through `Events.tryRegister`; no `recipe_sources` slot-data key (no reader).
+- Counts at 8352616: 906 recipes, 1,168 source rows; default sources (trainer + vendor) give 717 eligible for an all-profession alliance seed (179 checks at weight 25); a solo seed with two crafting primaries gets about 33–71 checks. Full report: `data_capture/recipe_report.txt` (git-ignored).
 - API behaviour in Forever is unconfirmed: if neither `NEW_RECIPE_LEARNED` nor `LEARNED_SPELL_IN_SKILL_LINE` fires and `C_SpellBook.IsSpellKnown` is false for trade-skill recipes, recipe checks cannot be detected — test in the live client before enabling the option in a release; list in README "Unconfirmed".
 - ATT's Forever profession data is new and partly marked TODO upstream; the report lists everything left out, and a later ATT pin may change counts (ids stay stable: native = spell id).
 - Parallel plans 016, 018–022 touch the same files (`options.py`, `locations.py`, `ids.py`, `_extra_category_specs`): merge conflicts expected. With plan 016, recipes at or below a starting skill must be left out (they are likely known and could never count).
