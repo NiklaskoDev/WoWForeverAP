@@ -39,6 +39,7 @@ LEVEL_TOLERANCE = 2  # a zone's min_level is only moved when it is more than thi
 LEVEL_SAMPLE_MIN = 8  # zones with fewer ATT-levelled quests are left as they are
 LOW_QUANTILE = 0.10
 HIGH_QUANTILE = 0.90
+LEVEL_OUTLIER_WINDOW = 10  # quest levels further than this outside a zone's range are ignored (misplaced chains)
 
 # Race identifiers of ATT's races constants. A new race must be added here deliberately (it decides the faction).
 ALLIANCE_RACES = frozenset({"HUMAN", "DWARF", "NIGHTELF", "GNOME", "SKYBORNE_ALLIANCE"})
@@ -520,15 +521,23 @@ def nearest_rank(sorted_levels: list[int], quantile: float) -> int:
     return sorted_levels[max(1, math.ceil(quantile * len(sorted_levels))) - 1]
 
 
+def levels_in_window(levels: list[int], zone: Any) -> list[int]:
+    """The quest levels within LEVEL_OUTLIER_WINDOW of the zone's range; the others are high-level chains that ATT
+    places in a low zone (Teldrassil's level 42 quests) and say nothing about the zone."""
+    low, high = zone.min_level - LEVEL_OUTLIER_WINDOW, zone.max_level + LEVEL_OUTLIER_WINDOW
+    return sorted(level for level in levels if low <= level <= high)
+
+
 def propose_zone_range(levels: list[int], zone: Any) -> tuple[int, int] | None:
     """The level range ATT's quest levels suggest for a zone, or None when there are too few of them.
 
-    The minimum moves to the 10th percentile only when zones.csv is more than LEVEL_TOLERANCE away, and never in a
-    start zone. The maximum is only raised, to the 90th percentile: ATT's lvl is a minimum level, so quest data
-    underestimates how high a zone goes, and a few outliers must not move either end. See plan 021."""
-    if len(levels) < LEVEL_SAMPLE_MIN:
+    Levels far outside the zone's range are ignored first. The minimum then moves to the 10th percentile only when
+    zones.csv is more than LEVEL_TOLERANCE away, and never in a start zone. The maximum is only raised, to the 90th
+    percentile: ATT's lvl is a minimum level, so quest data underestimates how high a zone goes, and a few outliers
+    must not move either end. See plan 021."""
+    ordered = levels_in_window(levels, zone)
+    if len(ordered) < LEVEL_SAMPLE_MIN:
         return None
-    ordered = sorted(levels)
     low, high = nearest_rank(ordered, LOW_QUANTILE), nearest_rank(ordered, HIGH_QUANTILE)
     keeps_min = zone.is_start or abs(zone.min_level - low) <= LEVEL_TOLERANCE
     proposed = (zone.min_level if keeps_min else low, max(zone.max_level, high))
@@ -541,13 +550,14 @@ def _zone_level_lines(rows: list[AttQuestRow], zones: Mapping[int, Any]) -> list
     for row in rows:
         if row.att_level is not None:
             levels[row.zone_id].append(row.att_level)
-    lines = ["zone                   zones.csv    n  ATT quest lvl (min / p10 / median / p90 / max)  proposed  flag"]
+    lines = ["zone                   zones.csv    n  dropped  ATT quest lvl (min / p10 / median / p90 / max)  "
+             "proposed  flag"]
     for zone_id, zone in zones.items():
-        found = sorted(levels.get(zone_id, []))
-        head = f"{zone.name:<22} {f'{zone.min_level}-{zone.max_level}':<9} {len(found):>4}  "
+        found = levels.get(zone_id, [])
         if not found:
-            lines.append(head + "no quest levels")
+            lines.append(f"{zone.name:<22} {f'{zone.min_level}-{zone.max_level}':<9}  no quest levels")
             continue
+        kept = levels_in_window(found, zone)
         proposal = propose_zone_range(found, zone)
         current = (zone.min_level, zone.max_level)
         if proposal is None:
@@ -555,8 +565,10 @@ def _zone_level_lines(rows: list[AttQuestRow], zones: Mapping[int, Any]) -> list
         else:
             proposed = "-" if proposal == current else f"{proposal[0]}-{proposal[1]}"
         flag = "FLAG" if proposal not in (None, current) else ""
-        spread = (f"{found[0]:>3} / {nearest_rank(found, LOW_QUANTILE):>3} / {statistics.median(found):>5g} / "
-                  f"{nearest_rank(found, HIGH_QUANTILE):>3} / {found[-1]:>3}")
+        spread = (f"{kept[0]:>3} / {nearest_rank(kept, LOW_QUANTILE):>3} / {statistics.median(kept):>5g} / "
+                  f"{nearest_rank(kept, HIGH_QUANTILE):>3} / {kept[-1]:>3}" if kept else "none in the window")
+        dropped = len(found) - len(kept)
+        head = f"{zone.name:<22} {f'{zone.min_level}-{zone.max_level}':<9} {len(kept):>4}  {dropped:>7}  "
         lines.append(f"{head}{spread:<46}  {proposed:<8}  {flag}".rstrip())
     return lines
 
@@ -625,9 +637,10 @@ def build_report(result: ImportResult, game_data: Any, skill_lines: set[int], ra
     defaulted = [row for row in result.rows if row.att_level is None]
     lines += ["", f"  {len(defaulted)} kept quests have no lvl in ATT and use the zone's min_level: "
               + ", ".join(str(row.quest_id) for row in defaulted)]
-    lines += ["", "4. Zone level cross-check (proposed range: min = p10 of ATT quest levels when zones.csv is more "
-              f"than {LEVEL_TOLERANCE} off, never in a start zone; max raised to p90, never lowered; "
-              f"fewer than {LEVEL_SAMPLE_MIN} levelled quests: unchanged; flag: proposed differs from zones.csv)"]
+    lines += ["", f"4. Zone level cross-check (quest levels more than {LEVEL_OUTLIER_WINDOW} outside the zone range "
+              f"are dropped; proposed range: min = p10 of the remaining levels when zones.csv is more than "
+              f"{LEVEL_TOLERANCE} off, never in a start zone; max raised to p90, never lowered; fewer than "
+              f"{LEVEL_SAMPLE_MIN} remaining levels: unchanged; flag: proposed differs from zones.csv)"]
     lines += ["  " + line for line in _zone_level_lines(result.rows, zones)]
     lines += ["", "5. Profession cross-check"]
     lines += ["  " + line for line in _profession_lines(game_data, skill_lines, ranks)]
