@@ -116,6 +116,30 @@ function Frame:SetColorTexture(red, green, blue, alpha)
     self.color = { red, green, blue, alpha }
 end
 
+function Frame:SetAtlas(atlas)
+    self.atlas = atlas
+end
+
+function Frame:SetVertexColor(red, green, blue, alpha)
+    self.vertexColor = { red, green, blue, alpha }
+end
+
+function Frame:SetStatusBarTexture(texture)
+    self.statusBarTexture = texture
+end
+
+function Frame:SetStatusBarColor(red, green, blue)
+    self.barColor = { red, green, blue }
+end
+
+function Frame:SetMinMaxValues(minValue, maxValue)
+    self.minValue, self.maxValue = minValue, maxValue
+end
+
+function Frame:SetValue(value)
+    self.value = value
+end
+
 function Frame:SetFrameLevel(level)
     self.level = level
 end
@@ -143,8 +167,10 @@ function Frame:CreateFontString(_, _, font)
     return fontString
 end
 
-function Frame:CreateTexture()
-    return Frame.new(self.game, "Texture")
+function Frame:CreateTexture(_, layer)
+    local texture = Frame.new(self.game, "Texture")
+    texture.layer = layer
+    return texture
 end
 
 function Frame.new(game, kind, name, parent, template)
@@ -211,6 +237,7 @@ function Stub.install()
     _G.CreateScrollBoxListLinearView = function()
         local view = {}
         function view:SetElementExtent(extent) self.extent = extent end
+        function view:SetElementExtentCalculator(calculator) self.extentCalculator = calculator end
         function view:SetElementInitializer(kind, initializer) self.kind, self.initializer = kind, initializer end
         return view
     end

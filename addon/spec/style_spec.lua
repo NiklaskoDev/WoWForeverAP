@@ -41,12 +41,44 @@ describe("Style", function()
         end
     end)
 
-    it("uses four font objects, the 4/8/12/16/24 spacing scale, 20 px rows and a 420 x 520 window", function()
+    it("uses four font objects, the 4/8/12/16/24 spacing scale, 22 px rows and a 460 x 560 window", function()
         assert.same({ title = "GameFontNormalLarge", header = "GameFontNormal", row = "GameFontHighlight",
                       meta = "GameFontHighlightSmall" }, Style.FONTS)
         assert.same({ xs = 4, sm = 8, md = 12, lg = 16, xl = 24 }, Style.SPACING)
-        assert.equals(20, Style.ROW_HEIGHT)
-        assert.same({ width = 420, height = 520 }, Style.WINDOW)
+        assert.equals(22, Style.ROW_HEIGHT)
+        assert.equals(30, Style.HEADER_HEIGHT)
+        assert.equals(16, Style.ICON_SIZE)
+        assert.same({ width = 460, height = 560 }, Style.WINDOW)
+    end)
+
+    it("colours each zone state's word: gold start, green unlocked, red locked, grey not in the seed", function()
+        assert.equals(Style.COLORS.accent, Style.STATE_TONES.start)
+        assert.equals("7ac25a", Style.STATE_TONES.unlocked.hex)
+        assert.equals("e0685a", Style.STATE_TONES.locked.hex)
+        assert.equals(Style.COLORS.checked, Style.STATE_TONES.unavailable)
+        for state in pairs(ns.Checks.STATE_RANK) do
+            assert.is_table(Style.STATE_TONES[state], state)
+        end
+    end)
+
+    it("takes every icon from the game's own atlases and each profession's icon from its data key", function()
+        assert.same({
+            quest = "QuestNormal", boss = "VignetteKill", area = "Waypoint-MapPin-Untracked",
+            level = "bags-greenarrow", pvp = "questlog-questtypeicon-pvp", zone = "Waypoint-MapPin-Untracked",
+            trap = "questlog-questtypeicon-questfailed",
+        }, Style.ICONS)
+        assert.equals("worldquest-icon-alchemy", Style.professionIcon(171))
+        assert.equals("worldquest-icon-firstaid", Style.professionIcon(129))
+        for skillLineId, profession in pairs(ns.Data.professions) do
+            assert.matches("^worldquest%-icon%-%l+$", Style.professionIcon(skillLineId), profession.key)
+        end
+        assert.is_nil(Style.professionIcon(999999))
+    end)
+
+    it("keeps secondary text and the progress fill dark or light enough to read", function()
+        assert.equals("b0a99f", Style.COLORS.meta.hex)
+        assert.equals("8a6810", Style.COLORS.progress.hex)
+        assert.is_true(Style.COLORS.stripe.a < 0.1) -- a hint of a line, never a box
     end)
 
     it("wraps text in a colour escape", function()

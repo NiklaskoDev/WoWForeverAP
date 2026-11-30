@@ -233,6 +233,14 @@ describe("Names and Notify", function()
             }, ns.Names.itemLines(received, 2, 3))
             assert.equals("Progressive Alchemy (tier 3) (from ?)", ns.Names.itemLines(received, 4, 99)[1])
         end)
+
+        it("gives the item id, name and sender of each entry for the item list", function()
+            local alchemy = itemId(ns.Ids.ItemCat.PROFESSION_TIER, 171)
+            local received = { { id = alchemy, sender = "Anna", loc = 1 }, { id = alchemy, sender = 7, loc = 2 } }
+            assert.same({
+                { id = alchemy, name = "Progressive Alchemy (tier 2)", sender = "?" },
+            }, ns.Names.itemEntries(received, 2, 2))
+        end)
     end)
 
     describe("Notify", function()

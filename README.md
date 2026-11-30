@@ -110,6 +110,13 @@ Client facts (D2):
   defaults); the events `ZONE_CHANGED_NEW_AREA` and `PLAYER_ENTERING_WORLD`. Also unconfirmed: the frame level of
   the map overlay (above the map art, below pins) and that the window may open in combat (it has no protected
   frames).
+- **Window look.** Each texture is used by Blizzard's own 12.1.5 UI, unconfirmed for the Forever client's art:
+  the icon atlases `QuestNormal`, `VignetteKill`, `Waypoint-MapPin-Untracked`, `bags-greenarrow`,
+  `questlog-questtypeicon-pvp`, `questlog-questtypeicon-questfailed` and the profession icons
+  `worldquest-icon-<profession>`; `Options_List_Hover` (row highlight), `Options_HorizontalDivider` (line under a
+  section header) and `Interface\TargetingFrame\UI-StatusBar` (progress bar). A missing atlas leaves an empty
+  space, never an error. Also `ScrollBoxListLinearView:SetElementExtentCalculator` (taller section headers; without
+  it every row is 22 px) and `Region:GetPointByName` (the list's left edge).
 - **Map overlay zone shapes (plans 010, 013).** Checked against the 12.1.5 UI source, unconfirmed for the Forever
   client: `C_Map.GetMapInfoAtPosition(mapID, x, y)` (the zone under a point; the addon samples a 480 x 321 grid
   once per continent and session, about 154,000 calls, and calls it again for the tooltip on every frame the

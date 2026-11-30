@@ -186,17 +186,29 @@ function Names.item(itemId, tier)
     return ns.L.ITEM_UNKNOWN:format(tostring(itemId))
 end
 
---- Chat lines for received items number `first` to `last` (1-based, in received order).
+--- Received items number `first` to `last` (1-based, in received order) as `{ id, name, sender }`.
 --- Walks from the start so every progressive profession item shows the tier it unlocked.
-function Names.itemLines(received, first, last)
-    local lines, seen = {}, {}
+function Names.itemEntries(received, first, last)
+    local entries, seen = {}, {}
     for index = 1, math.min(last, #received) do
         local item = received[index]
         seen[item.id] = (seen[item.id] or 0) + 1
         if index >= first then
-            local sender = type(item.sender) == "string" and item.sender or "?"
-            lines[#lines + 1] = ns.L.ITEM_LINE:format(Names.item(item.id, seen[item.id]), sender)
+            entries[#entries + 1] = {
+                id = item.id,
+                name = Names.item(item.id, seen[item.id]),
+                sender = type(item.sender) == "string" and item.sender or "?",
+            }
         end
+    end
+    return entries
+end
+
+--- Chat lines for received items number `first` to `last`: "Zone: Dun Morogh (from Ben)".
+function Names.itemLines(received, first, last)
+    local lines = {}
+    for index, entry in ipairs(Names.itemEntries(received, first, last)) do
+        lines[index] = ns.L.ITEM_LINE:format(entry.name, entry.sender)
     end
     return lines
 end
