@@ -52,12 +52,14 @@ function Names.isRequested(questId)
     return requested[questId] == true
 end
 
+--- The game's title; else, while the client loads it, the generated English name; else the numbered label.
 function Names.quest(questId)
     local title = C_QuestLog and present(tryCall(C_QuestLog.GetTitleForQuestID, questId))
-    if not title then
-        requestQuestData(questId)
+    if title then
+        return title
     end
-    return title or ns.L.QUEST_FMT:format(questId)
+    requestQuestData(questId)
+    return present(ns.Data.questNames[questId]) or ns.L.QUEST_FMT:format(questId)
 end
 
 --- Boss kill, "Instance: Boss": the client has no localised boss names, so the generated English names stand.
@@ -111,6 +113,16 @@ function Names.pvp(pvpId)
     return row.kind == "hk_total" and ns.L.PVP_HK_CHECK:format(row.param) or row.name
 end
 
+--- Recipe by spell id: the client's spell name, else the generated English name, else the id.
+function Names.recipe(spellId)
+    local name = C_Spell and present(tryCall(C_Spell.GetSpellName, spellId))
+    if name then
+        return name
+    end
+    local recipe = ns.Data.recipes[spellId]
+    return recipe and recipe.name or ns.L.RECIPE_FMT:format(spellId)
+end
+
 local decode = ns.Ids.tryDecode
 
 --- Display name of a location id.
@@ -131,6 +143,10 @@ function Names.location(locationId)
         return ns.L.REPUTATION_CHECK:format(Names.faction(math.floor(native / 10)), Names.standing(native % 10))
     elseif category == ns.Ids.LocCat.PVP then
         return Names.pvp(native)
+    elseif category == ns.Ids.LocCat.RECIPE then
+        local recipe = ns.Data.recipes[native]
+        return recipe and ns.L.RECIPE_CHECK:format(Names.profession(recipe.line), Names.recipe(native))
+            or Names.recipe(native)
     end
     return tostring(locationId)
 end
@@ -145,6 +161,13 @@ local function fillerName(native)
     return filler and filler.name or ns.L.ITEM_UNKNOWN:format(tostring(native))
 end
 
+--- Display name of a trap definition (a row of ns.Data.traps): the locale's name, else the generated English one.
+function Names.trap(definition)
+    local key = "ITEM_TRAP_" .. definition.key:upper()
+    local text = ns.L[key]
+    return text ~= key and text or definition.name
+end
+
 --- Display name of an item id; `tier` is how many progressive items of that profession were received so far.
 function Names.item(itemId, tier)
     local category, native = decode(itemId)
@@ -156,21 +179,36 @@ function Names.item(itemId, tier)
         return fillerName(native)
     elseif category == ns.Ids.ItemCat.CARE_PACKAGE then
         return ns.L.ITEM_CARE_PACKAGE
+    elseif category == ns.Ids.ItemCat.TRAP then
+        local trap = ns.Data.traps[native]
+        return trap and Names.trap(trap) or ns.L.ITEM_UNKNOWN:format(tostring(native))
     end
     return ns.L.ITEM_UNKNOWN:format(tostring(itemId))
 end
 
---- Chat lines for received items number `first` to `last` (1-based, in received order).
+--- Received items number `first` to `last` (1-based, in received order) as `{ id, name, sender }`.
 --- Walks from the start so every progressive profession item shows the tier it unlocked.
-function Names.itemLines(received, first, last)
-    local lines, seen = {}, {}
+function Names.itemEntries(received, first, last)
+    local entries, seen = {}, {}
     for index = 1, math.min(last, #received) do
         local item = received[index]
         seen[item.id] = (seen[item.id] or 0) + 1
         if index >= first then
-            local sender = type(item.sender) == "string" and item.sender or "?"
-            lines[#lines + 1] = ns.L.ITEM_LINE:format(Names.item(item.id, seen[item.id]), sender)
+            entries[#entries + 1] = {
+                id = item.id,
+                name = Names.item(item.id, seen[item.id]),
+                sender = type(item.sender) == "string" and item.sender or "?",
+            }
         end
+    end
+    return entries
+end
+
+--- Chat lines for received items number `first` to `last`: "Zone: Dun Morogh (from Ben)".
+function Names.itemLines(received, first, last)
+    local lines = {}
+    for index, entry in ipairs(Names.itemEntries(received, first, last)) do
+        lines[index] = ns.L.ITEM_LINE:format(entry.name, entry.sender)
     end
     return lines
 end

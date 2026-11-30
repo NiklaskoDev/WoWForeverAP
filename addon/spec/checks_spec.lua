@@ -212,18 +212,19 @@ describe("Checks", function()
             assert.same({
                 levels = { 10 },
                 professions = { [ALCHEMY] = { 25, 50 }, [MINING] = { 25 } },
-                reputations = {}, pvp = {},
+                reputations = {}, pvp = {}, recipes = {},
             }, Checks.openCharacter(current))
         end)
 
         it("skips milestones waiting in the outbox", function()
             local current = slot({}, { locations = { [levelLocation(5)] = true, [levelLocation(6)] = true } })
-            assert.same({ levels = { 6 }, professions = {}, reputations = {}, pvp = {} },
+            assert.same({ levels = { 6 }, professions = {}, reputations = {}, pvp = {}, recipes = {} },
                 Checks.openCharacter(current, { [levelLocation(5)] = true }))
         end)
 
         it("is empty for an empty slot", function()
-            assert.same({ levels = {}, professions = {}, reputations = {}, pvp = {} }, Checks.openCharacter({}))
+            assert.same({ levels = {}, professions = {}, reputations = {}, pvp = {}, recipes = {} },
+                Checks.openCharacter({}))
         end)
 
         it("lists open reputation standings per faction and PvP milestones, ascending", function()
@@ -237,6 +238,41 @@ describe("Checks", function()
             local result = Checks.openCharacter(current, { [repLocation(47, 8)] = true })
             assert.same({ [72] = { 5, 6 } }, result.reputations)
             assert.same({ 2, 11 }, result.pvp)
+        end)
+    end)
+
+    describe("recipe checks", function()
+        local function recipeLocation(spellId) return ns.Ids.locationId(ns.Ids.LocCat.RECIPE, spellId) end
+
+        before_each(function()
+            ns.Data.recipes[2333] = { line = ALCHEMY, name = "Elixir of Lesser Agility", at = 140 }
+            ns.Data.recipes[2329] = { line = ALCHEMY, name = "Elixir of Minor Strength", at = 15 }
+            ns.Data.recipes[2331] = { line = ALCHEMY, name = "Minor Mana Potion", at = 15 }
+            ns.Data.recipes[2657] = { line = MINING, name = "Smelt Copper", at = 25 }
+        end)
+
+        it("lists open recipes per profession by the skill they are learned at, then by spell id", function()
+            local current = slot({}, { locations = {
+                [recipeLocation(2333)] = true, [recipeLocation(2331)] = true, [recipeLocation(2329)] = true,
+                [recipeLocation(2657)] = true,
+            } })
+            local result = Checks.openCharacter(current)
+            assert.same({ [ALCHEMY] = { 2329, 2331, 2333 }, [MINING] = { 2657 } }, result.recipes)
+        end)
+
+        it("leaves out a checked recipe and one waiting in the outbox", function()
+            local current = slot({}, {
+                locations = { [recipeLocation(2333)] = true, [recipeLocation(2331)] = true,
+                    [recipeLocation(2329)] = true },
+                checked = { [recipeLocation(2329)] = true },
+            })
+            local result = Checks.openCharacter(current, { [recipeLocation(2331)] = true })
+            assert.same({ [ALCHEMY] = { 2333 } }, result.recipes)
+        end)
+
+        it("leaves out a recipe the addon data does not list", function()
+            local current = slot({}, { locations = { [recipeLocation(999999)] = true, [recipeLocation(2333)] = true } })
+            assert.same({ [ALCHEMY] = { 2333 } }, Checks.openCharacter(current).recipes)
         end)
     end)
 

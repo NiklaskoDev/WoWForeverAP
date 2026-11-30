@@ -19,6 +19,7 @@ local function refreshLinkedCharacter(character, slotKey, slot)
     ns.DB.prune(ns.db, slotKey, ns.Inbox.checkedSet(slot))
     ns.Notify.newItems(slot, character.seenItemCount or 0)
     character.seenItemCount = #ns.Inbox.items(slot)
+    ns.Traps.refresh(character, slotKey, slot)
     ns.Notify.unsynced(ns.DB.unsyncedCount(ns.db, slotKey, ns.Inbox.checkedSet(slot)))
 end
 

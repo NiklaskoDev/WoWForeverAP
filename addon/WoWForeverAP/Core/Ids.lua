@@ -18,6 +18,7 @@ Ids.LocCat = {
     REPUTATION = 6, -- native: factionID * 10 + standingID (5 friendly ... 8 exalted)
     LEGACY = 7, -- reserved, left out of plan 004 (decision D2)
     PVP = 8, -- native: curated id (pvp.csv)
+    RECIPE = 9, -- native: recipe spellID (plan 017)
 }
 
 Ids.ItemCat = {
@@ -26,6 +27,7 @@ Ids.ItemCat = {
     FILLER = 3, -- native: curated id
     CARE_PACKAGE = 4, -- reserved (plan 002)
     DUNGEON_ACCESS = 5, -- reserved
+    TRAP = 6, -- native: curated id (traps.csv)
 }
 
 local function isCategoryOf(categories, category)

@@ -36,7 +36,7 @@ Rules:
 |---|---|---|
 | `ci.yml` | push to `main`, every PR, called by release | lint, test, build; builds the Docker image if there is a `Dockerfile` |
 | `security.yml` | push to `main`, every PR, weekly | secret scan, dependency review |
-| `release.yml` | push of a `vX.Y.Z[-prN]` tag | re-runs CI, pushes the Docker image to `ghcr.io` if there is a `Dockerfile`, then creates the GitHub release |
+| `release.yml` | push of a `vX.Y.Z[-prN]` tag, or Run workflow (mode release) | re-runs CI, pushes the Docker image to `ghcr.io` if there is a `Dockerfile`, then creates the GitHub release |
 
 A red CI is never bypassed, skipped or "fixed" by weakening a test. Fix the cause or ask.
 
@@ -48,5 +48,5 @@ Only on an explicit instruction from the programmer in the current conversation 
 3. Set the version in the source-of-truth file (see `CLAUDE.md`).
 4. In `CHANGELOG.md` rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD` and add a fresh empty `[Unreleased]` above it. (For `-prN` keep `[Unreleased]` and add nothing; notes are auto-generated.)
 5. Commit `release: vX.Y.Z`. If `main` is protected: on a `release/vX.Y.Z` branch, open a PR, and the release instruction covers merging it once CI is green. Otherwise commit on `main` and push.
-6. Tag the resulting commit on `main`: `git tag -a vX.Y.Z -m "vX.Y.Z"`, push the tag.
+6. Start the release: Actions → Release → Run workflow on `main` with the version and mode `release` (or `gh workflow run release.yml --ref main -f version=X.Y.Z -f mode=release`). Fallback: tag the commit and push the tag.
 7. `release.yml` does the rest. Report the release URL or the failing step. On failure: do not delete or move the tag without asking.

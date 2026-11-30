@@ -242,6 +242,36 @@ return {
 			["native"] = 9999999,
 		},
 		{
+			["category"] = 9,
+			["id"] = 5190000000,
+			["kind"] = "location",
+			["native"] = 0,
+		},
+		{
+			["category"] = 9,
+			["id"] = 5190000001,
+			["kind"] = "location",
+			["native"] = 1,
+		},
+		{
+			["category"] = 9,
+			["id"] = 5190000783,
+			["kind"] = "location",
+			["native"] = 783,
+		},
+		{
+			["category"] = 9,
+			["id"] = 5190001429,
+			["kind"] = "location",
+			["native"] = 1429,
+		},
+		{
+			["category"] = 9,
+			["id"] = 5199999999,
+			["kind"] = "location",
+			["native"] = 9999999,
+		},
+		{
 			["category"] = 1,
 			["id"] = 5110000000,
 			["kind"] = "item",
@@ -388,6 +418,36 @@ return {
 		{
 			["category"] = 5,
 			["id"] = 5159999999,
+			["kind"] = "item",
+			["native"] = 9999999,
+		},
+		{
+			["category"] = 6,
+			["id"] = 5160000000,
+			["kind"] = "item",
+			["native"] = 0,
+		},
+		{
+			["category"] = 6,
+			["id"] = 5160000001,
+			["kind"] = "item",
+			["native"] = 1,
+		},
+		{
+			["category"] = 6,
+			["id"] = 5160000783,
+			["kind"] = "item",
+			["native"] = 783,
+		},
+		{
+			["category"] = 6,
+			["id"] = 5160001429,
+			["kind"] = "item",
+			["native"] = 1429,
+		},
+		{
+			["category"] = 6,
+			["id"] = 5169999999,
 			["kind"] = "item",
 			["native"] = 9999999,
 		},

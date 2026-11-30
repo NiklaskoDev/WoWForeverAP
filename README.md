@@ -2,11 +2,14 @@
 
 An [Archipelago](https://archipelago.gg) multiworld game for World of Warcraft: Forever. Zones and
 profession tiers are shuffled into the item pool; quest turn-ins, character levels and profession
-skill milestones are the checks, plus optional dungeon bosses, map-area discoveries, reputation standings and
-PvP milestones. It doubles as a guided way to level alts and professions.
+skill milestones are the checks, plus optional dungeon bosses, map-area discoveries, reputation standings,
+PvP milestones and learned recipes. It doubles as a guided way to level alts and professions.
 
 Several characters (one account or many players) can link to one slot; their checks are merged by the
 Archipelago server and unlocks apply to every linked character.
+
+Universal Tracker support: the slot data carries every option, so the community tracker shows the checks in
+logic without a YAML (see the setup guide).
 
 This project is not affiliated with, endorsed by or sponsored by Blizzard Entertainment. World of
 Warcraft is a trademark of Blizzard Entertainment, Inc.
@@ -54,7 +57,13 @@ Game data lives in `apworld/wow_forever/data/*.csv`; each file names its sources
   `.config/.wago` AreaTable and UiMapAssignment exports). `reputations.csv`: Classic Faction table (Hoizame).
   `pvp.csv`: battleground map ids and minimum levels from the Classic Map and BattlemasterList tables (Hoizame).
   `encounters.csv` has no rows: no public source lists the encounter ids of the Classic dungeon bosses.
-- Zone level ranges and profession tier limits are commonly published Classic Era values.
+- **Recipe checks (plan 017).** `recipes.csv` and `recipe_sources.csv` are generated from the AllTheThings Forever
+  database (MIT, AllTheThings contributors) at the pinned commit by `tools/import_recipes.py`: the recipe list and
+  skills from `.config/exports/Skill Level Requirements.lua`, the trainer lists from `.config/structures` and
+  `profession db`, the recipe items from the zone and dungeon files, and `.config/.wago` SkillLineAbility,
+  ItemXItemEffect and ItemEffect for the skill lines and the item-to-spell link. The report (`data_capture/recipe_report.txt`)
+  lists everything left out.
+- Zone level ranges (adjusted to ATT's quest levels, plan 021) and profession tier limits start from commonly published Classic Era values.
 
 `addon/WoWForeverAP/Data/Generated.lua` is generated from these CSVs by `tools/gen_addon_data.py`; never edit
 it by hand. The same tool writes the "Item reference" section of the game guide between its generated markers
@@ -101,6 +110,13 @@ Client facts (D2):
   defaults); the events `ZONE_CHANGED_NEW_AREA` and `PLAYER_ENTERING_WORLD`. Also unconfirmed: the frame level of
   the map overlay (above the map art, below pins) and that the window may open in combat (it has no protected
   frames).
+- **Window look.** Each texture is used by Blizzard's own 12.1.5 UI, unconfirmed for the Forever client's art:
+  the icon atlases `QuestNormal`, `VignetteKill`, `Waypoint-MapPin-Untracked`, `bags-greenarrow`,
+  `questlog-questtypeicon-pvp`, `questlog-questtypeicon-questfailed` and the profession icons
+  `worldquest-icon-<profession>`; `Options_List_Hover` (row highlight), `Options_HorizontalDivider` (line under a
+  section header) and `Interface\TargetingFrame\UI-StatusBar` (progress bar). A missing atlas leaves an empty
+  space, never an error. Also `ScrollBoxListLinearView:SetElementExtentCalculator` (taller section headers; without
+  it every row is 22 px) and `Region:GetPointByName` (the list's left edge).
 - **Map overlay zone shapes (plans 010, 013).** Checked against the 12.1.5 UI source, unconfirmed for the Forever
   client: `C_Map.GetMapInfoAtPosition(mapID, x, y)` (the zone under a point; the addon samples a 480 x 321 grid
   once per continent and session, about 154,000 calls, and calls it again for the tooltip on every frame the
@@ -130,6 +146,30 @@ Client facts (D2):
   check, never an error. An event the client does not know is skipped (`C_EventUtils.IsEventValid`). Also
   unconfirmed: that `ENCOUNTER_END` fires for the Classic dungeon bosses of Forever at all, and that the 12.x
   "secret value" restrictions leave its payload readable.
+- **Recipe checks (plan 017).** Checked against the 12.1.5 UI source, unconfirmed for the Forever client: the events
+  `NEW_RECIPE_LEARNED` (recipeID, recipeLevel, baseRecipeID), `LEARNED_SPELL_IN_SKILL_LINE` (spellID,
+  skillLineIndex, isGuildPerkSpell) and `TRADE_SKILL_LIST_UPDATE`; `C_SpellBook.IsSpellKnown(spellID)` for recipe spells;
+  `C_TradeSkillUI.GetRecipeInfo(spellID).learned` without an open trade skill window; `C_Spell.GetSpellName(spellID)` for
+  the display name. A recipe counts when one of the two events fires for it or when a scan (on `SKILL_LINES_CHANGED`
+  and `TRADE_SKILL_LIST_UPDATE`) finds it known although it was not known at link time. If neither event fires and
+  both "known" APIs answer false for trade skill recipes, recipe checks cannot be detected: test this in the live
+  client before enabling `recipe_checks` in a release. Without any answering API only the events count, and a
+  recipe known at link time is then not recognised as old. All calls are guarded and an unknown event is skipped.
+- **Trap items (plan 018).** Checked against the 12.1.5 UI source, unconfirmed for the Forever client: the events
+  `PLAYER_MOUNT_DISPLAY_CHANGED` (read with `IsMounted()`), `UNIT_SPELLCAST_START` (unitTarget, castGUID, spellID; the
+  hearthstone spell id 8690 is the one Blizzard's own tutorial code compares against) and `TAXIMAP_OPENED`, plus
+  `C_Timer.NewTicker` (the 10-second play-time counter) and `GetTime()`. Every one is guarded: an event the client does
+  not know is skipped (`C_EventUtils.IsEventValid`, then `pcall` on registration) and only loses its warning, never the
+  prompt; the `UNIT_SPELLCAST_START` payload can be a restricted ("secret") value in 12.x, so the comparison is
+  wrapped in `pcall`. Not covered by design: hearthstone toys and other teleports home use other spell ids. Traps
+  only read and warn; the addon never dismounts, cancels a cast or closes the flight map. Open points for the live
+  check: that each of the three events fires in Forever, that the 10-second ticker keeps running while the window
+  is closed, and the trap durations (30 and 60 minutes of play) as game design values.
+- **Profession goal and existing character (plan 016).** Checked against the 12.1.5 UI source, unconfirmed for the
+  Forever client: `C_QuestLog.IsQuestFlaggedCompleted(questID)` (the link counts how many quests of the seed the
+  character has already completed; without the API the count is skipped silently). Open point for the live check:
+  that the 12.x "secret value" rules (`SecretArguments = "AllowedWhenUntainted"` in the API documentation) leave
+  the call usable from the addon at link time.
 - **`## AddonCompartmentFunc`** and the `StaticPopup` link prompt (button3 / `OnAlt`) are Mainline features.
 
 Provisional data files:
@@ -137,8 +177,11 @@ Provisional data files:
 - `zones.csv`: ids and names from the Classic UiMap table; level ranges and factions from published Classic
   Era values; Zephra's Isle (2521) from AllTheThings (its 1-12 range is provisional: ATT's quest levels there are
   2-8). Cities, battlegrounds, dungeons and the other new Forever zones (Mount Hyjal 2482, Rivergladss 2548,
-  Shendralas 2652) are not in the data yet. `tools/import_att.py` cross-checks the level ranges against ATT's quest
-  levels in its report (it is a minimum level, so zone maxima are only a lower bound) and changes nothing.
+  Shendralas 2652) are not in the data yet. Plan 021 adjusted 13 ranges with the rule in `tools/import_att.py`
+  (report section 4): quest levels more than 10 outside a zone's range are ignored, the minimum moves to the 10th
+  percentile of ATT's quest levels when more than 2 off (never in a start zone), the maximum is only raised to the
+  90th percentile (a quest level is a minimum level, so zone maxima are only a lower bound); the result stays
+  provisional until checked in the live client.
 - `quests.csv`: generated from the AllTheThings Forever database (about 1,700 quests, 1,000 to 1,100 per faction), which is
   community-maintained and partly unverified for Forever; the ids, levels, prerequisites and the leaving-out rules
   need a check in the live client. `req_level` is ATT's minimum level (the zone's minimum when ATT has none).
@@ -171,6 +214,17 @@ Provisional data files:
 - `profession_materials.csv`: a game-design approximation (which source supplies the main material of each
   crafting profession per skill bracket, and the gathering skill it needs), not game data; tune freely.
 - `misc_items.csv`: our own filler and care package ids; permanent once released.
+- `traps.csv` (plan 018): our own trap ids, names and durations (`ends`, `minutes`); ids are permanent once released, the
+  durations are game-design values to tune.
+- `recipes.csv` / `recipe_sources.csv` (plan 017): generated from ATT's Forever database, which is community-maintained
+  and, for the new Forever professions, partly marked TODO upstream; every recipe, its skill and its trainer, vendor
+  or drop is only as good as ATT's. Kept: 906 recipes with 1,168 source rows (trainer recipes 443, vendor 302,
+  zone drop 142, dungeon drop 44, counted once per kind). Left out and listed in the report: world (random) drops, quests, reputation
+  and currency vendors, holiday and event items, Merchant's Favor recipes, specialisation trainers and the 39 recipes
+  the game teaches by itself (`AcquireMethod`; some are in ATT's trainer lists and may be trainable in Forever: check
+  and add later). Capital-city vendors count as always open and trainers as always reachable (like the profession
+  tier logic); Artisan trainers in Swamp of Sorrows and Feralas are not tied to zone items. Vendor recipes in the new
+  zones outside `zones.csv` (Mount Hyjal, Riverglades, Shendralas) are left out.
 
 The dev capture mode (`/wfap capture on`, then `python tools/import_capture.py <WoW folder>`) logs zones
 and quests in the live client into review CSVs in `data_capture/`; it is the intended way to replace the
@@ -193,7 +247,14 @@ python tools/build.py        # dist/wow_forever.apworld and dist/WoWForeverAP-<v
 
 Python 3.12 is what CI uses; Archipelago supports 3.11 to 3.13.
 
-`quests.csv` is generated, never edited by hand. To update it from AllTheThings: put the new commit hash into
+Releasing: prepare the release commit on `main` as `docs/ai/versioning.md` §Release steps 3 to 5 describe (`VERSION`, the
+changelog section, a merged pull request with green CI). Then open Actions, Release, Run workflow on `main`, enter the
+version without `v` and choose mode `release`: the workflow checks the version, the changelog and that the tag is new,
+tests and builds, then creates the tag and the GitHub release itself. Mode `dry-run` (the default) checks the same
+without publishing, and `bash scripts/release_dry_run.sh` does it locally. Pushing a `vX.Y.Z` tag still works.
+
+`quests.csv`, `recipes.csv` and `recipe_sources.csv` are generated, never edited by hand (the recipe files by
+`python tools/import_recipes.py`, which also takes `--check`). To update quests from AllTheThings: put the new commit hash into
 `tools/att_version.txt`, run `bash scripts/fetch_att.sh` and `python tools/import_att.py`, review the `quests.csv`
 diff and the report, and note the exclusion counts per reason in the pull request. CI does not fetch ATT; a test
 only checks that the CSV header names the pinned commit. ATT is read as data by `tools/att_lua.py`; its Lua is

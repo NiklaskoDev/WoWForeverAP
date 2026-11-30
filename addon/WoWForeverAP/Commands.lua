@@ -45,7 +45,8 @@ local function linkedContext()
     return character, character.slotKey, slot
 end
 
---- Chat lines with the slot's faction, start zone, goal level and professions, from the inbox options.
+--- Chat lines with the slot's faction, start zone, goal level and professions, from the inbox options, plus the
+--- profession goal, the starting level and its zone when the seed has them.
 --- Professions the generated data does not know are listed as primary ones, under their numbered name.
 function Commands.startLines(slot)
     local options = ns.Inbox.options(slot)
@@ -56,13 +57,26 @@ function Commands.startLines(slot)
         list[#list + 1] = ns.Names.profession(skillLineId)
     end
     local none = ns.L.START_NONE
-    return {
+    local lines = {
         ns.L.START_FACTION:format(ns.Names.side(options.faction)),
         ns.L.START_ZONE:format(options.startZone and ns.Names.zone(options.startZone) or "?"),
         ns.L.START_GOAL:format(tonumber(options.goalLevel) or 0),
         ns.L.START_PRIMARY:format(#primary > 0 and table.concat(primary, ", ") or none),
         ns.L.START_SECONDARY:format(#secondary > 0 and table.concat(secondary, ", ") or none),
     }
+    local goalSkill = tonumber(options.goalSkill) or 0
+    if options.goalKind == "professions" then
+        lines[#lines + 1] = ns.L.START_GOAL_PROFESSIONS:format(goalSkill)
+    elseif options.goalKind == "level_and_professions" then
+        lines[#lines + 1] = ns.L.START_GOAL_BOTH:format(tonumber(options.goalLevel) or 0, goalSkill)
+    end
+    if (tonumber(options.startingLevel) or 1) > 1 then
+        lines[#lines + 1] = ns.L.START_LEVEL:format(options.startingLevel)
+    end
+    if (tonumber(options.levelZone) or 0) > 0 then
+        lines[#lines + 1] = ns.L.START_LEVEL_ZONE:format(ns.Names.zone(options.levelZone))
+    end
+    return lines
 end
 
 local handlers = {}
@@ -186,6 +200,17 @@ function handlers.care(argument)
     end
 end
 
+function handlers.traps()
+    local character, slotKey, slot = linkedContext()
+    if not character then
+        ns.Notify.say("NOT_LINKED")
+    elseif not slot then
+        ns.Notify.say("SLOT_MISSING", character.slotKey)
+    else
+        ns.Traps.printActive(ns.db, slotKey)
+    end
+end
+
 function handlers.panel()
     ns.Panel.toggle()
 end
@@ -210,6 +235,7 @@ function handlers.help()
     ns.Notify.say("HELP_HEADER")
     local keys = {
         "HELP_PANEL", "HELP_STATUS", "HELP_START", "HELP_LINK", "HELP_UNLINK", "HELP_ITEMS", "HELP_RULES", "HELP_CARE",
+        "HELP_TRAPS",
         "HELP_OPTIONS", "HELP_CAPTURE",
     }
     for _, key in ipairs(keys) do

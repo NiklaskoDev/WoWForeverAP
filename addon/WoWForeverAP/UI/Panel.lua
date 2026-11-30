@@ -3,8 +3,9 @@
 -- (Panel.rows, Panel.headerLines, Panel.message); the frame code below only displays their result.
 -- Templates and functions (checked against the 12.x UI source): ButtonFrameTemplate, PanelTabButtonTemplate,
 -- WowScrollBoxList, MinimalScrollBar, UIPanelButtonTemplate, CreateScrollBoxListLinearView, ScrollUtil,
--- CreateDataProvider, PanelTemplates_SetNumTabs/SetTab, ButtonFrameTemplate_HidePortrait. A missing template
--- makes /wfap say so in chat instead of raising an error.
+-- CreateDataProvider, PanelTemplates_SetNumTabs/SetTab, ButtonFrameTemplate_HidePortrait, StatusBar,
+-- SetElementExtentCalculator, GetPointByName, and the atlases in Style.ICONS and Style.TEXTURES. A missing template
+-- makes /wfap say so in chat instead of raising an error; a missing atlas only leaves its space empty.
 local _, ns = ...
 
 local Panel = {}
@@ -71,6 +72,12 @@ function Panel.headerLines(snapshot)
     return ns.L.PANEL_SLOT:format(Style.escape(snapshot.slotKey)), table.concat(segments, " - ")
 end
 
+--- Checks the server knows as done, and all checks of the seed, for the progress bar.
+function Panel.progress(snapshot)
+    local counts = ns.Inbox.counts(snapshot.slot)
+    return counts.checked, counts.locations
+end
+
 --- What replaces the list while the character cannot show one: { lines = { text, ... }, linkSlotKey = key or nil }.
 --- `linkSlotKey` is set when exactly one slot exists, so one button can link the character to it.
 function Panel.message(snapshot)
@@ -90,17 +97,22 @@ function Panel.message(snapshot)
     return { lines = lines }
 end
 
--- Rows: { kind = "header" | "row" | "empty", text, indent = bool, color = Style colour, tooltip = { lines } }.
-local function header(text)
-    return { kind = "header", text = text }
-end
-
-local function row(text, extra)
-    local entry = { kind = "row", text = text }
+-- Rows: { kind = "header" | "row" | "empty", text, indent = bool, color = Style colour, tooltip = { lines },
+-- icon = atlas, detail = right-aligned secondary text, stripe = bool (set by Panel.rows) }.
+local function entryOf(kind, text, extra)
+    local entry = { kind = kind, text = text }
     for key, value in pairs(extra or {}) do
         entry[key] = value
     end
     return entry
+end
+
+local function header(text, extra)
+    return entryOf("header", text, extra)
+end
+
+local function row(text, extra)
+    return entryOf("row", text, extra)
 end
 
 local function empty(text)
@@ -120,12 +132,14 @@ local function compactList(values)
     return shown, table.concat(names, ", ")
 end
 
+--- The zone name, and on the right its state word in the state's colour and the open count.
 local function zoneHeader(group)
+    local open = ns.L.CHECKS_OPEN:format(ns.Checks.openCount(group))
     if group.uiMapId == ns.Checks.UNKNOWN_ZONE then
-        return header(ns.L.CHECKS_UNKNOWN_ZONE)
+        return header(ns.L.CHECKS_UNKNOWN_ZONE, { detail = open })
     end
-    local label = ns.L[Style.STATE_LABEL_KEYS[group.state]]
-    return header(ns.L.CHECKS_ZONE_HEADER:format(ns.Names.zone(group.uiMapId), label, ns.Checks.openCount(group)))
+    local label = Style.colorize(ns.L[Style.STATE_LABEL_KEYS[group.state]], Style.STATE_TONES[group.state])
+    return header(Style.escape(ns.Names.zone(group.uiMapId)), { detail = label .. "  " .. open })
 end
 
 --- Display names of the ids, alphabetical, for a compact row.
@@ -141,15 +155,15 @@ end
 local function zoneRows(group)
     local rows = {}
     for _, questId in ipairs(group.quests) do
-        rows[#rows + 1] = row(Style.escape(ns.Names.quest(questId)), { indent = true })
+        rows[#rows + 1] = row(Style.escape(ns.Names.quest(questId)), { indent = true, icon = Style.ICONS.quest })
     end
     for _, encounterId in ipairs(group.bosses) do
-        rows[#rows + 1] = row(Style.escape(ns.Names.boss(encounterId)), { indent = true })
+        rows[#rows + 1] = row(Style.escape(ns.Names.boss(encounterId)), { indent = true, icon = Style.ICONS.boss })
     end
     if #group.areas > 0 then
         local shown, all = compactList(sortedNames(group.areas, ns.Names.area))
         rows[#rows + 1] = row(Style.escape(ns.L.CHECKS_AREAS:format(shown)),
-            { indent = true, tooltip = { Style.escape(all) } })
+            { indent = true, icon = Style.ICONS.area, tooltip = { Style.escape(all) } })
     end
     return rows
 end
@@ -174,23 +188,49 @@ local function reputationRows(reputations)
     return rows
 end
 
+--- Display names of recipe spell ids, keeping their order (by skill, then id).
+local function sortedRecipeNames(spellIds)
+    local names = {}
+    for index, spellId in ipairs(spellIds) do
+        names[index] = ns.Names.recipe(spellId)
+    end
+    return names
+end
+
 local function characterRows(character)
     local rows = {}
     if #character.levels > 0 then
         local shown, all = compactList(character.levels)
-        rows[#rows + 1] = row(ns.L.CHECKS_LEVELS:format(shown), { indent = true, tooltip = { all } })
+        rows[#rows + 1] = row(ns.L.CHECKS_LEVELS:format(shown),
+            { indent = true, icon = Style.ICONS.level, tooltip = { all } })
     end
-    local skillLineIds = {}
-    for skillLineId in pairs(character.professions) do
-        skillLineIds[#skillLineIds + 1] = skillLineId
+    local skillLineIds, listed = {}, {}
+    for _, byLine in ipairs({ character.professions, character.recipes }) do
+        for skillLineId in pairs(byLine) do
+            if not listed[skillLineId] then
+                listed[skillLineId] = true
+                skillLineIds[#skillLineIds + 1] = skillLineId
+            end
+        end
     end
     table.sort(skillLineIds)
     for _, skillLineId in ipairs(skillLineIds) do
-        local shown, all = compactList(character.professions[skillLineId])
         local name = ns.Names.profession(skillLineId)
-        rows[#rows + 1] = row(ns.L.CHECKS_PROFESSION:format(name, shown), {
-            indent = true, tooltip = { ns.L.CHECKS_PROFESSION:format(name, all) },
-        })
+        local icon = Style.professionIcon(skillLineId)
+        local skills = character.professions[skillLineId]
+        if skills then
+            local shown, all = compactList(skills)
+            rows[#rows + 1] = row(ns.L.CHECKS_PROFESSION:format(name, shown), {
+                indent = true, icon = icon, tooltip = { ns.L.CHECKS_PROFESSION:format(name, all) },
+            })
+        end
+        local recipes = character.recipes[skillLineId]
+        if recipes then
+            local shown, all = compactList(sortedRecipeNames(recipes))
+            rows[#rows + 1] = row(Style.escape(ns.L.CHECKS_RECIPES:format(name, shown)), {
+                indent = true, icon = icon, tooltip = { Style.escape(ns.L.CHECKS_RECIPES:format(name, all)) },
+            })
+        end
     end
     for _, entry in ipairs(reputationRows(character.reputations)) do
         rows[#rows + 1] = entry
@@ -198,7 +238,7 @@ local function characterRows(character)
     if #character.pvp > 0 then
         local shown, all = compactList(sortedNames(character.pvp, ns.Names.pvp))
         rows[#rows + 1] = row(Style.escape(ns.L.CHECKS_PVP:format(shown)),
-            { indent = true, tooltip = { Style.escape(all) } })
+            { indent = true, icon = Style.ICONS.pvp, tooltip = { Style.escape(all) } })
     end
     if #rows > 0 then
         table.insert(rows, 1, header(ns.L.CHECKS_CHARACTER_HEADER))
@@ -221,14 +261,33 @@ local function checksRows(snapshot)
     return #rows > 0 and rows or { empty(ns.L.CHECKS_EMPTY) }
 end
 
+--- Icon of a received item: the zone pin, the profession's icon or the trap mark; nil for the others.
+local function itemIcon(itemId)
+    local category, native = ns.Ids.tryDecode(itemId)
+    if category == ns.Ids.ItemCat.ZONE then
+        return Style.ICONS.zone
+    elseif category == ns.Ids.ItemCat.PROFESSION_TIER then
+        return Style.professionIcon(native)
+    elseif category == ns.Ids.ItemCat.TRAP then
+        return Style.ICONS.trap
+    end
+    return nil
+end
+
 local function itemRows(snapshot)
     local received = ns.Inbox.items(snapshot.slot)
     if #received == 0 then
         return { empty(ns.L.ITEMS_EMPTY) }
     end
     local rows = {}
-    for _, line in ipairs(ns.Names.itemLines(received, 1, #received)) do
-        rows[#rows + 1] = row(Style.escape(line)) -- the sender is another player's name
+    for _, entry in ipairs(ns.Names.itemEntries(received, 1, #received)) do
+        local isTrap = ns.Ids.tryDecode(entry.id) == ns.Ids.ItemCat.TRAP
+        rows[#rows + 1] = row(Style.escape(entry.name), {
+            icon = itemIcon(entry.id),
+            color = isTrap and Style.COLORS.trap or nil,
+            detail = Style.escape(ns.L.ITEM_FROM:format(entry.sender)), -- the sender is another player's name
+            tooltip = { Style.escape(ns.L.ITEM_LINE:format(entry.name, entry.sender)) },
+        })
     end
     return rows
 end
@@ -279,16 +338,12 @@ local function hintRows(snapshot)
     return rows
 end
 
-local function ruleRows(snapshot)
-    local rows = { header(ns.L.RULES_HONOR_HEADER) }
-    for _, key in ipairs({ "RULES_HONOR_ZONES", "RULES_HONOR_PROFESSIONS", "RULES_HONOR_LINK" }) do
-        rows[#rows + 1] = row(ns.L[key], { indent = true, tooltip = { ns.L[key] } })
-    end
+local function economyRows(snapshot, rows)
     rows[#rows + 1] = header(ns.L.RULES_ECONOMY_HEADER)
     local lines, economy = ns.Economy.ruleLines(snapshot.slot)
     if not lines then
         rows[#rows + 1] = empty(ns.L.RULES_MISSING)
-        return rows
+        return
     end
     for _, line in ipairs(lines) do
         rows[#rows + 1] = row(line, { indent = true })
@@ -299,21 +354,60 @@ local function ruleRows(snapshot)
     local available = ns.Economy.carePackagesAvailable(snapshot.db, snapshot.slotKey, snapshot.slot)
     local used = ns.DB.carePackagesUsed(snapshot.db, snapshot.slotKey)
     rows[#rows + 1] = row(ns.L.CARE_STATUS:format(available, received, used), { indent = true })
+end
+
+local function trapRows(snapshot, rows)
+    rows[#rows + 1] = header(ns.L.TRAPS_HEADER)
+    local lines = ns.Traps.lines(snapshot.db, snapshot.slotKey)
+    if #lines == 0 then
+        rows[#rows + 1] = empty(ns.L.TRAPS_NONE)
+    end
+    for _, line in ipairs(lines) do
+        rows[#rows + 1] = row(line, { indent = true, icon = Style.ICONS.trap })
+    end
+end
+
+local function ruleRows(snapshot)
+    local rows = { header(ns.L.RULES_HONOR_HEADER) }
+    for _, key in ipairs({ "RULES_HONOR_ZONES", "RULES_HONOR_PROFESSIONS", "RULES_HONOR_LINK" }) do
+        rows[#rows + 1] = row(ns.L[key], { indent = true, tooltip = { ns.L[key] } })
+    end
+    economyRows(snapshot, rows)
+    trapRows(snapshot, rows)
     return rows
 end
 
 local ROW_BUILDERS = { checks = checksRows, items = itemRows, hints = hintRows, rules = ruleRows }
 
+--- Marks every second row after each header, so long sections keep their line.
+local function stripe(rows)
+    local alternate = false
+    for _, entry in ipairs(rows) do
+        if entry.kind == "header" then
+            alternate = false
+        else
+            entry.stripe = alternate
+            alternate = not alternate
+        end
+    end
+    return rows
+end
+
 --- The rows of a tab for a linked snapshot (Panel.state == "linked"). Never empty: an empty tab gives one
 --- "empty" row that names the next step.
 function Panel.rows(tabKey, snapshot)
-    return ROW_BUILDERS[tabKey](snapshot)
+    return stripe(ROW_BUILDERS[tabKey](snapshot))
 end
 
 -- Frame -------------------------------------------------------------------------------------------------------
 
 local frame
 Panel.activeTab = "checks"
+
+-- Vertical layout of the header area, from the top of the window: slot line, meta line, progress bar, list.
+local PROGRESS_TOP = 62
+local INSET_TOP = 84
+local INSET_LEFT = 9 -- ButtonFrameTemplate's inset edge once the portrait is hidden
 
 local function savedPoint()
     local point = ns.db and ns.db.ui and ns.db.ui.panelPoint
@@ -357,23 +451,94 @@ local function hideRowTooltip()
     end
 end
 
+local function applyColorTexture(texture, tone)
+    texture:SetColorTexture(tone.r, tone.g, tone.b, tone.a)
+end
+
+-- The parts of a list row, made once per recycled button: a stripe behind it, a hover highlight, an icon, the
+-- label, a right-aligned detail and, for section headers, a gold line under the title.
+local function buildRowParts(button)
+    button.stripe = button:CreateTexture(nil, "BACKGROUND")
+    button.stripe:SetAllPoints()
+    applyColorTexture(button.stripe, Style.COLORS.stripe)
+    button.highlight = button:CreateTexture(nil, "HIGHLIGHT")
+    button.highlight:SetAllPoints()
+    button.highlight:SetAtlas(Style.TEXTURES.hover)
+    button.highlight:SetAlpha(0.6)
+    button.icon = button:CreateTexture(nil, "ARTWORK")
+    button.icon:SetSize(Style.ICON_SIZE, Style.ICON_SIZE)
+    button.divider = button:CreateTexture(nil, "ARTWORK")
+    button.divider:SetAtlas(Style.TEXTURES.divider)
+    button.divider:SetHeight(2)
+    button.divider:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", Style.SPACING.xs, 2)
+    button.divider:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -Style.SPACING.xs, 2)
+    local accent = Style.COLORS.accent
+    button.divider:SetVertexColor(accent.r, accent.g, accent.b, 0.7)
+    button.label = button:CreateFontString(nil, "OVERLAY", Style.FONTS.row)
+    button.label:SetJustifyH("LEFT")
+    button.label:SetWordWrap(false)
+    button.detail = button:CreateFontString(nil, "OVERLAY", Style.FONTS.meta)
+    button.detail:SetJustifyH("RIGHT")
+    button.detail:SetWordWrap(false)
+    button:SetScript("OnEnter", showRowTooltip)
+    button:SetScript("OnLeave", hideRowTooltip)
+end
+
+--- A header sits low in its taller row, close to the rows it names; other rows are centred.
+local function rowCenterOffset(data)
+    return data.kind == "header" and -Style.SPACING.xs or 0
+end
+
+--- Lays out the icon and returns the label's left edge: every "row" keeps an icon column, so names line up
+--- whether or not the row has an icon.
+local function placeIcon(button, data)
+    local left = data.indent and Style.SPACING.lg or Style.SPACING.xs
+    button.icon:ClearAllPoints()
+    if data.kind ~= "row" then
+        button.icon:Hide()
+        return left
+    end
+    button.icon:SetPoint("LEFT", button, "LEFT", left, 0)
+    if data.icon then
+        button.icon:SetAtlas(data.icon)
+    end
+    button.icon:SetShown(data.icon ~= nil)
+    return left + Style.ICON_SIZE + Style.SPACING.sm
+end
+
 local function initRow(button, data)
     if not button.label then
-        button.label = button:CreateFontString(nil, "OVERLAY", Style.FONTS.row)
-        button.label:SetJustifyH("LEFT")
-        button.label:SetWordWrap(false)
-        button:SetScript("OnEnter", showRowTooltip)
-        button:SetScript("OnLeave", hideRowTooltip)
+        buildRowParts(button)
     end
     button.rowData = data
-    local fontKey = data.kind == "header" and "header" or (data.kind == "empty" and "meta" or "row")
+    local isHeader = data.kind == "header"
+    local fontKey = isHeader and "header" or (data.kind == "empty" and "meta" or "row")
     button.label:SetFontObject(Style.FONTS[fontKey])
-    applyTextColor(button.label, data.color or (data.kind == "header" and Style.COLORS.accent) or Style.COLORS.text)
-    local left = data.indent and Style.SPACING.lg or Style.SPACING.xs
+    applyTextColor(button.label, data.color or (isHeader and Style.COLORS.accent) or Style.COLORS.text)
+    button.stripe:SetShown(data.stripe == true)
+    button.highlight:SetShown(data.kind == "row")
+    button.divider:SetShown(isHeader)
+
+    local yOffset = rowCenterOffset(data)
+    button.detail:ClearAllPoints()
+    button.detail:SetPoint("RIGHT", button, "RIGHT", -Style.SPACING.sm, yOffset)
+    applyTextColor(button.detail, Style.COLORS.meta)
+    button.detail:SetText(data.detail or "")
+    button.detail:SetShown(data.detail ~= nil)
+
     button.label:ClearAllPoints()
-    button.label:SetPoint("LEFT", button, "LEFT", left, 0)
-    button.label:SetPoint("RIGHT", button, "RIGHT", -Style.SPACING.xs, 0)
+    button.label:SetPoint("LEFT", button, "LEFT", placeIcon(button, data), yOffset)
+    if data.detail then
+        button.label:SetPoint("RIGHT", button.detail, "LEFT", -Style.SPACING.sm, 0)
+    else
+        button.label:SetPoint("RIGHT", button, "RIGHT", -Style.SPACING.xs, yOffset)
+    end
     button.label:SetText(data.text)
+end
+
+--- Headers are taller than rows, so each section starts with some air above it.
+function Panel.rowExtent(_, data)
+    return data.kind == "header" and Style.HEADER_HEIGHT or Style.ROW_HEIGHT
 end
 
 local function buildList(parent)
@@ -386,9 +551,37 @@ local function buildList(parent)
     bar:SetPoint("BOTTOMLEFT", list, "BOTTOMRIGHT", Style.SPACING.xs, 0)
     local view = CreateScrollBoxListLinearView()
     view:SetElementExtent(Style.ROW_HEIGHT)
+    if view.SetElementExtentCalculator then
+        view:SetElementExtentCalculator(Panel.rowExtent)
+    end
     view:SetElementInitializer("Button", initRow)
     ScrollUtil.InitScrollBoxListWithScrollBar(list, bar, view)
     return list, bar
+end
+
+--- The bar under the slot line: how many of the seed's checks the server already knows as done.
+local function buildProgress(parent)
+    local bar = CreateFrame("StatusBar", nil, parent)
+    local inset = Style.SPACING.md + Style.SPACING.xs
+    bar:SetPoint("TOPLEFT", parent, "TOPLEFT", inset, -PROGRESS_TOP)
+    bar:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -inset, -PROGRESS_TOP)
+    bar:SetHeight(Style.PROGRESS_HEIGHT)
+    bar:SetStatusBarTexture(Style.TEXTURES.bar)
+    local fill = Style.COLORS.progress
+    bar:SetStatusBarColor(fill.r, fill.g, fill.b)
+    bar.Background = bar:CreateTexture(nil, "BACKGROUND")
+    bar.Background:SetAllPoints()
+    applyColorTexture(bar.Background, Style.COLORS.progressBackground)
+    bar.Text = bar:CreateFontString(nil, "OVERLAY", Style.FONTS.meta)
+    bar.Text:SetPoint("CENTER", bar, "CENTER", 0, 0)
+    return bar
+end
+
+--- Moves the list area down to make room for the progress bar; keeps the template's left edge.
+local function lowerInset(parent)
+    local inset = parent.Inset
+    local point, _, _, offsetX = inset:GetPointByName("TOPLEFT")
+    inset:SetPoint("TOPLEFT", parent, "TOPLEFT", point and offsetX or INSET_LEFT, -INSET_TOP)
 end
 
 local function buildMessage(parent)
@@ -473,6 +666,9 @@ local function buildFrame()
     created.Line2:SetJustifyH("LEFT")
     created.Line2:SetWordWrap(false)
 
+    applyTextColor(created.Line2, Style.COLORS.meta)
+    created.Progress = buildProgress(created)
+    lowerInset(created)
     created.List, created.ScrollBar = buildList(created)
     created.Message, created.LinkButton = buildMessage(created)
     created.TabButtons = buildTabs(created)
@@ -503,6 +699,7 @@ local function showMessage(snapshot)
     frame.Line2:SetText("")
     frame.List:Hide()
     frame.ScrollBar:Hide()
+    frame.Progress:Hide()
     showTabs(false)
     frame.Message:SetText(table.concat(message.lines, "\n"))
     frame.Message:Show()
@@ -514,6 +711,11 @@ local function showRows(snapshot, retainScroll)
     local line1, line2 = Panel.headerLines(snapshot)
     frame.Line1:SetText(line1)
     frame.Line2:SetText(line2)
+    local done, total = Panel.progress(snapshot)
+    frame.Progress:SetMinMaxValues(0, math.max(total, 1))
+    frame.Progress:SetValue(done)
+    frame.Progress.Text:SetText(ns.L.PANEL_PROGRESS:format(done, total))
+    frame.Progress:Show()
     frame.Message:Hide()
     frame.LinkButton:Hide()
     showTabs(true)

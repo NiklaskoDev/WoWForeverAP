@@ -13,10 +13,11 @@ from worlds.wow_forever.locations import LocationKind
 
 GAME = "World of Warcraft Forever"
 ALL_CATEGORIES = {"boss_checks": True, "discovery_checks": True, "reputation_checks": True, "pvp_checks": True}
-# Digest of the default alliance seed 20260101, taken with the code before the option existed (v0.1.0).
+# Digest of the default alliance seed 20260101; first taken with the code before the option existed (v0.1.0),
+# re-pinned in plan 021 because the quest data changed (new seeds draw from a different quest pool).
 DEFAULT_SEED = 20260101
 DEFAULT_SEED_COUNTS = (591, 591)  # locations, items
-DEFAULT_SEED_DIGEST = "834faeaaeddc5695c9733091fc7ed8224fd8804c3f1a886714224b5e59166832"
+DEFAULT_SEED_DIGEST = "165a70604b86280b115656204f1e260c000f2376c5767c2640229d244e332b74"
 
 
 class GoalWorldBase(WorldTestBase):

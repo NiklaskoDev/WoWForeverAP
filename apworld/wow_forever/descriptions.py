@@ -12,6 +12,7 @@ from .data_loader import (
     Instance,
     MiscItem,
     Profession,
+    Trap,
     Zone,
     tier_logic_level,
 )
@@ -19,6 +20,13 @@ from .data_loader import (
 FACTION_LABELS = {"alliance": "Alliance", "horde": "Horde", "both": "both factions"}
 SELF_FOUND = "With the Auction House, trading, mail and shared banks all off"
 SOURCE_WORDS = {"drops": "loot", "vendor": "vendors"}
+# Per trap key: the rule it asks for and the moment the addon warns about breaking it (the addon's wording is in
+# its locale files). A trap key without an entry raises KeyError, like an unknown misc item kind.
+TRAP_RULES = {
+    "grounded": ("no mount", "when you mount"),
+    "hearth_lock": ("no hearthstone", "when you start a hearthstone cast"),
+    "flight_ban": ("no flight paths", "when you open the flight map"),
+}
 
 
 def join_words(words: Sequence[str], last: str = "and") -> str:
@@ -149,9 +157,21 @@ def misc_item_description(data: GameData, item: MiscItem) -> str:
     return texts[item.kind]
 
 
+def trap_description(trap: Trap) -> str:
+    """The honor-system rule of a trap, how long it lasts and what the addon does about it."""
+    rule, warns = TRAP_RULES[trap.key]
+    if trap.ends == "level":
+        duration = f"until your next character level, at most {trap.minutes} minutes of play"
+    else:
+        duration = f"for {trap.minutes} minutes of play"
+    return (f"Trap (honor system): {rule} {duration}. The addon announces it and warns {warns}; it blocks nothing. "
+            "More copies of the same trap add time, up to three copies' worth.")
+
+
 def build_item_descriptions(data: GameData) -> dict[str, str]:
-    """Item name -> description for every zone, profession and misc item (the keys of the world's item table)."""
+    """Item name -> description for every zone, profession, misc item and trap (the keys of the world's item table)."""
     descriptions = {zone.item_name: zone_description(data, zone) for zone in data.zones}
     descriptions.update({p.item_name: profession_description(data, p) for p in data.professions})
     descriptions.update({item.name: misc_item_description(data, item) for item in data.misc_items})
+    descriptions.update({trap.name: trap_description(trap) for trap in data.traps})
     return descriptions

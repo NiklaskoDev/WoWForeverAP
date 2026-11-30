@@ -56,6 +56,22 @@ describe("Locale", function()
         end
     end)
 
+    it("has every trap string in enUS and deDE", function()
+        local keys = { "ITEM_TRAP_GROUNDED", "ITEM_TRAP_HEARTH_LOCK", "ITEM_TRAP_FLIGHT_BAN", "TRAP_RULE_GROUNDED",
+                       "TRAP_RULE_HEARTH_LOCK", "TRAP_RULE_FLIGHT_BAN", "TRAP_ACTIVATED", "TRAP_CAPPED", "TRAP_UNKNOWN",
+                       "TRAP_ENDED", "TRAP_WARNING", "TRAP_ACTIVE_HEADER", "TRAP_LINE_TIMER", "TRAP_LINE_LEVEL",
+                       "TRAPS_NONE", "TRAPS_HEADER", "HELP_TRAPS" }
+        for _, key in ipairs(keys) do
+            assert.is_string(ns.locales.enUS[key], "enUS " .. key)
+            assert.is_string(ns.locales.deDE[key], "deDE " .. key)
+        end
+        for _, trap in pairs(ns.Data.traps) do
+            local key = "ITEM_TRAP_" .. trap.key:upper()
+            assert.equals(trap.name, ns.locales.enUS[key]) -- the English string is the generated name
+            assert.is_string(ns.locales.enUS["TRAP_RULE_" .. trap.key:upper()], trap.key)
+        end
+    end)
+
     it("keeps the same format specifiers in both languages, so :format never fails", function()
         for key, english in pairs(ns.locales.enUS) do
             assert.equals(specifiers(english), specifiers(ns.locales.deDE[key]), key)

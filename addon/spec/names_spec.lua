@@ -45,24 +45,34 @@ describe("Names and Notify", function()
     end)
 
     describe("quests", function()
-        it("uses the quest log title when known, else the numbered label", function()
-            assert.equals("Quest 783", ns.Names.quest(783))
-            _G.C_QuestLog = { GetTitleForQuestID = function(id) return id == 783 and "A Threat Within" or nil end }
+        it("uses the generated English name without the game, and the numbered label for unknown ids", function()
             assert.equals("A Threat Within", ns.Names.quest(783))
-            assert.equals("Quest 5", ns.Names.quest(5))
+            assert.equals("Quest 999999", ns.Names.quest(999999))
         end)
 
-        it("asks the game once per quest to load an unknown title and shows the numbered label meanwhile", function()
+        it("lets the game's localised title win over the generated name", function()
+            _G.C_QuestLog = {
+                GetTitleForQuestID = function(id) return id == 783 and "Eine Bedrohung von innen" or nil end,
+            }
+            assert.equals("Eine Bedrohung von innen", ns.Names.quest(783))
+            assert.equals("Cutting Teeth", ns.Names.quest(788))
+            assert.equals("Quest 999999", ns.Names.quest(999999))
+        end)
+
+        it("asks the game once per quest to load an unknown title and shows the English name meanwhile", function()
             local requests = {}
             _G.C_QuestLog = {
                 GetTitleForQuestID = function() return nil end,
                 RequestLoadQuestByID = function(id) requests[#requests + 1] = id end,
             }
-            assert.equals("Quest 784", ns.Names.quest(784))
-            assert.equals("Quest 784", ns.Names.quest(784))
+            assert.equals("Vanquish the Betrayers", ns.Names.quest(784))
+            assert.equals("Vanquish the Betrayers", ns.Names.quest(784))
             assert.same({ 784 }, requests)
-            assert.equals("Quest 788", ns.Names.quest(788))
+            assert.is_true(ns.Names.isRequested(784))
+            assert.equals("Cutting Teeth", ns.Names.quest(788))
             assert.same({ 784, 788 }, requests)
+            assert.equals("Quest 999999", ns.Names.quest(999999))
+            assert.same({ 784, 788, 999999 }, requests)
         end)
 
         it("does not request a quest whose title is known", function()
@@ -76,13 +86,21 @@ describe("Names and Notify", function()
             assert.is_false(ns.Names.isRequested(783))
         end)
 
-        it("keeps the numbered label without the request API and when the request raises an error", function()
+        it("uses the generated name, not an empty string, when the game answers with an empty title", function()
+            _G.C_QuestLog = { GetTitleForQuestID = function() return "" end }
+            assert.equals("A Threat Within", ns.Names.quest(783))
+        end)
+
+        it("keeps the generated name without the request API and when the request raises an error", function()
             _G.C_QuestLog = { GetTitleForQuestID = function() return nil end }
-            assert.has_no.errors(function() assert.equals("Quest 5", ns.Names.quest(5)) end)
+            assert.has_no.errors(function() assert.equals("Cutting Teeth", ns.Names.quest(788)) end)
+            assert.has_no.errors(function() assert.equals("Quest 999999", ns.Names.quest(999999)) end)
             _G.C_QuestLog.RequestLoadQuestByID = function() error("restricted") end
-            assert.has_no.errors(function() assert.equals("Quest 6", ns.Names.quest(6)) end)
+            assert.has_no.errors(function() assert.equals("A Threat Within", ns.Names.quest(783)) end)
+            assert.has_no.errors(function() assert.equals("Quest 999998", ns.Names.quest(999998)) end)
             _G.C_QuestLog = nil
-            assert.has_no.errors(function() assert.equals("Quest 7", ns.Names.quest(7)) end)
+            assert.has_no.errors(function() assert.equals("Kobold Camp Cleanup", ns.Names.quest(7)) end)
+            assert.has_no.errors(function() assert.equals("Quest 999997", ns.Names.quest(999997)) end)
         end)
 
         it("reports which quests were requested this session", function()
@@ -99,7 +117,7 @@ describe("Names and Notify", function()
 
     describe("locations", function()
         it("names quest, level and profession locations", function()
-            assert.equals("Quest 783", ns.Names.location(locationId(ns.Ids.LocCat.QUEST, 783)))
+            assert.equals("A Threat Within", ns.Names.location(locationId(ns.Ids.LocCat.QUEST, 783)))
             assert.equals("Reach Level 12", ns.Names.location(locationId(ns.Ids.LocCat.LEVEL, 12)))
             local native = ns.Ids.professionSkillNative(171, 75)
             assert.equals("Alchemy 75", ns.Names.location(locationId(ns.Ids.LocCat.PROFESSION_SKILL, native)))
@@ -133,6 +151,32 @@ describe("Names and Notify", function()
             assert.equals("Stormwind: Honored", ns.Names.location(locationId(ns.Ids.LocCat.REPUTATION, 726)))
         end)
 
+        it("names a recipe location by profession and recipe from the generated data", function()
+            ns.Data.recipes[2333] = { line = 171, name = "Elixir of Lesser Agility", at = 140 }
+            assert.equals("Learn Alchemy: Elixir of Lesser Agility",
+                ns.Names.location(locationId(ns.Ids.LocCat.RECIPE, 2333)))
+        end)
+
+        it("names a recipe by the game's spell name first, then the generated name, then the id", function()
+            ns.Data.recipes[2333] = { line = 171, name = "Elixir of Lesser Agility", at = 140 }
+            local recipe = locationId(ns.Ids.LocCat.RECIPE, 2333)
+            _G.C_Spell = { GetSpellName = function() return "Elixier der geringen Beweglichkeit" end }
+            assert.equals("Learn Alchemy: Elixier der geringen Beweglichkeit", ns.Names.location(recipe))
+            _G.C_Spell = { GetSpellName = function() error("restricted") end }
+            assert.equals("Learn Alchemy: Elixir of Lesser Agility", ns.Names.location(recipe))
+            _G.C_Spell = { GetSpellName = function() return "" end }
+            assert.equals("Learn Alchemy: Elixir of Lesser Agility", ns.Names.location(recipe))
+            assert.equals("Recipe 4711", ns.Names.recipe(4711))
+            assert.equals("Recipe 4711", ns.Names.location(locationId(ns.Ids.LocCat.RECIPE, 4711)))
+        end)
+
+        it("localises the recipe check format", function()
+            ns.Data.recipes[2333] = { line = 171, name = "Elixir of Lesser Agility", at = 140 }
+            game.locale = "deDE"
+            assert.equals("Alchemy: Elixir of Lesser Agility lernen",
+                ns.Names.location(locationId(ns.Ids.LocCat.RECIPE, 2333)))
+        end)
+
         it("localises the standings", function()
             game.locale = "deDE"
             assert.equals("Stormwind: Wohlwollend", ns.Names.location(locationId(ns.Ids.LocCat.REPUTATION, 726)))
@@ -153,6 +197,23 @@ describe("Names and Notify", function()
             assert.equals(ns.L.ITEM_UNKNOWN:format("7"), ns.Names.item(7))
         end)
 
+        it("names every trap item, in the client's language, and calls an unknown trap unknown", function()
+            local trap = ns.Ids.ItemCat.TRAP
+            assert.equals("Grounded Trap", ns.Names.item(itemId(trap, 1)))
+            assert.equals("Hearthstone Lock Trap", ns.Names.item(itemId(trap, 2)))
+            assert.equals("Flight Ban Trap", ns.Names.item(itemId(trap, 3)))
+            assert.equals(ns.L.ITEM_UNKNOWN:format("99"), ns.Names.item(itemId(trap, 99)))
+            game.locale = "deDE"
+            assert.equals("Erdungsfalle", ns.Names.item(itemId(trap, 1)))
+            assert.equals("Ruhesteinfalle", ns.Names.item(itemId(trap, 2)))
+            assert.equals("Flugverbotsfalle", ns.Names.item(itemId(trap, 3)))
+        end)
+
+        it("falls back to the generated English trap name when the locale has no string", function()
+            ns.locales.enUS.ITEM_TRAP_GROUNDED = nil
+            assert.equals("Grounded Trap", ns.Names.item(itemId(ns.Ids.ItemCat.TRAP, 1)))
+        end)
+
         it("localises the filler item", function()
             game.locale = "deDE"
             assert.equals("Geschichte eines Reisenden", ns.Names.item(itemId(ns.Ids.ItemCat.FILLER, 1)))
@@ -171,6 +232,14 @@ describe("Names and Notify", function()
                 "Progressive Alchemy (tier 2) (from Cleo)",
             }, ns.Names.itemLines(received, 2, 3))
             assert.equals("Progressive Alchemy (tier 3) (from ?)", ns.Names.itemLines(received, 4, 99)[1])
+        end)
+
+        it("gives the item id, name and sender of each entry for the item list", function()
+            local alchemy = itemId(ns.Ids.ItemCat.PROFESSION_TIER, 171)
+            local received = { { id = alchemy, sender = "Anna", loc = 1 }, { id = alchemy, sender = 7, loc = 2 } }
+            assert.same({
+                { id = alchemy, name = "Progressive Alchemy (tier 2)", sender = "?" },
+            }, ns.Names.itemEntries(received, 2, 2))
         end)
     end)
 

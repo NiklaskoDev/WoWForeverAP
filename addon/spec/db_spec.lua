@@ -111,6 +111,17 @@ describe("DB", function()
         end)
     end)
 
+    describe("profession goal notice", function()
+        it("is remembered once per slot and does not touch the goal or the outbox", function()
+            local db = DB.init(nil)
+            assert.is_true(DB.markProfessionGoalNotified(db, "S1:Wow"))
+            assert.is_false(DB.markProfessionGoalNotified(db, "S1:Wow"))
+            assert.is_true(DB.markProfessionGoalNotified(db, "S2:Other"))
+            assert.is_nil(db.slots["S1:Wow"].goal)
+            assert.same({}, db.slots["S1:Wow"].outbox)
+        end)
+    end)
+
     describe("ui options", function()
         it("fills the defaults on the first run and keeps what the player chose", function()
             local db = DB.init(nil)
@@ -129,6 +140,54 @@ describe("DB", function()
             db = DB.init({ ui = { mapOverlay = "no", zoneWarnings = false } })
             assert.is_true(db.ui.mapOverlay)
             assert.is_false(db.ui.zoneWarnings)
+        end)
+    end)
+
+    describe("trapState", function()
+        before_each(function()
+            ns = Env.new({ "Core/Namespace.lua", "Data/Generated.lua", "Core/DB.lua" })
+            DB = ns.DB
+        end)
+
+        it("creates an empty state for a slot without one", function()
+            local db = DB.init(nil)
+            assert.same({ cursor = 0, active = {} }, DB.trapState(db, "S1:Wow"))
+            assert.equals(db.slots["S1:Wow"].traps, DB.trapState(db, "S1:Wow"))
+        end)
+
+        it("keeps a valid state as it is", function()
+            local db = DB.init(nil)
+            db.slots["S1:Wow"] = { traps = { cursor = 4, active = {
+                grounded = { remaining = 120, levels = 2 }, flight_ban = { remaining = 5.5 } } } }
+            assert.same({ cursor = 4, active = {
+                grounded = { remaining = 120, levels = 2 }, flight_ban = { remaining = 5.5 } } },
+                DB.trapState(db, "S1:Wow"))
+        end)
+
+        it("repairs a state that is not a table, a bad cursor and a bad active table", function()
+            local db = DB.init(nil)
+            db.slots["S1:Wow"] = { traps = "broken" }
+            assert.same({ cursor = 0, active = {} }, DB.trapState(db, "S1:Wow"))
+            for _, bad in ipairs({ -1, 1.5, "3", true }) do
+                db.slots["S1:Wow"].traps = { cursor = bad, active = {} }
+                assert.equals(0, DB.trapState(db, "S1:Wow").cursor)
+            end
+            db.slots["S1:Wow"].traps = { cursor = 2, active = "broken" }
+            assert.same({ cursor = 2, active = {} }, DB.trapState(db, "S1:Wow"))
+        end)
+
+        it("drops unknown traps and entries without time left, and clears a bad level count", function()
+            local db = DB.init(nil)
+            db.slots["S1:Wow"] = { traps = { cursor = 0, active = {
+                unheard_of = { remaining = 60 },
+                grounded = { remaining = 60, levels = "two" },
+                hearth_lock = { remaining = 0 },
+                flight_ban = { remaining = -5 },
+                [7] = { remaining = 60 },
+            } } }
+            assert.same({ grounded = { remaining = 60 } }, DB.trapState(db, "S1:Wow").active)
+            db.slots["S1:Wow"].traps.active = { grounded = { remaining = "soon" }, flight_ban = "x" }
+            assert.same({}, DB.trapState(db, "S1:Wow").active)
         end)
     end)
 

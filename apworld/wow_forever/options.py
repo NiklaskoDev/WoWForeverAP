@@ -1,9 +1,9 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
-from Options import Choice, DefaultOnToggle, OptionSet, PerGameCommonOptions, Range, Toggle
+from Options import Choice, DefaultOnToggle, OptionCounter, OptionSet, PerGameCommonOptions, Range, Toggle
 
-from .data_loader import MAX_GOAL_LEVEL, load_game_data
+from .data_loader import MAX_GOAL_LEVEL, RECIPE_SOURCE_OPTION_KEYS, load_game_data
 
 _DATA = load_game_data()
 RANDOM_START_ZONE = 0  # no ui_map_id is 0, so zone options can use their own id as value
@@ -48,6 +48,64 @@ class GoalLevel(Range):
     range_start = 10
     range_end = MAX_GOAL_LEVEL
     default = MAX_GOAL_LEVEL
+
+
+class Goal(Choice):
+    """What wins the game. level: reach Goal Level. professions: get every goal profession (the selected primary
+    professions) to Goal Profession Skill. level_and_professions: both."""
+    display_name = "Goal"
+    option_level = 0
+    option_professions = 1
+    option_level_and_professions = 2
+    default = 0
+
+
+# Goal kinds as written to the slot data (the Choice keys).
+GOAL_LEVEL = "level"
+GOAL_PROFESSIONS = "professions"
+GOAL_LEVEL_AND_PROFESSIONS = "level_and_professions"
+
+
+def goal_includes_level(goal_kind: str) -> bool:
+    """Whether reaching the goal level is part of the goal; an unknown kind (an older seed) counts as level."""
+    return goal_kind != GOAL_PROFESSIONS
+
+
+def goal_includes_professions(goal_kind: str) -> bool:
+    """Whether the goal professions at the goal skill are part of the goal."""
+    return goal_kind in (GOAL_PROFESSIONS, GOAL_LEVEL_AND_PROFESSIONS)
+
+
+MAX_PROFESSION_SKILL = max(tier.max_skill for tier in _DATA.profession_tiers)
+
+
+class GoalProfessionSkill(Range):
+    """Profession skill every goal profession must reach for a professions goal. It has to fit under the tiers
+    that Goal Level and Content Release allow. Ignored when the goal is level."""
+    display_name = "Goal Profession Skill"
+    range_start = 75
+    range_end = MAX_PROFESSION_SKILL
+    default = range_end
+
+
+class StartingLevel(Range):
+    """Level of the character(s) you link. Level checks up to it are left out and the logic counts it as reached.
+    If it is at or above the start zone's top level, a zone for the next level is unlocked as well. Progress made
+    before linking never counts."""
+    display_name = "Starting Level"
+    range_start = 1
+    range_end = MAX_GOAL_LEVEL - 1
+    default = 1
+
+
+class StartingSkills(OptionCounter):
+    """Profession skill your character already has, e.g. {alchemy: 150}. Skill checks up to it are left out and
+    the profession tiers it needs are given at the start."""
+    display_name = "Starting Skills"
+    valid_keys = frozenset(profession.key for profession in _DATA.professions)
+    min = 0
+    max = MAX_PROFESSION_SKILL
+    default: dict[str, int] = {}
 
 
 class Professions(OptionSet):
@@ -218,12 +276,46 @@ class PvpWeight(Range):
     default = 100
 
 
+class RecipeChecks(Toggle):
+    """Learning a recipe of one of your professions is a check (from a trainer, a vendor or a fixed drop, see
+    Recipe Sources). Only recipes learned after the character was linked count."""
+    display_name = "Recipe Checks"
+
+
+class RecipeWeight(Range):
+    """Percentage of the eligible recipes that are checks (at least one when any are eligible). There can be
+    hundreds of eligible recipes, so only a quarter is included by default."""
+    display_name = "Recipe Weight"
+    range_start = 1
+    range_end = 100
+    default = 25
+
+
+class RecipeSources(OptionSet):
+    """Where a recipe can be learned to count: trainer, vendor, and drop (a fixed drop of a zone creature,
+    treasure or dungeon boss; drops can take hours). World drops, quests and reputation rewards never count."""
+    display_name = "Recipe Sources"
+    valid_keys = frozenset(RECIPE_SOURCE_OPTION_KEYS.values())
+    default = frozenset({"trainer", "vendor"})
+
+
+class TrapPercentage(Range):
+    """Percentage of the filler items (Traveler's Tale) that become traps. A trap is an honor-system prompt in the
+    game, such as no mount until your next level or no hearthstone for 30 minutes of play. The addon only reminds
+    and warns; it never blocks anything. 0 keeps the item pool as before."""
+    display_name = "Trap Percentage"
+    range_start = 0
+    range_end = 100
+    default = 0
+
+
 # Category key (slot data, location selection) -> names of its toggle and weight in WoWForeverOptions.
 CATEGORY_OPTIONS = {
     "boss": ("boss_checks", "boss_weight"),
     "discovery": ("discovery_checks", "discovery_weight"),
     "reputation": ("reputation_checks", "reputation_weight"),
     "pvp": ("pvp_checks", "pvp_weight"),
+    "recipe": ("recipe_checks", "recipe_weight"),  # last: sampling follows this order, so older seeds stay the same
 }
 
 
@@ -233,6 +325,10 @@ class WoWForeverOptions(PerGameCommonOptions):
     start_zone: StartZone
     content_release: ContentRelease
     goal_level: GoalLevel
+    goal: Goal
+    goal_profession_skill: GoalProfessionSkill
+    starting_level: StartingLevel
+    starting_skills: StartingSkills
     professions: Professions
     profession_mode: ProfessionMode
     team_size: TeamSize
@@ -255,6 +351,10 @@ class WoWForeverOptions(PerGameCommonOptions):
     reputation_weight: ReputationWeight
     pvp_checks: PvpChecks
     pvp_weight: PvpWeight
+    recipe_checks: RecipeChecks
+    recipe_weight: RecipeWeight
+    recipe_sources: RecipeSources
+    trap_percentage: TrapPercentage
 
 
 def primary_limit(options: WoWForeverOptions) -> int | None:
@@ -275,3 +375,10 @@ def category_weights(options: WoWForeverOptions) -> dict[str, int]:
     """Weight (percent) of every extra check category that is on; categories that are off are absent."""
     return {key: getattr(options, weight).value for key, (toggle, weight) in CATEGORY_OPTIONS.items()
             if getattr(options, toggle)}
+
+
+def world_option_names() -> tuple[str, ...]:
+    """Names of every option of this world (the common Archipelago options excluded), in field order. Read from the
+    dataclass, so an option added later is included without being listed anywhere."""
+    common = {field.name for field in fields(PerGameCommonOptions)}
+    return tuple(field.name for field in fields(WoWForeverOptions) if field.name not in common)

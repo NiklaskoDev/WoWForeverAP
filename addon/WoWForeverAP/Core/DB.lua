@@ -133,6 +133,53 @@ function DB.setGoal(db, slotKey, guid, now)
     return true
 end
 
+--- Remembers that the slot's profession-goal notice was shown. Returns false when it already was (the notice
+--- comes once per slot; the client, not this flag, decides whether the goal is reached).
+function DB.markProfessionGoalNotified(db, slotKey)
+    local slot = slotTable(db, slotKey)
+    if slot.profGoalNotified then
+        return false
+    end
+    slot.profGoalNotified = true
+    return true
+end
+
+-- True when `key` is the key of a trap in the generated data.
+local function isKnownTrapKey(key)
+    for _, trap in pairs(ns.Data.traps) do
+        if trap.key == key then
+            return true
+        end
+    end
+    return false
+end
+
+--- The slot's trap state `{ cursor, active }`, created or repaired when missing or damaged: `cursor` is how many
+--- inbox items were already scanned for traps, `active[trapKey]` holds `remaining` seconds of play and, for traps
+--- that end at a level, `levels` left. Entries of unknown traps or without time left are dropped.
+function DB.trapState(db, slotKey)
+    local slot = slotTable(db, slotKey)
+    if type(slot.traps) ~= "table" then
+        slot.traps = { cursor = 0, active = {} }
+    end
+    local state = slot.traps
+    if type(state.cursor) ~= "number" or state.cursor < 0 or state.cursor % 1 ~= 0 then
+        state.cursor = 0
+    end
+    if type(state.active) ~= "table" then
+        state.active = {}
+    end
+    for key, entry in pairs(state.active) do
+        if not isKnownTrapKey(key) or type(entry) ~= "table" or type(entry.remaining) ~= "number"
+            or entry.remaining <= 0 then
+            state.active[key] = nil -- clearing a field while traversing is allowed
+        elseif type(entry.levels) ~= "number" or entry.levels <= 0 then
+            entry.levels = nil
+        end
+    end
+    return state
+end
+
 --- Care Packages the slot has used (honor-system counter); 0 when none was recorded.
 function DB.carePackagesUsed(db, slotKey)
     local slot = db.slots[slotKey]

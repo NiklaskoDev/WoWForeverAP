@@ -18,6 +18,7 @@ CATEGORY_IDS = {LocationKind.BOSS: ids.LocCat.BOSS, LocationKind.DISCOVERY: ids.
 ALL_ON = {"boss_checks": True, "discovery_checks": True, "reputation_checks": True, "pvp_checks": True}
 ALL_OFF = {"boss_checks": False, "discovery_checks": False, "reputation_checks": False, "pvp_checks": False}
 ALL_FULL = {"boss": 100, "discovery": 100, "reputation": 100, "pvp": 100}
+RECIPES_OFF = {"recipe": False}  # slot data lists every category, the recipe one too (plan 017)
 
 
 def fixture_files() -> dict[str, str]:
@@ -234,10 +235,11 @@ class WoWWorldBase(WorldTestBase):
 class TestDefaults(WoWWorldBase):
     def test_default_options_turn_only_discovery_on_with_a_weight_of_20(self):
         self.assertEqual(options.category_switches(self.world.options),
-                         {"boss": False, "discovery": True, "reputation": False, "pvp": False})
+                         {"boss": False, "discovery": True, "reputation": False, "pvp": False, **RECIPES_OFF})
         self.assertEqual(options.category_weights(self.world.options), {"discovery": 20})
+        defaults = {"discovery": 20, "recipe": 25}  # every other weight is 100
         for category, (_, weight) in options.CATEGORY_OPTIONS.items():
-            self.assertEqual(getattr(self.world.options, weight).value, 20 if category == "discovery" else 100)
+            self.assertEqual(getattr(self.world.options, weight).value, defaults.get(category, 100))
 
     def test_option_classes_carry_the_defaults(self):
         self.assertFalse(options.BossChecks.default)
@@ -274,14 +276,14 @@ class TestDefaults(WoWWorldBase):
 
     def test_slot_data_carries_the_category_switches_and_no_legacy_key(self):
         self.assertEqual(self.world.fill_slot_data()["categories"],
-                         {"boss": False, "discovery": True, "reputation": False, "pvp": False})
+                         {"boss": False, "discovery": True, "reputation": False, "pvp": False, **RECIPES_OFF})
 
 
 class TestOptions(WoWWorldBase):
     def test_every_category_off_leaves_only_the_old_locations(self):
         self.only()
         self.assertEqual(self.kinds().keys() & EXTRA_KINDS, set())
-        self.assertEqual(self.world.fill_slot_data()["categories"], {key: False for key in ALL_FULL})
+        self.assertEqual(self.world.fill_slot_data()["categories"], {key: False for key in (*ALL_FULL, *RECIPES_OFF)})
 
     def test_each_category_on_alone_adds_only_its_own_locations(self):
         for toggle, kind in (("discovery_checks", LocationKind.DISCOVERY),
@@ -353,7 +355,7 @@ class TestEveryCategoryOn(WoWWorldBase):
         self.assertEqual(found, EXTRA_KINDS - {LocationKind.BOSS})
 
     def test_slot_data_switches_are_all_true(self):
-        self.assertEqual(self.world.fill_slot_data()["categories"], {key: True for key in ALL_FULL})
+        self.assertEqual(self.world.fill_slot_data()["categories"], {**{key: True for key in ALL_FULL}, **RECIPES_OFF})
 
 
 class FixtureWorld(WorldTestBase):

@@ -140,20 +140,70 @@ describe("Panel", function()
             })
             local listed = texts(rows("checks"))
             assert.same({
-                "Elwynn Forest - start zone (2 open)", "Quest 7", "Quest 783",
-                "Dun Morogh - unlocked (1 open)", "Quest 170",
-                "Mulgore - not in your seed (1 open)", "Quest 747",
+                "Elwynn Forest", "Kobold Camp Cleanup", "A Threat Within",
+                "Dun Morogh", "A New Threat",
+                "Mulgore", "The Hunt Begins",
                 "Character", "Levels: 5, 6",
             }, listed)
         end)
 
-        it("shows the state as text and marks headers and indented rows", function()
+        it("shows the state as a coloured word beside the open count and marks headers and indented rows", function()
             link({ locations = { [questLocation(170)] = true } })
             local result = rows("checks")
             assert.equals("header", result[1].kind)
-            assert.equals("Dun Morogh - locked (1 open)", result[1].text)
+            assert.equals("Dun Morogh", result[1].text)
+            assert.equals("|cffe0685alocked|r  1 open", result[1].detail)
             assert.equals("row", result[2].kind)
             assert.is_true(result[2].indent)
+        end)
+
+        it("colours each zone state: gold start zone, green unlocked, grey not in the seed", function()
+            link({
+                items = items({ zoneItem(DUN_MOROGH) }),
+                locations = { [questLocation(7)] = true, [questLocation(170)] = true, [questLocation(747)] = true },
+            })
+            local details = {}
+            for _, entry in ipairs(rows("checks")) do
+                if entry.kind == "header" then
+                    details[#details + 1] = entry.detail
+                end
+            end
+            assert.same({
+                "|cffd4a017start zone|r  1 open", "|cff7ac25aunlocked|r  1 open",
+                "|cff9d9d9dnot in your seed|r  1 open",
+            }, details)
+        end)
+
+        it("gives each kind of check its icon from the game's own atlases", function()
+            ns.Data.bosses[9001] = { name = "Boss A", instance = "Test Mines", zone = 1429 }
+            link({ locations = {
+                [questLocation(7)] = true, [bossLocation(9001)] = true, [areaLocation(18)] = true,
+                [levelLocation(5)] = true, [pvpLocation(1)] = true, [repLocation(72, 6)] = true,
+                [ns.Ids.locationId(ns.Ids.LocCat.PROFESSION_SKILL, ns.Ids.professionSkillNative(129, 25))] = true,
+            } })
+            local icons = {}
+            for _, entry in ipairs(rows("checks")) do
+                icons[#icons + 1] = entry.icon or (entry.kind == "header" and "header" or "none")
+            end
+            assert.same({
+                "header", "QuestNormal", "VignetteKill", "Waypoint-MapPin-Untracked",
+                "header", "bags-greenarrow", "worldquest-icon-firstaid", "none", "questlog-questtypeicon-pvp",
+            }, icons)
+        end)
+
+        it("stripes every second row of a section and starts again after each header", function()
+            link({
+                items = items({ zoneItem(DUN_MOROGH) }),
+                locations = {
+                    [questLocation(783)] = true, [questLocation(7)] = true, [questLocation(15)] = true,
+                    [questLocation(170)] = true,
+                },
+            })
+            local stripes = {}
+            for _, entry in ipairs(rows("checks")) do
+                stripes[#stripes + 1] = entry.kind == "header" and "h" or tostring(entry.stripe)
+            end
+            assert.same({ "h", "false", "true", "false", "h", "false" }, stripes)
         end)
 
         it("uses the quest log's localised title", function()
@@ -168,7 +218,8 @@ describe("Panel", function()
                 checked = { [questLocation(7)] = true },
             })
             db.slots[SLOT] = { outbox = { { kind = "check", id = questLocation(15), char = game.guid, t = 1 } } }
-            assert.same({ "Elwynn Forest - start zone (1 open)", "Quest 18" }, texts(rows("checks")))
+            assert.same({ "Elwynn Forest", "Brotherhood of Thieves" }, texts(rows("checks")))
+            assert.equals("|cffd4a017start zone|r  1 open", rows("checks")[1].detail)
         end)
 
         it("names the next step when nothing is open", function()
@@ -205,10 +256,13 @@ describe("Panel", function()
                 [questLocation(783)] = true, [bossLocation(9001)] = true,
                 [areaLocation(18)] = true, [areaLocation(57)] = true,
             } })
+            local result = rows("checks")
             assert.same({
-                "Elwynn Forest - start zone (3 open)", "Quest 783", "Areas: Crystal Lake, Fargodeep Mine",
-                "Westfall - unlocked (1 open)", "Test Mines: Boss A",
-            }, texts(rows("checks")))
+                "Elwynn Forest", "A Threat Within", "Areas: Crystal Lake, Fargodeep Mine",
+                "Westfall", "Test Mines: Boss A",
+            }, texts(result))
+            assert.matches("3 open$", result[1].detail)
+            assert.matches("1 open$", result[4].detail)
         end)
 
         it("shortens a long area list and gives every name in the tooltip", function()
@@ -220,7 +274,8 @@ describe("Panel", function()
             end
             link({ locations = locations })
             local result = rows("checks")
-            assert.matches("^Elwynn Forest %- start zone %(%d+ open%)$", result[1].text)
+            assert.equals("Elwynn Forest", result[1].text)
+            assert.matches("%d+ open$", result[1].detail)
             assert.matches("^Areas: .+ %(%+%d+ more%)$", result[2].text)
             assert.matches("Crystal Lake", result[2].tooltip[1])
         end)
@@ -243,6 +298,39 @@ describe("Panel", function()
             }, texts(rows("checks")))
         end)
 
+        it("lists open recipes under their profession, by the skill they are learned at", function()
+            local function recipeLocation(spellId) return ns.Ids.locationId(ns.Ids.LocCat.RECIPE, spellId) end
+            ns.Data.recipes[2333] = { line = 171, name = "Elixir of Lesser Agility", at = 140 }
+            ns.Data.recipes[2329] = { line = 171, name = "Elixir of Minor Strength", at = 15 }
+            ns.Data.recipes[2657] = { line = 186, name = "Smelt Copper", at = 25 }
+            link({ locations = {
+                [recipeLocation(2333)] = true, [recipeLocation(2329)] = true, [recipeLocation(2657)] = true,
+                [ns.Ids.locationId(ns.Ids.LocCat.PROFESSION_SKILL, ns.Ids.professionSkillNative(171, 25))] = true,
+            } })
+            assert.same({
+                "Character", "Alchemy: 25", "Alchemy recipes: Elixir of Minor Strength, Elixir of Lesser Agility",
+                "Mining recipes: Smelt Copper",
+            }, texts(rows("checks")))
+        end)
+
+        it("shortens a long recipe list with a tooltip of all of them and escapes the game's spell names", function()
+            ns.Data.recipes = {}
+            local locations = {}
+            for spellId = 1, 12 do
+                ns.Data.recipes[spellId] = { line = 171, name = "Recipe " .. spellId, at = spellId }
+                locations[ns.Ids.locationId(ns.Ids.LocCat.RECIPE, spellId)] = true
+            end
+            link({ locations = locations })
+            local result = rows("checks")
+            assert.equals("Alchemy recipes: Recipe 1, Recipe 2, Recipe 3, Recipe 4, Recipe 5, Recipe 6, Recipe 7, "
+                .. "Recipe 8 (+4 more)", result[2].text)
+            assert.matches("Recipe 12", result[2].tooltip[1])
+            _G.C_Spell = { GetSpellName = function() return "|cffff0000Rot|r" end }
+            ns.Data.recipes = { [5] = { line = 171, name = "x", at = 1 } }
+            link({ locations = { [ns.Ids.locationId(ns.Ids.LocCat.RECIPE, 5)] = true } })
+            assert.equals("Alchemy recipes: ||cffff0000Rot||r", rows("checks")[2].text)
+        end)
+
         it("localises standings and uses the game's faction names", function()
             ns.Locale.setActive("deDE")
             _G.C_Reputation = { GetFactionDataByID = function(id) return { name = "Fraktion" .. id } end }
@@ -253,16 +341,31 @@ describe("Panel", function()
         it("puts quests the data cannot place under a last header", function()
             link({ locations = { [questLocation(999999)] = true } })
             assert.same({ ns.L.CHECKS_UNKNOWN_ZONE, "Quest 999999" }, texts(rows("checks")))
+            assert.equals("1 open", rows("checks")[1].detail)
         end)
     end)
 
     describe("Items tab", function()
-        it("lists the received items in order with their sender", function()
+        it("lists the received items in order, the sender on the right and the full line in the tooltip", function()
             link({ items = items({ zoneItem(DUN_MOROGH), tierItem(171), tierItem(171) }) })
+            local result = rows("items")
             assert.same({
-                "Zone: Dun Morogh (from Ben)", "Progressive Alchemy (tier 1) (from Ben)",
-                "Progressive Alchemy (tier 2) (from Ben)",
-            }, texts(rows("items")))
+                "Zone: Dun Morogh", "Progressive Alchemy (tier 1)", "Progressive Alchemy (tier 2)",
+            }, texts(result))
+            assert.equals("from Ben", result[1].detail)
+            assert.same({ "Zone: Dun Morogh (from Ben)" }, result[1].tooltip)
+        end)
+
+        it("marks zones, professions and traps with an icon and colours traps red", function()
+            local trap = ns.Ids.itemId(ns.Ids.ItemCat.TRAP, 1)
+            link({ items = items({ zoneItem(DUN_MOROGH), tierItem(171), trap, ns.Data.carePackageItemId }) })
+            local result = rows("items")
+            assert.equals("Waypoint-MapPin-Untracked", result[1].icon)
+            assert.equals("worldquest-icon-alchemy", result[2].icon)
+            assert.equals("questlog-questtypeicon-questfailed", result[3].icon)
+            assert.equals(ns.Style.COLORS.trap, result[3].color)
+            assert.is_nil(result[4].icon)
+            assert.is_nil(result[1].color)
         end)
 
         it("names the empty state", function()
@@ -273,7 +376,9 @@ describe("Panel", function()
 
         it("shows a sender name with text escapes as plain text", function()
             link({ items = { { id = zoneItem(DUN_MOROGH), sender = "|TInterface\\Icons\\x:0|tEvil", loc = 1 } } })
-            assert.equals("Zone: Dun Morogh (from ||TInterface\\Icons\\x:0||tEvil)", rows("items")[1].text)
+            assert.equals("Zone: Dun Morogh", rows("items")[1].text)
+            assert.equals("from ||TInterface\\Icons\\x:0||tEvil", rows("items")[1].detail)
+            assert.same({ "Zone: Dun Morogh (from ||TInterface\\Icons\\x:0||tEvil)" }, rows("items")[1].tooltip)
         end)
 
         it("lists many items without limit", function()
@@ -360,7 +465,26 @@ describe("Panel", function()
             link({})
             WoWForeverAP_Inbox.slots[SLOT].options.economy = nil
             local listed = texts(rows("rules"))
-            assert.equals(ns.L.RULES_MISSING, listed[#listed])
+            assert.equals(ns.L.RULES_ECONOMY_HEADER, listed[5])
+            assert.equals(ns.L.RULES_MISSING, listed[6])
+            assert.equals(ns.L.TRAPS_HEADER, listed[7]) -- the trap block still follows
+        end)
+
+        it("lists the running traps after the economy rules, or says there are none", function()
+            link({})
+            local listed = texts(rows("rules"))
+            assert.equals(ns.L.TRAPS_HEADER, listed[#listed - 1])
+            assert.equals(ns.L.TRAPS_NONE, listed[#listed])
+            assert.equals("empty", rows("rules")[#listed].kind)
+            link({ items = items({ ns.Ids.itemId(ns.Ids.ItemCat.TRAP, 1), ns.Ids.itemId(ns.Ids.ItemCat.TRAP, 3) }) })
+            ns.Traps.scan(db, SLOT, WoWForeverAP_Inbox.slots[SLOT])
+            local all = rows("rules")
+            listed = texts(all)
+            assert.equals(ns.L.TRAPS_HEADER, listed[#listed - 2])
+            assert.equals("Flight Ban Trap: 30 min of play left", listed[#listed - 1]) -- sorted by key
+            assert.equals("Grounded Trap: until your next level, at most 60 min of play", listed[#listed])
+            assert.is_true(all[#all].indent)
+            assert.equals("questlog-questtypeicon-questfailed", all[#all].icon)
         end)
 
         it("gives the full rule text in the tooltip", function()
@@ -400,9 +524,9 @@ describe("Panel", function()
         it("shows the checks of a linked character and switches tabs", function()
             link({ items = items({ zoneItem(DUN_MOROGH) }), locations = { [questLocation(7)] = true } })
             ns.Panel.toggle()
-            assert.same({ "Elwynn Forest - start zone (1 open)", "Quest 7" }, texts(shownRows()))
+            assert.same({ "Elwynn Forest", "Kobold Camp Cleanup" }, texts(shownRows()))
             ns.Panel.create().TabButtons[2].scripts.OnClick()
-            assert.same({ "Zone: Dun Morogh (from Ben)" }, texts(shownRows()))
+            assert.same({ "Zone: Dun Morogh" }, texts(shownRows()))
             assert.equals(2, ns.Panel.create().selectedTab)
             ns.Panel.create().TabButtons[4].scripts.OnClick()
             assert.equals(ns.L.RULES_HONOR_HEADER, shownRows()[1].text)
@@ -411,6 +535,38 @@ describe("Panel", function()
             assert.equals("data from 12 min ago", frame.Line2:GetText())
             assert.is_true(frame.List:IsShown())
             assert.is_false(frame.Message:IsShown())
+        end)
+
+        it("shows a progress bar of the checks the server knows as done", function()
+            link({
+                locations = { [questLocation(7)] = true, [questLocation(15)] = true, [questLocation(18)] = true,
+                              [levelLocation(5)] = true },
+                checked = { [questLocation(7)] = true },
+            })
+            assert.same({ 1, 4 }, { ns.Panel.progress(ns.Panel.snapshot()) })
+            ns.Panel.toggle()
+            local bar = ns.Panel.create().Progress
+            assert.is_true(bar:IsShown())
+            assert.same({ 0, 4, 1 }, { bar.minValue, bar.maxValue, bar.value })
+            assert.equals("1 / 4 checks done", bar.Text:GetText())
+            assert.equals(ns.Style.TEXTURES.bar, ns.Panel.create().Progress.statusBarTexture)
+        end)
+
+        it("keeps the bar valid for a seed without checks and hides it while the character is not linked", function()
+            link({})
+            ns.Panel.toggle()
+            local bar = ns.Panel.create().Progress
+            assert.same({ 0, 1, 0 }, { bar.minValue, bar.maxValue, bar.value })
+            assert.equals("0 / 0 checks done", bar.Text:GetText())
+            db.characters[game.guid].slotKey = nil
+            ns.Panel.refresh()
+            assert.is_false(bar:IsShown())
+        end)
+
+        it("moves the list down below the progress bar and keeps the template's left edge", function()
+            link({})
+            local frame = ns.Panel.create()
+            assert.same({ "TOPLEFT", frame, "TOPLEFT", 9, -84 }, frame.Inset.points[#frame.Inset.points])
         end)
 
         it("shows the link explanation and the link button when the character is not linked", function()
@@ -431,7 +587,7 @@ describe("Panel", function()
             local frame = ns.Panel.create()
             frame.LinkButton.scripts.OnClick()
             assert.equals(SLOT, db.characters[game.guid].slotKey)
-            assert.same({ "Elwynn Forest - start zone (1 open)", "Quest 7" }, texts(shownRows()))
+            assert.same({ "Elwynn Forest", "Kobold Camp Cleanup" }, texts(shownRows()))
             assert.is_false(frame.LinkButton:IsShown())
         end)
 
@@ -510,9 +666,9 @@ describe("Panel", function()
                 end
             end
 
-            it("shows the numbered label first, then the title once the game has loaded it", function()
+            it("shows the English name first, then the localised title once the game has loaded it", function()
                 ns.Panel.toggle()
-                assert.equals("Quest 784", shownRows()[2].text)
+                assert.equals("Vanquish the Betrayers", shownRows()[2].text)
                 assert.same({ 784 }, requests)
                 titles[784] = "Lazy Peons"
                 ns.Events.dispatch("QUEST_DATA_LOAD_RESULT", 784, true)
@@ -545,7 +701,7 @@ describe("Panel", function()
                 ns.Events.dispatch("QUEST_DATA_LOAD_RESULT", 784, false)
                 ns.Events.dispatch("QUEST_DATA_LOAD_RESULT", 999, true)
                 assert.same({}, timers)
-                assert.equals("Quest 784", shownRows()[2].text)
+                assert.equals("Vanquish the Betrayers", shownRows()[2].text)
             end)
 
             it("does nothing while the window is closed", function()
@@ -587,9 +743,12 @@ describe("Panel", function()
             ns.Panel.toggle()
         end)
 
-        it("uses one 20 px row height, Blizzard's button element and the four font objects", function()
+        it("uses 22 px rows, taller section headers, Blizzard's button element and the four font objects", function()
             local view = ns.Panel.create().List.view
             assert.equals(ns.Style.ROW_HEIGHT, view.extent)
+            assert.equals(22, view.extentCalculator(1, { kind = "row" }))
+            assert.equals(22, view.extentCalculator(1, { kind = "empty" }))
+            assert.equals(30, view.extentCalculator(1, { kind = "header" }))
             assert.equals("Button", view.kind)
             local fonts = {}
             for _, kind in ipairs({ "header", "row", "empty" }) do
@@ -610,7 +769,8 @@ describe("Panel", function()
 
         it("indents sub rows and shows a tooltip on hover, also for truncated text", function()
             local button = listRow({ kind = "row", text = "Long name", indent = true, tooltip = { "a", "b" } })
-            assert.equals(ns.Style.SPACING.lg, button.label.points[1][4])
+            assert.equals(ns.Style.SPACING.lg, button.icon.points[1][4])
+            assert.equals(ns.Style.SPACING.lg + ns.Style.ICON_SIZE + ns.Style.SPACING.sm, button.label.points[1][4])
             button.scripts.OnEnter(button)
             assert.same({ "a", "b" }, game.tooltip.lines)
             assert.is_true(game.tooltip.shown)
@@ -625,6 +785,50 @@ describe("Panel", function()
             long.label.truncated = true
             long.scripts.OnEnter(long)
             assert.same({ "A very long name" }, game.tooltip.lines)
+        end)
+
+        it("shows an icon from the row's atlas and keeps the icon column for rows without one", function()
+            local quest = listRow({ kind = "row", text = "Q", indent = true, icon = "QuestNormal" })
+            assert.equals("QuestNormal", quest.icon.atlas)
+            assert.is_true(quest.icon:IsShown())
+            local plain = listRow({ kind = "row", text = "R", indent = true })
+            assert.is_false(plain.icon:IsShown())
+            assert.equals(quest.label.points[1][4], plain.label.points[1][4])
+        end)
+
+        it("draws a section header with the gold line under it, no icon and no hover highlight", function()
+            local headerRow = listRow({ kind = "header", text = "Elwynn Forest", detail = "1 open" })
+            assert.is_true(headerRow.divider:IsShown())
+            assert.equals(ns.Style.TEXTURES.divider, headerRow.divider.atlas)
+            assert.is_false(headerRow.icon:IsShown())
+            assert.is_false(headerRow.highlight:IsShown())
+            assert.equals(-ns.Style.SPACING.xs, headerRow.label.points[1][5]) -- sits low, near its rows
+            local plain = listRow({ kind = "row", text = "r" })
+            assert.is_false(plain.divider:IsShown())
+            assert.is_true(plain.highlight:IsShown())
+            assert.equals("HIGHLIGHT", plain.highlight.layer)
+            assert.equals(ns.Style.TEXTURES.hover, plain.highlight.atlas)
+        end)
+
+        it("puts the detail on the right in the meta colour and ends the label before it", function()
+            local button = listRow({ kind = "row", text = "Zone: Dun Morogh", detail = "from Ben" })
+            assert.equals("from Ben", button.detail:GetText())
+            assert.is_true(button.detail:IsShown())
+            local meta = ns.Style.COLORS.meta
+            assert.same({ meta.r, meta.g, meta.b }, button.detail.textColor)
+            assert.equals(button.detail, button.label.points[2][2])
+            local bare = listRow({ kind = "row", text = "x" })
+            assert.is_false(bare.detail:IsShown())
+            assert.equals(bare, bare.label.points[2][2])
+        end)
+
+        it("shows the stripe only on striped rows and reuses a recycled button", function()
+            local button = listRow({ kind = "row", text = "a", stripe = true })
+            assert.is_true(button.stripe:IsShown())
+            assert.equals("BACKGROUND", button.stripe.layer)
+            ns.Panel.create().List.view.initializer(button, { kind = "header", text = "h" })
+            assert.is_false(button.stripe:IsShown())
+            assert.is_true(button.divider:IsShown())
         end)
     end)
 end)

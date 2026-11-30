@@ -25,6 +25,7 @@ Core\Link.lua
 Detect\Quests.lua
 Detect\Level.lua
 Detect\Professions.lua
+Detect\Recipes.lua
 Detect\Encounters.lua
 Detect\Discovery.lua
 Detect\Reputation.lua
@@ -32,6 +33,7 @@ Detect\PvP.lua
 Detect\Capture.lua
 Rules\Economy.lua
 Rules\Warnings.lua
+Rules\Traps.lua
 UI\Panel.lua
 UI\MapShapes.lua
 UI\MapOverlay.lua

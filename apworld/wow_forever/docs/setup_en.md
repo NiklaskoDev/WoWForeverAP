@@ -78,6 +78,21 @@ tinted red and zones outside your seed dark, a locked zone's map shows a "Locked
 when you enter a locked zone, learn a locked profession or train above your unlocked tier. The options turn the
 map tint and the warnings off. Hints show in the window after the client has written them and you `/reload`.
 
+## Tracking with Universal Tracker
+
+[Universal Tracker](https://github.com/FarisTheAncient/Archipelago/releases) (UT) is a community Archipelago client
+that shows which checks are in logic, outside the game. It needs no YAML for this world:
+
+1. Install the UT apworld from its releases page, like any apworld (double-click it, or copy it into the
+   Archipelago `custom_worlds` folder).
+2. Start "Universal Tracker" from the Archipelago launcher and connect to the same server with the same slot name
+   as the game client.
+3. UT rebuilds the slot from the data the server sends and lists the checks that are in logic from the zone and
+   profession items you have received.
+
+It does not know about Care Packages and traps (honor system), and about progress the client has not synced yet:
+use `/reload` and the client first. Old seeds, made before this feature, work as well as their data allows.
+
 ## Client commands
 
 - `/wowpath [folder]` shows or sets the game folder.

@@ -58,17 +58,19 @@ function Tracker.recordForPlayer(locationId)
     return true
 end
 
---- Marks the goal reached for the logged-in character's slot (once per slot).
+--- Marks the level goal reached for the logged-in character's slot (once per slot). With a level-and-professions
+--- goal this is only one half: the client combines it with the profession checks, so the message says so.
 function Tracker.goalForPlayer()
     local guid = ns.ready and UnitGUID("player")
     local inbox = ns.Inbox.current()
-    if not guid or not Tracker.linkedSlot(ns.db, inbox, guid) then
+    if not guid then
         return false
     end
-    local character = ns.db.characters[guid]
-    if not ns.DB.setGoal(ns.db, character.slotKey, guid, time()) then
+    local _, slotKey, slot = Tracker.linkedSlot(ns.db, inbox, guid)
+    if not slot or not ns.DB.setGoal(ns.db, slotKey, guid, time()) then
         return false
     end
-    ns.Notify.say("GOAL_REACHED")
+    local levelOnly = ns.Inbox.options(slot).goalKind ~= "level_and_professions"
+    ns.Notify.say(levelOnly and "GOAL_REACHED" or "GOAL_LEVEL_PART_DONE")
     return true
 end

@@ -23,6 +23,13 @@ Style.COLORS = {
     unavailableBanner = color("141414"), -- background of the "Not in your seed" banner (alpha: BANNER_ALPHA)
     checked = color("9D9D9D"), -- text of something already done
     text = color("FFFFFF"), -- text of an open row (GameFontHighlight's own colour)
+    meta = color("B0A99F"), -- secondary text beside a row: open counts, senders (warm grey, 8:1 on the window)
+    unlocked = color("7AC25A"), -- state word of an unlocked zone
+    lockedText = color("E0685A"), -- state word of a locked zone (lighter than the map fill, so it reads as text)
+    trap = color("E0685A"), -- a trap among the received items
+    progress = color("8A6810"), -- filled part of the progress bar: a dark gold, so white text on it reads (5:1)
+    progressBackground = color("000000", 0.5), -- empty part of the progress bar
+    stripe = color("FFFFFF", 0.035), -- every second row of a section, so long lists keep their line
 }
 
 -- The four sizes in use; every text in the windows picks one of these font objects.
@@ -36,8 +43,45 @@ Style.FONTS = {
 Style.BANNER_ALPHA = 0.85 -- the banner on a zone map is more opaque than the map tint, so its text reads
 
 Style.SPACING = { xs = 4, sm = 8, md = 12, lg = 16, xl = 24 }
-Style.ROW_HEIGHT = 20
-Style.WINDOW = { width = 420, height = 520 }
+Style.ROW_HEIGHT = 22
+Style.HEADER_HEIGHT = 30 -- a section header gets air above it, so sections read as groups
+Style.ICON_SIZE = 16
+Style.PROGRESS_HEIGHT = 14
+Style.WINDOW = { width = 460, height = 560 }
+
+-- Textures the client ships (each is used by Blizzard's own 12.x UI): the progress bar fill, the line under a
+-- section header and the row highlight on hover.
+Style.TEXTURES = {
+    bar = "Interface\\TargetingFrame\\UI-StatusBar",
+    divider = "Options_HorizontalDivider",
+    hover = "Options_List_Hover",
+}
+
+-- One icon set: the game's own map and quest log atlases, so a row reads like the world map legend.
+Style.ICONS = {
+    quest = "QuestNormal",
+    boss = "VignetteKill",
+    area = "Waypoint-MapPin-Untracked",
+    level = "bags-greenarrow",
+    pvp = "questlog-questtypeicon-pvp",
+    zone = "Waypoint-MapPin-Untracked",
+    trap = "questlog-questtypeicon-questfailed",
+}
+
+--- The profession's own icon (Blizzard's WORLD_QUEST_ICONS_BY_PROFESSION atlases), from its data key
+--- ("first_aid" -> "worldquest-icon-firstaid"); nil for a skill line the data does not know.
+function Style.professionIcon(skillLineId)
+    local profession = ns.Data.professions[skillLineId]
+    return profession and ("worldquest-icon-" .. profession.key:gsub("_", "")) or nil
+end
+
+--- Colour of the state word in a zone header: gold start zone, green unlocked, red locked, grey not in the seed.
+Style.STATE_TONES = {
+    start = Style.COLORS.accent,
+    unlocked = Style.COLORS.unlocked,
+    locked = Style.COLORS.lockedText,
+    unavailable = Style.COLORS.checked,
+}
 
 --- Locale keys of the text label every zone state carries, so no state is shown by colour alone.
 Style.STATE_LABEL_KEYS = {

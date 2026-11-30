@@ -4,9 +4,9 @@ The data files in `data/` were prepared with the help of the public sources belo
 
 ## AllTheThings
 
-Quest, zone, area, instance and exploration data derived from the Forever database of
+Quest, zone, area, instance, exploration and recipe data derived from the Forever database of
 [AllTheThings](https://github.com/ATTWoWAddon/AllTheThings) (`quests.csv`, `instances.csv`, `discoveries.csv`,
-`zones.csv`) is used under this licence:
+`zones.csv`, `recipes.csv`, `recipe_sources.csv`) is used under this licence:
 
 ```text
 MIT License

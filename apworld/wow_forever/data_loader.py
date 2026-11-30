@@ -5,6 +5,7 @@ and to mark provisional rows). Every validation failure raises ``DataError`` nam
 """
 import csv
 import pkgutil
+import re
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
@@ -17,10 +18,16 @@ PROFESSION_KINDS = ("primary", "secondary")
 MISC_KIND_CATEGORIES = {"filler": ids.ItemCat.FILLER, "care_package": ids.ItemCat.CARE_PACKAGE}
 MISC_KINDS = tuple(MISC_KIND_CATEGORIES)
 MATERIAL_SOURCES = ("gather", "drops", "vendor")
+TRAP_ENDS = ("level", "timer")
+TRAP_KEY_PATTERN = re.compile(r"[a-z_]+")
+MAX_TRAP_MINUTES = 24 * 60
 LIST_SEPARATOR = ";"
 RESERVED_LOCATION_NAMES = frozenset({"Goal"})
 INSTANCE_KINDS = ("dungeon", "raid")
 PVP_KINDS = ("hk_total", "bg_win")
+RECIPE_SOURCES = ("trainer", "vendor", "drop", "instance_drop")
+# The Recipe Sources option key each source row belongs to (instance drops are drops).
+RECIPE_SOURCE_OPTION_KEYS = {"trainer": "trainer", "vendor": "vendor", "drop": "drop", "instance_drop": "drop"}
 STANDING_NAMES = {5: "Friendly", 6: "Honored", 7: "Revered", 8: "Exalted"}
 REPUTATION_FACTOR = 10  # native id of a reputation location: faction_id * 10 + standing
 MAX_SKILL_VALUE = ids.PROFESSION_SKILL_FACTOR - 1
@@ -37,11 +44,14 @@ DATA_FILES = (
     "material_brackets.csv",
     "profession_materials.csv",
     "misc_items.csv",
+    "traps.csv",
     "instances.csv",
     "encounters.csv",
     "discoveries.csv",
     "reputations.csv",
     "pvp.csv",
+    "recipes.csv",
+    "recipe_sources.csv",
 )
 
 
@@ -51,6 +61,10 @@ def level_location_name(level: int) -> str:
 
 def profession_location_name(profession_name: str, skill: int) -> str:
     return f"{profession_name} {skill}"
+
+
+def recipe_location_name(profession_name: str, recipe_name: str, name_suffix: str = "") -> str:
+    return f"Learn {profession_name}: {recipe_name}" + (f" {name_suffix}" if name_suffix else "")
 
 
 class DataError(ValueError):
@@ -155,6 +169,16 @@ class MiscItem:
 
 
 @dataclass(frozen=True)
+class Trap:
+    native_id: int
+    key: str
+    name: str
+    ends: str  # "level": until the next character level (at most ``minutes``); "timer": ``minutes`` of play
+    minutes: int
+    release: int
+
+
+@dataclass(frozen=True)
 class Instance:
     instance_id: int
     name: str
@@ -218,6 +242,29 @@ class PvpMilestone:
 
 
 @dataclass(frozen=True)
+class Recipe:
+    spell_id: int
+    skill_line_id: int
+    name: str
+    learned_at: int
+    release: int
+    name_suffix: str
+    location_name: str  # AP location name: "Learn <profession>: <recipe>"
+
+
+@dataclass(frozen=True)
+class RecipeSource:
+    """One way to learn a recipe. ``ui_map_id`` 0 is a trainer or a city that is always open; ``instance_id`` is
+    set for ``instance_drop`` only."""
+    spell_id: int
+    source: str
+    ui_map_id: int
+    instance_id: int
+    faction: str
+    release: int
+
+
+@dataclass(frozen=True)
 class GameData:
     releases: tuple[Release, ...]
     zones: tuple[Zone, ...]
@@ -232,6 +279,9 @@ class GameData:
     discoveries: tuple[Discovery, ...] = ()
     reputations: tuple[Reputation, ...] = ()
     pvp_milestones: tuple[PvpMilestone, ...] = ()
+    recipes: tuple[Recipe, ...] = ()
+    recipe_sources: tuple[RecipeSource, ...] = ()
+    traps: tuple[Trap, ...] = ()
     zones_by_id: dict[int, Zone] = field(default_factory=dict)
     quests_by_id: dict[int, Quest] = field(default_factory=dict)
     professions_by_id: dict[int, Profession] = field(default_factory=dict)
@@ -241,6 +291,8 @@ class GameData:
     discoveries_by_id: dict[int, Discovery] = field(default_factory=dict)
     reputations_by_native: dict[int, Reputation] = field(default_factory=dict)
     pvp_by_id: dict[int, PvpMilestone] = field(default_factory=dict)
+    recipes_by_id: dict[int, Recipe] = field(default_factory=dict)
+    recipe_sources_by_spell: dict[int, tuple[RecipeSource, ...]] = field(default_factory=dict)
 
     @property
     def care_package(self) -> MiscItem:
@@ -458,6 +510,26 @@ def _parse_misc_items(text: str, release_ids: set[int]) -> tuple[MiscItem, ...]:
     if len(care_packages) != 1:
         raise DataError(file, None, f"exactly one care_package item is required, found {len(care_packages)}")
     return tuple(items)
+
+
+def _parse_traps(text: str, release_ids: set[int]) -> tuple[Trap, ...]:
+    file = "traps.csv"
+    unique_id, unique_key = _Unique(file, "native_id"), _Unique(file, "key")
+    traps = []
+    for line, row in _read_rows(file, text, ("native_id", "key", "name", "ends", "minutes", "release")):
+        trap = Trap(_int(file, line, row, "native_id"), _text(file, line, row, "key"), _text(file, line, row, "name"),
+                    _choice(file, line, row, "ends", TRAP_ENDS), _int(file, line, row, "minutes"),
+                    _int(file, line, row, "release"))
+        unique_id.add(line, trap.native_id)
+        unique_key.add(line, trap.key)
+        if not TRAP_KEY_PATTERN.fullmatch(trap.key):
+            raise DataError(file, line, f"key must match {TRAP_KEY_PATTERN.pattern}, got '{trap.key}'")
+        if not 1 <= trap.minutes <= MAX_TRAP_MINUTES:
+            raise DataError(file, line, f"minutes must be 1..{MAX_TRAP_MINUTES}, got {trap.minutes}")
+        _require_release(file, line, trap.release, release_ids)
+        _native_in_range(file, line, ids.item_id, ids.ItemCat.TRAP, trap.native_id)
+        traps.append(trap)
+    return tuple(traps)
 
 
 def _parse_profession_materials(text: str, release_ids: set[int], professions: Mapping[int, Profession],
@@ -695,6 +767,66 @@ def _parse_pvp(text: str, release_ids: set[int]) -> tuple[PvpMilestone, ...]:
     return tuple(milestones)
 
 
+def _parse_recipes(text: str, professions: Mapping[int, Profession], release_ids: set[int]) -> tuple[Recipe, ...]:
+    file = "recipes.csv"
+    unique = _Unique(file, "spell_id")
+    recipes = []
+    for line, row in _read_rows(file, text, ("spell_id", "skill_line_id", "name", "learned_at", "release",
+                                             "name_suffix")):
+        spell_id, skill_line_id = _int(file, line, row, "spell_id"), _int(file, line, row, "skill_line_id")
+        learned_at, release = _int(file, line, row, "learned_at"), _int(file, line, row, "release")
+        unique.add(line, spell_id)
+        _require_release(file, line, release, release_ids)
+        _native_in_range(file, line, ids.location_id, ids.LocCat.RECIPE, spell_id)
+        if spell_id < 1:
+            raise DataError(file, line, f"spell_id must be at least 1, got {spell_id}")
+        if skill_line_id not in professions:
+            raise DataError(file, line, f"skill_line_id {skill_line_id} is not in professions.csv")
+        if not 0 <= learned_at <= MAX_SKILL_VALUE:
+            raise DataError(file, line, f"learned_at must be 0..{MAX_SKILL_VALUE}, got {learned_at}")
+        name, suffix = _text(file, line, row, "name"), row["name_suffix"]
+        recipes.append(Recipe(spell_id, skill_line_id, name, learned_at, release, suffix,
+                              recipe_location_name(professions[skill_line_id].name, name, suffix)))
+    return tuple(recipes)
+
+
+def _parse_recipe_sources(text: str, recipes: Mapping[int, Recipe], zones: Mapping[int, Zone],
+                          instances: Mapping[int, Instance], release_ids: set[int]) -> tuple[RecipeSource, ...]:
+    file = "recipe_sources.csv"
+    unique = _Unique(file, "recipe source")
+    sources = []
+    for line, row in _read_rows(file, text, ("spell_id", "source", "ui_map_id", "instance_id", "faction", "release")):
+        source = RecipeSource(
+            _int(file, line, row, "spell_id"), _choice(file, line, row, "source", RECIPE_SOURCES),
+            _int(file, line, row, "ui_map_id"), _int(file, line, row, "instance_id"),
+            _choice(file, line, row, "faction", FACTIONS), _int(file, line, row, "release"))
+        unique.add(line, (source.spell_id, source.source, source.ui_map_id, source.instance_id, source.faction))
+        _require_release(file, line, source.release, release_ids)
+        if source.spell_id not in recipes:
+            raise DataError(file, line, f"unknown recipe spell {source.spell_id}")
+        if source.ui_map_id != 0 and source.ui_map_id not in zones:
+            raise DataError(file, line, f"unknown zone {source.ui_map_id}")
+        if source.source == "instance_drop":
+            if source.instance_id not in instances:
+                raise DataError(file, line, f"an instance_drop needs a known instance_id, got {source.instance_id}")
+            if source.ui_map_id != 0:
+                raise DataError(file, line, "an instance_drop must have ui_map_id 0 (its instance has the zone)")
+        elif source.instance_id != 0:
+            raise DataError(file, line, f"a {source.source} source must have instance_id 0")
+        if source.source == "trainer" and source.ui_map_id != 0:
+            raise DataError(file, line, "a trainer source must have ui_map_id 0")
+        sources.append(source)
+    return tuple(sources)
+
+
+def _check_recipes_have_sources(recipes: Iterable[Recipe], sources: Iterable[RecipeSource]) -> None:
+    have = {source.spell_id for source in sources}
+    for recipe in recipes:
+        if recipe.spell_id not in have:
+            raise DataError("recipes.csv", None, f"recipe {recipe.spell_id} ({recipe.name}) has no row in "
+                                                 "recipe_sources.csv")
+
+
 def _level_and_profession_names(professions: Iterable[Profession],
                                 tiers: Iterable[ProfessionTier]) -> list[tuple[str, str]]:
     """The (file, name) pairs of the level and profession-skill locations, which have no CSV rows of their own."""
@@ -716,11 +848,14 @@ def _check_location_names_unique(data_names: Iterable[tuple[str, str]]) -> None:
 
 
 def _check_item_names_unique(zones: tuple[Zone, ...], professions: tuple[Profession, ...],
-                             misc_items: tuple[MiscItem, ...]) -> None:
+                             misc_items: tuple[MiscItem, ...], traps: tuple[Trap, ...]) -> None:
     seen: set[str] = set()
-    for name in [z.item_name for z in zones] + [p.item_name for p in professions] + [m.name for m in misc_items]:
+    names = ([z.item_name for z in zones] + [p.item_name for p in professions] + [m.name for m in misc_items]
+             + [t.name for t in traps])
+    for name in names:
         if name in seen:
-            raise DataError("zones.csv/professions.csv/misc_items.csv", None, f"duplicate AP item name '{name}'")
+            raise DataError("zones.csv/professions.csv/misc_items.csv/traps.csv", None,
+                            f"duplicate AP item name '{name}'")
         seen.add(name)
 
 
@@ -739,24 +874,34 @@ def parse_game_data(files: Mapping[str, str]) -> GameData:
     materials = _parse_profession_materials(files["profession_materials.csv"], release_ids, professions_by_id,
                                             brackets, tiers)
     misc_items = _parse_misc_items(files["misc_items.csv"], release_ids)
+    traps = _parse_traps(files["traps.csv"], release_ids)
     quests = _build_quests(_parse_raw_quests(files["quests.csv"], zones_by_id, release_ids), zones_by_id)
-    _check_item_names_unique(zones, professions, misc_items)
+    _check_item_names_unique(zones, professions, misc_items, traps)
     instances = _parse_instances(files["instances.csv"], zones_by_id, release_ids)
     instances_by_id = {instance.instance_id: instance for instance in instances}
     encounters = _parse_encounters(files["encounters.csv"], instances_by_id, release_ids)
     discoveries = _parse_discoveries(files["discoveries.csv"], zones_by_id, release_ids)
     reputations = _parse_reputations(files["reputations.csv"], zones_by_id, release_ids)
     pvp_milestones = _parse_pvp(files["pvp.csv"], release_ids)
+    recipes = _parse_recipes(files["recipes.csv"], professions_by_id, release_ids)
+    recipes_by_id = {recipe.spell_id: recipe for recipe in recipes}
+    recipe_sources = _parse_recipe_sources(files["recipe_sources.csv"], recipes_by_id, zones_by_id, instances_by_id,
+                                           release_ids)
+    _check_recipes_have_sources(recipes, recipe_sources)
+    sources_by_spell: dict[int, list[RecipeSource]] = {}
+    for recipe_source in recipe_sources:
+        sources_by_spell.setdefault(recipe_source.spell_id, []).append(recipe_source)
     _check_location_names_unique(
         _level_and_profession_names(professions, tiers)
         + [("quests.csv", quest.location_name) for quest in quests]
         + [("encounters.csv", encounter.location_name) for encounter in encounters]
         + [("discoveries.csv", discovery.location_name) for discovery in discoveries]
         + [("reputations.csv", reputation.location_name) for reputation in reputations]
-        + [("pvp.csv", milestone.location_name) for milestone in pvp_milestones])
+        + [("pvp.csv", milestone.location_name) for milestone in pvp_milestones]
+        + [("recipes.csv", recipe.location_name) for recipe in recipes])
     return GameData(
         releases, zones, quests, professions, tiers, brackets, materials, misc_items,
-        instances, encounters, discoveries, reputations, pvp_milestones,
+        instances, encounters, discoveries, reputations, pvp_milestones, recipes, recipe_sources, traps,
         zones_by_id=zones_by_id,
         quests_by_id={quest.quest_id: quest for quest in quests},
         professions_by_id=professions_by_id,
@@ -766,6 +911,8 @@ def parse_game_data(files: Mapping[str, str]) -> GameData:
         discoveries_by_id={discovery.area_id: discovery for discovery in discoveries},
         reputations_by_native={reputation.native_id: reputation for reputation in reputations},
         pvp_by_id={milestone.pvp_id: milestone for milestone in pvp_milestones},
+        recipes_by_id=recipes_by_id,
+        recipe_sources_by_spell={spell: tuple(rows) for spell, rows in sources_by_spell.items()},
     )
 
 

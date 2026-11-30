@@ -73,6 +73,34 @@ describe("Commands", function()
             }, lines)
         end)
 
+        it("adds the profession goal and the starting level only when the seed has them", function()
+            local base = { faction = "alliance", startZone = 1429, goalLevel = 30, professions = { 171 } }
+            assert.equals(5, #ns.Commands.startLines(slotWith(base)))
+            base.goalKind, base.goalSkill, base.startingLevel = "level", 300, 1
+            assert.equals(5, #ns.Commands.startLines(slotWith(base)))
+            base.goalKind = "professions"
+            assert.equals(ns.L.START_GOAL_PROFESSIONS:format(300), ns.Commands.startLines(slotWith(base))[6])
+            base.goalKind = "level_and_professions"
+            assert.equals(ns.L.START_GOAL_BOTH:format(30, 300), ns.Commands.startLines(slotWith(base))[6])
+            base.startingLevel = 20
+            local lines = ns.Commands.startLines(slotWith(base))
+            assert.equals(7, #lines)
+            assert.equals(ns.L.START_LEVEL:format(20), lines[7])
+        end)
+
+        it("adds the zone for the starting level after the starting level, only when there is one", function()
+            local base = { faction = "alliance", startZone = 1429, goalLevel = 60, professions = { 171 },
+                           startingLevel = 20, levelZone = 0 }
+            assert.equals(6, #ns.Commands.startLines(slotWith(base)))
+            base.levelZone = 1433
+            local lines = ns.Commands.startLines(slotWith(base))
+            assert.equals(7, #lines)
+            assert.equals(ns.L.START_LEVEL:format(20), lines[6])
+            assert.equals(ns.L.START_LEVEL_ZONE:format("Redridge Mountains"), lines[7])
+            base.levelZone = nil
+            assert.equals(6, #ns.Commands.startLines(slotWith(base)))
+        end)
+
         it("lists secondary professions apart and uses the localised names", function()
             _G.C_Map = { GetMapInfo = function() return { name = "Wald von Elwynn" } end }
             local lines = ns.Commands.startLines(slotWith({
@@ -95,9 +123,9 @@ describe("Commands", function()
             ns.Commands.run("frobnicate")
             ns.Commands.run("help")
             assert.equals(ns.L.HELP_HEADER, chat()[1])
-            assert.equals(ns.L.HELP_HEADER, chat()[12]) -- the header plus ten command lines come first
+            assert.equals(ns.L.HELP_HEADER, chat()[13]) -- the header plus eleven command lines come first
             local expected = { "HELP_PANEL", "HELP_STATUS", "HELP_START", "HELP_LINK", "HELP_UNLINK", "HELP_ITEMS",
-                               "HELP_RULES", "HELP_CARE", "HELP_OPTIONS", "HELP_CAPTURE" }
+                               "HELP_RULES", "HELP_CARE", "HELP_TRAPS", "HELP_OPTIONS", "HELP_CAPTURE" }
             for index, key in ipairs(expected) do
                 assert.equals(ns.L[key], chat()[index + 1], key)
             end
@@ -194,6 +222,27 @@ describe("Commands", function()
             game.chat = {}
             db.characters[game.guid].slotKey = "S9:Gone"
             ns.Commands.run("start")
+            assert.same({ ns.L.SLOT_MISSING:format("S9:Gone") }, chat())
+        end)
+
+        it("traps lists the running traps, or says there are none", function()
+            _G.WoWForeverAP_Inbox = Env.inbox({ items = {
+                { id = ns.Ids.itemId(ns.Ids.ItemCat.TRAP, 2), sender = "Ben", loc = 1 } } })
+            db.characters[game.guid].slotKey = "S1:Wow"
+            ns.Commands.run("traps")
+            assert.same({ ns.L.TRAPS_NONE }, chat())
+            game.chat = {}
+            ns.Traps.scan(db, "S1:Wow", WoWForeverAP_Inbox.slots["S1:Wow"])
+            ns.Commands.run("traps")
+            assert.same({ ns.L.TRAP_ACTIVE_HEADER, "Hearthstone Lock Trap: 30 min of play left" }, chat())
+        end)
+
+        it("traps asks to link, and reports a missing slot", function()
+            ns.Commands.run("traps")
+            assert.same({ ns.L.NOT_LINKED }, chat())
+            game.chat = {}
+            db.characters[game.guid].slotKey = "S9:Gone"
+            ns.Commands.run("traps")
             assert.same({ ns.L.SLOT_MISSING:format("S9:Gone") }, chat())
         end)
 
