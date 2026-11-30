@@ -4,6 +4,8 @@ Versions follow `{major}.{minor}.{hotfix}[-prN]` — see `docs/ai/versioning.md`
 Sections per version: Added, Changed, Fixed, Removed, Security.
 
 ## [Unreleased]
+
+## [0.4.0] - 2026-11-30
 ### Added
 - Release workflow can be started from the Actions tab with a version: it checks VERSION and the changelog, then creates the tag and the GitHub release itself.
 - Profession goal (plan 016): the new `goal` option chooses what wins: reaching `goal_level` (default), getting every goal profession (the selected primaries) to `goal_profession_skill`, or both. The goal skill always gets a check, the client decides a profession goal from the server's checked locations, and the addon shows a notice. Default options keep today's seeds identical.
