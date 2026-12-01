@@ -165,6 +165,24 @@ Client facts (D2):
   only read and warn; the addon never dismounts, cancels a cast or closes the flight map. Open points for the live
   check: that each of the three events fires in Forever, that the 10-second ticker keeps running while the window
   is closed, and the trap durations (30 and 60 minutes of play) as game design values.
+- **Objective tracker block (plan 025).** Checked against the 12.1.5 UI source, unconfirmed for the Forever client:
+  - the global `ObjectiveTrackerFrame` with `.Header`, `.NineSlice`, `:IsCollapsed()` and `:SetCollapsed` (hooked with
+    `hooksecurefunc`), `HookScript("OnShow"/"OnHide")`, and that `Blizzard_ObjectiveTracker` is loaded by
+    `PLAYER_ENTERING_WORLD` (otherwise its `ADDON_LOADED` builds the block);
+  - the templates `ObjectiveTrackerModuleHeaderTemplate` and `ScenarioProgressBarTemplate`;
+  - the font objects `ObjectiveTrackerHeaderFont`, `ObjectiveTrackerLineFont`, `GameFontNormalMed2`,
+    `GameFontHighlightHuge`, `GameFontHighlightSmall2`;
+  - the atlases `ChallengeMode-TimerBG`, `ChallengeMode-TimerBG-Back`, `challengemode-timer`,
+    `ChallengeMode-TimerFill`, `ChallengeMode-AffixRing-Sm`, `ui-questtracker-tracker-check`,
+    `ui-questtracker-objective-nub`.
+
+  A missing template or tracker means no block, never an error. The block never writes to Blizzard's tracker; it only
+  reads it and hooks it with the official hook functions, so it cannot taint quest item buttons. Open points for the
+  live check:
+  - with `/console taintLog 1`, use a quest item from the tracker in combat with the block shown and confirm no
+    "blocked" message;
+  - placement under a long tracker, near the bottom of the screen;
+  - collapse and expand, Edit Mode move and text size.
 - **Profession goal and existing character (plan 016).** Checked against the 12.1.5 UI source, unconfirmed for the
   Forever client: `C_QuestLog.IsQuestFlaggedCompleted(questID)` (the link counts how many quests of the seed the
   character has already completed; without the API the count is skipped silently). Open point for the live check:

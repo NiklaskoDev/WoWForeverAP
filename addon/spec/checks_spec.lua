@@ -265,6 +265,51 @@ describe("Checks", function()
         end)
     end)
 
+    describe("categoryCounts", function()
+        it("counts done (checked or pending) and total per category, only for categories in the seed", function()
+            local current = slot({}, {
+                locations = {
+                    [questLocation(1)] = true, [questLocation(2)] = true, [questLocation(3)] = true,
+                    [levelLocation(5)] = true, [levelLocation(6)] = true,
+                },
+                checked = { [questLocation(1)] = true },
+            })
+            local counts = Checks.categoryCounts(current, { [questLocation(2)] = true })
+            local LocCat = ns.Ids.LocCat
+            assert.same({
+                [LocCat.QUEST] = { done = 2, total = 3 },
+                [LocCat.LEVEL] = { done = 0, total = 2 },
+            }, counts)
+        end)
+
+        it("counts only server-checked locations when pending is nil", function()
+            local current = slot({}, {
+                locations = { [questLocation(1)] = true, [questLocation(2)] = true },
+                checked = { [questLocation(1)] = true },
+            })
+            assert.same({ [ns.Ids.LocCat.QUEST] = { done = 1, total = 2 } }, Checks.categoryCounts(current))
+        end)
+
+        it("does not count a location that is both checked and pending twice", function()
+            local current = slot({}, {
+                locations = { [questLocation(1)] = true },
+                checked = { [questLocation(1)] = true },
+            })
+            assert.same({ [ns.Ids.LocCat.QUEST] = { done = 1, total = 1 } },
+                Checks.categoryCounts(current, { [questLocation(1)] = true }))
+        end)
+
+        it("is empty when the slot has no locations", function()
+            assert.same({}, Checks.categoryCounts({}))
+            assert.same({}, Checks.categoryCounts({ locations = "broken" }))
+        end)
+
+        it("ignores an id that does not decode", function()
+            local current = slot({}, { locations = { [questLocation(1)] = true, [5] = true, ["x"] = true } })
+            assert.same({ [ns.Ids.LocCat.QUEST] = { done = 0, total = 1 } }, Checks.categoryCounts(current))
+        end)
+    end)
+
     describe("recipe checks", function()
         local function recipeLocation(spellId) return ns.Ids.locationId(ns.Ids.LocCat.RECIPE, spellId) end
 

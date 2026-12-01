@@ -30,6 +30,9 @@ Style.COLORS = {
     progress = color("8A6810"), -- filled part of the progress bar: a dark gold, so white text on it reads (5:1)
     progressBackground = color("000000", 0.5), -- empty part of the progress bar
     stripe = color("FFFFFF", 0.035), -- every second row of a section, so long lists keep their line
+    -- Lines of the objective tracker block, as Blizzard colours its own (OBJECTIVE_TRACKER_COLOR Normal / Complete).
+    trackerOpen = color("CCCCCC"),
+    trackerDone = color("999999"),
 }
 
 -- The four sizes in use; every text in the windows picks one of these font objects.
@@ -66,6 +69,8 @@ Style.ICONS = {
     pvp = "questlog-questtypeicon-pvp",
     zone = "Waypoint-MapPin-Untracked",
     trap = "questlog-questtypeicon-questfailed",
+    checkDone = "ui-questtracker-tracker-check", -- line icons of Blizzard's objective tracker
+    checkOpen = "ui-questtracker-objective-nub",
 }
 
 --- The profession's own icon (Blizzard's WORLD_QUEST_ICONS_BY_PROFESSION atlases), from its data key

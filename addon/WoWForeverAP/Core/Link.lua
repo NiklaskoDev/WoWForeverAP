@@ -150,6 +150,9 @@ function Link.linkPlayer(slotKey)
             ns.Notify.say("LINK_QUESTS_DONE", done)
         end
     end
+    if ns.TrackerBlock then
+        ns.TrackerBlock.refresh()
+    end
     return true
 end
 

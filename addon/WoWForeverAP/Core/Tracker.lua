@@ -55,6 +55,9 @@ function Tracker.recordForPlayer(locationId)
     ns.Notify.say("CHECK_RECORDED", ns.Names.location(locationId))
     local _, slotKey, slot = Tracker.linkedSlot(ns.db, inbox, guid)
     ns.Notify.unsynced(ns.DB.unsyncedCount(ns.db, slotKey, ns.Inbox.checkedSet(slot)))
+    if ns.TrackerBlock then
+        ns.TrackerBlock.refresh() -- the line ticks now, although the inbox only changes on /reload
+    end
     return true
 end
 

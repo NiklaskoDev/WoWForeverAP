@@ -242,6 +242,9 @@ local function announceEnded(ended)
     end
     if #ended > 0 then
         ns.Panel.refresh()
+        if ns.TrackerBlock then
+            ns.TrackerBlock.refresh()
+        end
     end
 end
 

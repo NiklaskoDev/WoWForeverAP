@@ -152,6 +152,9 @@ function handlers.unlink()
     local guid = player()
     if guid and ns.Link.unlink(ns.db, guid) then
         ns.Notify.say("UNLINK_OK")
+        if ns.TrackerBlock then
+            ns.TrackerBlock.refresh()
+        end
     else
         ns.Notify.say("NOT_LINKED")
     end

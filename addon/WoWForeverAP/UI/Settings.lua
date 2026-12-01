@@ -11,6 +11,7 @@ ns.UISettings = UISettings -- not named Settings: that is the game's own table
 UISettings.OPTIONS = {
     { key = "mapOverlay", label = "OPT_MAP_OVERLAY", tooltip = "OPT_MAP_OVERLAY_TIP" },
     { key = "zoneWarnings", label = "OPT_WARNINGS", tooltip = "OPT_WARNINGS_TIP" },
+    { key = "trackerBlock", label = "OPT_TRACKER_BLOCK", tooltip = "OPT_TRACKER_BLOCK_TIP" },
 }
 
 local category
@@ -29,6 +30,8 @@ function UISettings.set(key, value)
     ns.db.ui[key] = value
     if key == "mapOverlay" and ns.MapOverlay then
         ns.MapOverlay.refresh()
+    elseif key == "trackerBlock" and ns.TrackerBlock then
+        ns.TrackerBlock.refresh()
     end
 end
 

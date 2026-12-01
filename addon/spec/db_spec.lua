@@ -125,7 +125,8 @@ describe("DB", function()
     describe("ui options", function()
         it("fills the defaults on the first run and keeps what the player chose", function()
             local db = DB.init(nil)
-            assert.same({ mapOverlay = true, zoneWarnings = true }, db.ui)
+            assert.same({ mapOverlay = true, zoneWarnings = true, trackerBlock = true, trackerBlockCollapsed = false },
+                db.ui)
             db.ui.mapOverlay = false
             db.ui.panelPoint = { "CENTER", "CENTER", 10, 20 }
             DB.init(db)
@@ -136,10 +137,14 @@ describe("DB", function()
 
         it("repairs a damaged ui table and non-boolean options", function()
             local db = DB.init({ ui = "broken" })
-            assert.same({ mapOverlay = true, zoneWarnings = true }, db.ui)
-            db = DB.init({ ui = { mapOverlay = "no", zoneWarnings = false } })
+            assert.same({ mapOverlay = true, zoneWarnings = true, trackerBlock = true, trackerBlockCollapsed = false },
+                db.ui)
+            db = DB.init({ ui = { mapOverlay = "no", zoneWarnings = false, trackerBlock = "yes",
+                                  trackerBlockCollapsed = 1 } })
             assert.is_true(db.ui.mapOverlay)
             assert.is_false(db.ui.zoneWarnings)
+            assert.is_true(db.ui.trackerBlock)
+            assert.is_false(db.ui.trackerBlockCollapsed)
         end)
     end)
 

@@ -11,7 +11,8 @@ local FAKE_GLOBALS = {
     "Enum", "C_EventUtils", "UIErrorsFrame", "RaidWarningUtil", "RaidNotice_AddMessage", "RaidWarningFrame",
     "UIParent", "GameTooltip", "UISpecialFrames", "ButtonFrameTemplate_HidePortrait", "PanelTemplates_SetNumTabs",
     "PanelTemplates_SetTab", "CreateScrollBoxListLinearView", "ScrollUtil", "CreateDataProvider", "Settings",
-    "WorldMapFrame", "MapCanvasDataProviderMixin", "CreateFromMixins",
+    "WorldMapFrame", "MapCanvasDataProviderMixin", "CreateFromMixins", "hooksecurefunc", "ObjectiveTrackerFrame",
+    "ObjectiveTrackerManager",
     "WoWForeverAP_DB", "WoWForeverAP_Inbox", "WoWForeverAP_OnCompartmentClick",
 }
 
@@ -116,8 +117,19 @@ function Frame:SetColorTexture(red, green, blue, alpha)
     self.color = { red, green, blue, alpha }
 end
 
-function Frame:SetAtlas(atlas)
-    self.atlas = atlas
+function Frame:SetAtlas(atlas, useAtlasSize)
+    self.atlas, self.useAtlasSize = atlas, useAtlasSize
+end
+
+function Frame:GetStringHeight()
+    return self.stringHeight or 12
+end
+
+--- Like the game's HookScript: runs after the frame's own script. Kept in game.scriptHooks, never on the frame, so
+--- a spec can compare a Blizzard frame's keys before and after the addon touched it.
+function Frame:HookScript(name, handler)
+    local hooks = self.game.scriptHooks
+    hooks[#hooks + 1] = { frame = self, name = name, handler = handler }
 end
 
 function Frame:SetVertexColor(red, green, blue, alpha)
@@ -138,6 +150,10 @@ end
 
 function Frame:SetValue(value)
     self.value = value
+end
+
+function Frame:SetFrameStrata(strata)
+    self.strata = strata
 end
 
 function Frame:SetFrameLevel(level)
@@ -167,9 +183,9 @@ function Frame:CreateFontString(_, _, font)
     return fontString
 end
 
-function Frame:CreateTexture(_, layer)
+function Frame:CreateTexture(_, layer, _, subLevel)
     local texture = Frame.new(self.game, "Texture")
-    texture.layer = layer
+    texture.layer, texture.subLevel = layer, subLevel
     return texture
 end
 
@@ -181,6 +197,18 @@ function Frame.new(game, kind, name, parent, template)
     game.frames[#game.frames + 1] = frame
     if template == "ButtonFrameTemplate" then
         frame.Inset = Frame.new(game, "Frame")
+    elseif template == "ObjectiveTrackerModuleHeaderTemplate" then
+        -- the parts Blizzard's template defines (Blizzard_ObjectiveTrackerModule.xml)
+        frame.Text = Frame.new(game, "FontString")
+        frame.MinimizeButton = Frame.new(game, "Button")
+        frame.AddAnim = { restarts = 0, Restart = function(self) self.restarts = self.restarts + 1 end }
+        frame.SetCollapsed = function(self, collapsed) self.collapsed = collapsed end
+    elseif template == "ScenarioProgressBarTemplate" then
+        -- the parts of Blizzard's progress bar template (Blizzard_ScenarioObjectiveTracker.xml)
+        frame.Bar = Frame.new(game, "StatusBar")
+        frame.Bar.Label = Frame.new(game, "FontString")
+        frame.Bar.Icon = Frame.new(game, "Texture")
+        frame.Bar.IconBG = Frame.new(game, "Texture")
     end
     return frame
 end
@@ -200,6 +228,8 @@ function Stub.install()
         frames = {},
         popups = {},
         uiErrors = {}, -- messages shown through UIErrorsFrame:AddMessage
+        scriptHooks = {}, -- { frame, name, handler } of every HookScript call
+        funcHooks = {}, -- { target, name, handler } of every hooksecurefunc call
         errors = {},
         chat = {},
     }
@@ -219,12 +249,35 @@ function Stub.install()
         end
         return Frame.new(game, kind, name, parent, template)
     end
+    -- Like the game's hooksecurefunc: records the post-hook. It does not wrap the function, so a spec fires the
+    -- hook itself and the fake Blizzard tables stay exactly as they were.
+    _G.hooksecurefunc = function(target, name, handler)
+        if type(target[name]) ~= "function" then
+            error("hooksecurefunc(): " .. tostring(name) .. " is not a function", 2)
+        end
+        game.funcHooks[#game.funcHooks + 1] = { target = target, name = name, handler = handler }
+    end
+    --- Installs a fake objective tracker (global ObjectiveTrackerFrame): shown and expanded, with a header and a
+    --- background, like Blizzard_ObjectiveTracker builds it. Returns it.
+    game.installObjectiveTracker = function()
+        local tracker = Frame.new(game, "Frame", "ObjectiveTrackerFrame")
+        tracker.Header = Frame.new(game, "Frame")
+        tracker.NineSlice = Frame.new(game, "Frame")
+        tracker.collapsed = false
+        tracker.IsCollapsed = function(self) return self.collapsed end
+        tracker.SetCollapsed = function(self, collapsed) self.collapsed = collapsed end
+        tracker.ToggleCollapsed = function(self) self:SetCollapsed(not self.collapsed) end
+        tracker.shown, tracker.NineSlice.shown = true, true
+        _G.ObjectiveTrackerFrame = tracker
+        _G.ObjectiveTrackerManager = { SetModuleContainer = function() end, SetTextSize = function() end }
+        return tracker
+    end
     _G.UIParent = Frame.new(game, "Frame", "UIParent")
     game.frames[#game.frames] = nil -- game.frames[1] stays the addon's event frame
     _G.UISpecialFrames = {}
     game.tooltip = { lines = {}, shown = false }
     _G.GameTooltip = {
-        SetOwner = function(_, owner) game.tooltip.owner = owner end,
+        SetOwner = function(_, owner) game.tooltip.owner, game.tooltip.lines = owner, {} end,
         IsOwned = function(_, frame) return game.tooltip.owner == frame end,
         AddLine = function(_, text) game.tooltip.lines[#game.tooltip.lines + 1] = text end,
         Show = function() game.tooltip.shown = true end,

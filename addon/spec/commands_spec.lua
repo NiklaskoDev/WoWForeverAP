@@ -290,6 +290,16 @@ describe("Commands", function()
             assert.same({ ns.L.LINK_NO_SLOTS }, chat())
         end)
 
+        it("unlink redraws the objective tracker block when it removed a link, not when there was none", function()
+            local refreshed = 0
+            ns.TrackerBlock = { refresh = function() refreshed = refreshed + 1 end }
+            ns.Commands.run("unlink")
+            assert.equals(0, refreshed)
+            db.characters[game.guid].slotKey = "S1:Wow"
+            ns.Commands.run("unlink")
+            assert.equals(1, refreshed)
+        end)
+
         it("unlink removes the link, and complains when there is none", function()
             ns.Commands.run("unlink")
             assert.equals(ns.L.NOT_LINKED, chat()[1])
