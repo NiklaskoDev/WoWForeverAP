@@ -1,6 +1,6 @@
 # 024 — Leave out zones below the starting level
 
-Status: approved
+Status: implemented (live-client check pending)
 Type: feature
 Version impact: minor — a new option and one additive, optional slot-data/inbox key (schema stays 1). Default seeds stay byte-identical (the default-seed digest test is unchanged). The next release would be 0.5.0. No version bump or release without the programmer's word.
 
@@ -196,3 +196,6 @@ Resolved 2026-12-01: the programmer accepted every recommendation below (D1-D7 =
 - zones.csv ranges are provisional (plan 001 D2, plan 021). A range change moves which zones are removed, and seeds made before and after differ. The sweep covers today's data only.
 - With D5 (a), a high starting level plus `boss_checks`/`reputation_checks` can leave those categories almost empty. `sample_by_weight` with no candidates returns nothing (no error). Mention this in the game doc.
 - Plans written in parallel that touch `generate_early`, slot data or `inbox._OPTIONAL_OPTION_KEYS` will conflict; the second to land rebases.
+- Result (commit 0098cc2): default-seed digest unchanged; FillError sweep (both factions x starting level 20/35/50/59 x discovery on/off x seeds 1-10, 160 cases) passes.
+- Deviation: the early zone can differ between option on and off. `select_locations` draws before `_pick_early_zone`, and a smaller location set changes how many draws it makes. The start zone, level zone and professions stay identical; the early zone is still a kept zone covering `max(11, starting_level + 1)`, so logic is unaffected. The "Same draws" test checks start zone, level zone and professions only.
+- Accepted minor review notes: the edited `/start` paragraph in the game doc is not rewrapped; the start-info tests sit in `tests/test_profession_modes.py`, next to the existing ones.
