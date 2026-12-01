@@ -1,6 +1,6 @@
 # 025 — Archipelago block in the objective tracker
 
-Status: draft
+Status: approved
 Type: feature
 Version impact: minor — a new addon display and one new addon option. Two additive keys in `WoWForeverAP_DB.ui` get defaults on load (no schema bump). No slot data, inbox, apworld or client change. Together with plan 024, the next release would be 0.5.0. No version bump or release without the programmer's word.
 
@@ -272,6 +272,7 @@ Other specs:
 - `package_spec.lua` must pass (new file in the TOC).
 
 ## Decisions for the programmer
+Resolved 2026-12-01: the programmer accepted every recommendation below (D1-D8 = a). Plans 024 and 025 ship in one PR.
 - **D1 Integration approach.** What the 12.1.5 source shows:
   - The tracker takes modules through `ObjectiveTrackerManager:SetModuleContainer(module, ObjectiveTrackerFrame)` and `AssignModulesOrder`. Both are global and callable, but there is no documented addon hook. `ObjectiveTrackerManager:Init` only lists Blizzard's 11 modules, and `SetCanAddModules` is Blizzard-internal.
   - Adding a module from addon code writes into Blizzard tables (`container.modules`, `needsSorting`, `moduleToContainerMap`, the shared `poolCollection` if we acquire frames). It also makes the container's `Update` loop call our functions, so every module after ours lays out tainted:
