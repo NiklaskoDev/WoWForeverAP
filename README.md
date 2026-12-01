@@ -182,6 +182,8 @@ Client facts (D2):
   - with `/console taintLog 1`, use a quest item from the tracker in combat with the block shown and confirm no
     "blocked" message;
   - placement under a long tracker, near the bottom of the screen;
+  - the block moving up and down when the first quest is tracked and the last one is untracked (the tracker stays
+    shown, only its background shows and hides);
   - collapse and expand, Edit Mode move and text size.
 - **Profession goal and existing character (plan 016).** Checked against the 12.1.5 UI source, unconfirmed for the
   Forever client: `C_QuestLog.IsQuestFlaggedCompleted(questID)` (the link counts how many quests of the seed the

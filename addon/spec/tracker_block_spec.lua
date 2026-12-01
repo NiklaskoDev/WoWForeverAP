@@ -374,10 +374,12 @@ describe("TrackerBlock", function()
             end
         end
 
-        local function fireScript(name)
+        --- Runs the hooks the addon set on `frame` (default: the tracker) for a script.
+        local function fireScript(name, frame)
+            frame = frame or tracker
             for _, hook in ipairs(game.scriptHooks) do
-                if hook.frame == tracker and hook.name == name then
-                    hook.handler(tracker)
+                if hook.frame == frame and hook.name == name then
+                    hook.handler(frame)
                 end
             end
         end
@@ -455,20 +457,32 @@ describe("TrackerBlock", function()
                 assert.is_true(TrackerBlock.attach())
             end)
 
-            it("hooks the tracker once: OnShow, OnHide and SetCollapsed", function()
+            it("hooks the tracker and its background once: OnShow, OnHide and SetCollapsed", function()
                 link({ questId(1) })
                 assert.is_true(TrackerBlock.attach())
-                assert.equals(2, #game.scriptHooks)
+                assert.equals(4, #game.scriptHooks)
                 assert.equals("OnShow", game.scriptHooks[1].name)
                 assert.equals("OnHide", game.scriptHooks[2].name)
                 assert.equals(tracker, game.scriptHooks[1].frame)
+                assert.equals(tracker, game.scriptHooks[2].frame)
+                assert.equals("OnShow", game.scriptHooks[3].name)
+                assert.equals("OnHide", game.scriptHooks[4].name)
+                assert.equals(tracker.NineSlice, game.scriptHooks[3].frame)
+                assert.equals(tracker.NineSlice, game.scriptHooks[4].frame)
                 assert.equals(1, #game.funcHooks)
                 assert.equals(tracker, game.funcHooks[1].target)
                 assert.equals("SetCollapsed", game.funcHooks[1].name)
                 assert.is_true(TrackerBlock.attach())
                 ns.Events.dispatch("PLAYER_ENTERING_WORLD")
-                assert.equals(2, #game.scriptHooks)
+                assert.equals(4, #game.scriptHooks)
                 assert.equals(1, #game.funcHooks)
+            end)
+
+            it("still hooks the tracker itself when it has no background to hook", function()
+                link({ questId(1) })
+                tracker.NineSlice = nil
+                assert.is_true(TrackerBlock.attach())
+                assert.equals(2, #game.scriptHooks)
             end)
 
             it("survives a client whose tracker cannot be hooked", function()
@@ -498,6 +512,10 @@ describe("TrackerBlock", function()
                 fireCollapsedHook(false)
                 fireScript("OnHide")
                 fireScript("OnShow")
+                tracker.NineSlice.shown = false
+                fireScript("OnHide", tracker.NineSlice)
+                tracker.NineSlice.shown = true
+                fireScript("OnShow", tracker.NineSlice)
                 ns.Tracker.recordForPlayer(questId(1))
                 ns.Events.dispatch("PLAYER_LEVEL_UP", 24)
                 TrackerBlock.toggleCollapsed()
@@ -734,6 +752,22 @@ describe("TrackerBlock", function()
                 assert.equals(tracker.NineSlice, block.points[1][2])
             end)
 
+            it("re-anchors when the background shows or hides while the tracker stays shown", function()
+                link({ questId(1) })
+                local block = show()
+                assert.equals(tracker.NineSlice, block.points[1][2]) -- contents: under the background
+                tracker.NineSlice.shown = false -- the last quest is untracked
+                fireScript("OnHide", tracker.NineSlice)
+                assert.same({ "TOP", tracker.Header, "BOTTOM", 0, -10 }, block.points[1])
+                assert.is_true(tracker:IsShown())
+                tracker.NineSlice.shown = true -- the first quest is tracked
+                fireScript("OnShow", tracker.NineSlice)
+                assert.same({ "TOP", tracker.NineSlice, "BOTTOM", 0, -10 }, block.points[1])
+                assert.same({ "LEFT", tracker, "LEFT", 0, 0 }, block.points[2])
+                assert.equals(2, #block.points)
+                assert.same({}, game.errors)
+            end)
+
             it("takes the level of PLAYER_LEVEL_UP although UnitLevel still reports the old one", function()
                 link({ questId(1) })
                 local block = show()
@@ -784,6 +818,53 @@ describe("TrackerBlock", function()
                 assert.is_true(block.Checks:IsShown())
                 assert.is_true(block.Lines[1].Text:IsShown())
                 assert.equals(197, block.height)
+            end)
+
+            it("switches the header and the body only when the collapsed state changes", function()
+                link({ questId(1), levelId(5) })
+                local block = show()
+                local headerCalls, bannerCalls, checksCalls = 0, 0, 0
+                local function count(frame, counter)
+                    local original = frame.SetShown
+                    frame.SetShown = function(self, shown)
+                        counter(shown)
+                        return original(self, shown)
+                    end
+                end
+                local header = block.Header
+                local original = header.SetCollapsed
+                header.SetCollapsed = function(self, collapsed)
+                    headerCalls = headerCalls + 1
+                    return original(self, collapsed)
+                end
+                count(block.Banner, function() bannerCalls = bannerCalls + 1 end)
+                count(block.Checks, function() checksCalls = checksCalls + 1 end)
+                TrackerBlock.refresh()
+                TrackerBlock.refresh()
+                TrackerBlock.refresh()
+                assert.same({ 0, 0, 0 }, { headerCalls, bannerCalls, checksCalls })
+                TrackerBlock.toggleCollapsed()
+                assert.same({ 1, 1, 1 }, { headerCalls, bannerCalls, checksCalls })
+                TrackerBlock.refresh()
+                TrackerBlock.refresh()
+                assert.same({ 1, 1, 1 }, { headerCalls, bannerCalls, checksCalls })
+                TrackerBlock.toggleCollapsed()
+                assert.same({ 2, 2, 2 }, { headerCalls, bannerCalls, checksCalls })
+                assert.is_false(header.collapsed)
+                assert.is_true(block.Banner:IsShown())
+            end)
+
+            it("keeps a line that appears while the block is collapsed hidden", function()
+                link({ questId(1) })
+                local block = show()
+                TrackerBlock.toggleCollapsed()
+                _G.WoWForeverAP_Inbox.slots[SLOT].locations = set({ questId(1), levelId(5) })
+                TrackerBlock.refresh()
+                assert.equals(2, #block.Lines)
+                assert.is_false(block.Lines[2].Text:IsShown())
+                assert.is_false(block.Lines[2].Icon:IsShown())
+                TrackerBlock.toggleCollapsed()
+                assert.is_true(block.Lines[2].Text:IsShown())
             end)
 
             it("answers the template's minimize button through the block's ToggleCollapsed", function()

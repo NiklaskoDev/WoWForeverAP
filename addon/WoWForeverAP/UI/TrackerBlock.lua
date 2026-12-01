@@ -334,6 +334,8 @@ local function buildLine(parent)
     line.Icon:SetSize(Style.ICON_SIZE, Style.ICON_SIZE)
     line.Text = parent:CreateFontString(nil, "ARTWORK", FONT_LINE)
     line.Text:SetJustifyH("LEFT")
+    line.Icon:Hide() -- placeLines shows a line when the body is expanded
+    line.Text:Hide()
     return line
 end
 
@@ -434,11 +436,19 @@ local function placeLines(parent, lines, layout)
     end
 end
 
-local function showBody(shown)
-    block.Banner:SetShown(shown)
-    block.Checks:SetShown(shown)
-    for _, line in ipairs(block.Lines) do
-        if not shown then
+local appliedCollapsed -- the collapsed state the frame was last switched to; nil until the first apply
+
+--- Switches the header and the body between collapsed and expanded, only when the state really changes.
+local function setCollapsed(collapsed)
+    if appliedCollapsed == collapsed then
+        return
+    end
+    appliedCollapsed = collapsed
+    block.Header:SetCollapsed(collapsed)
+    block.Banner:SetShown(not collapsed)
+    block.Checks:SetShown(not collapsed)
+    if collapsed then
+        for _, line in ipairs(block.Lines) do
             line.Icon:Hide()
             line.Text:Hide()
         end
@@ -448,7 +458,6 @@ end
 local function apply(view)
     local collapsed = ns.db.ui.trackerBlockCollapsed == true
     block.Header.Text:SetText(view.header)
-    block.Header:SetCollapsed(collapsed)
     applyBanner(block.Banner, view)
     local heights = applyLines(block, view.lines)
     local layout = TrackerBlock.layout(heights)
@@ -456,13 +465,12 @@ local function apply(view)
     block.Checks.Bar.Label:SetText(view.checks.label)
     block.Checks:ClearAllPoints()
     block.Checks:SetPoint("TOPLEFT", block, "TOPLEFT", CHECKS_BAR_LEFT, -layout.barTop)
+    setCollapsed(collapsed)
     if collapsed then
-        showBody(false)
         block:SetSize(BLOCK_WIDTH, HEADER_HEIGHT)
         return
     end
     placeLines(block, view.lines, layout)
-    showBody(true)
     block:SetSize(BLOCK_WIDTH, layout.height)
 end
 
@@ -514,10 +522,15 @@ local function onTrackerCollapsed()
     TrackerBlock.refresh()
 end
 
---- Official hooks only: HookScript and hooksecurefunc run after Blizzard's code and cannot taint it.
+--- Official hooks only: HookScript and hooksecurefunc run after Blizzard's code and cannot taint it. The tracker's
+--- background shows and hides while the tracker itself stays shown (the first quest is tracked, the last one is
+--- untracked), and the anchor depends on it, so it is hooked too.
 local function hookTracker(tracker)
-    pcall(tracker.HookScript, tracker, "OnShow", onTrackerMoved)
-    pcall(tracker.HookScript, tracker, "OnHide", onTrackerMoved)
+    local background = tracker.NineSlice
+    for _, target in ipairs({ tracker, type(background) == "table" and background or nil }) do
+        pcall(target.HookScript, target, "OnShow", onTrackerMoved)
+        pcall(target.HookScript, target, "OnHide", onTrackerMoved)
+    end
     if type(hooksecurefunc) == "function" then
         pcall(hooksecurefunc, tracker, "SetCollapsed", onTrackerCollapsed)
     end
