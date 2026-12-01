@@ -1,6 +1,6 @@
 # 025 — Archipelago block in the objective tracker
 
-Status: approved
+Status: implemented (live-client check pending)
 Type: feature
 Version impact: minor — a new addon display and one new addon option. Two additive keys in `WoWForeverAP_DB.ui` get defaults on load (no schema bump). No slot data, inbox, apworld or client change. Together with plan 024, the next release would be 0.5.0. No version bump or release without the programmer's word.
 
@@ -317,3 +317,7 @@ Resolved 2026-12-01: the programmer accepted every recommendation below (D1-D8 =
 - `hooksecurefunc(ObjectiveTrackerFrame, "SetCollapsed", ...)` hooks the instance method. If Blizzard renames it, the block stops following collapse-all; `IsCollapsed` is still read on every refresh.
 - Trap minutes are only in the tooltip and are read live on hover, so the 10-second ticker does not have to redraw the block.
 - Plans written in parallel that edit `Tracker.recordForPlayer`, `Link.linkPlayer`, `Traps.announceEnded` or `UISettings.OPTIONS` will conflict; the second to land rebases.
+- Result (commits 44af679, 0eb5ae3): the block is the addon's own frame; it only reads the tracker and uses `HookScript` / `hooksecurefunc`. A spec pins that no Blizzard frame or table is written.
+- Deviations recorded by the coder: `.luacheckrc` gains `hooksecurefunc` and `ObjectiveTrackerFrame`; the checks bar is driven through its inner StatusBar (`Bar.Bar`), whose icon parts are hidden; a pure `TrackerBlock.layout` computes line tops and the block height (4 px bottom padding); the templated frames are built first.
+- Review fix (0eb5ae3): the block also hooks OnShow/OnHide of `ObjectiveTrackerFrame.NineSlice`, so it re-anchors when the tracker's contents appear or vanish while the tracker stays shown (four HookScripts plus the `SetCollapsed` hook); the header and body switch only when the collapsed state changes.
+- Accepted minor review notes: when a template is missing, `attach` retries on every loading screen and can leave a few hidden half-built frames each time (only on clients without the templates); `GetStringHeight() or fallback` never takes the fallback in the live client (lines are never empty).
