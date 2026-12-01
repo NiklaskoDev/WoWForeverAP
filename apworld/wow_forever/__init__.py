@@ -100,6 +100,7 @@ class WoWForeverWorld(World):
     allowed_zones: tuple[Zone, ...]
     start_zone: Zone
     level_zone: Zone | None
+    outleveled_zones: tuple[Zone, ...]
     selected_professions: tuple[Profession, ...]
     selected_skill_line_ids: frozenset[int]
     material_sources: dict[tuple[int, int], tuple[ProfessionMaterial, ...]]
@@ -137,6 +138,8 @@ class WoWForeverWorld(World):
         self._check_self_found_materials()
         self._set_goal_and_start()
         self.level_zone = self._pick_level_zone()
+        self.outleveled_zones = self._outleveled_zones()
+        self.allowed_zones = tuple(zone for zone in self.allowed_zones if zone not in self.outleveled_zones)
         self.bracket_zone_ids = rules.compute_bracket_zone_ids(self.allowed_zones, self.goal_level)
         self.location_specs = locations.select_locations(
             self.content_release, self.faction, frozenset(zone.ui_map_id for zone in self.allowed_zones),
@@ -210,6 +213,20 @@ class WoWForeverWorld(World):
                 f"{self.start_zone.name}, and no zone for level {next_level} is open to faction {self.faction} in "
                 "this content_release. Lower starting_level")
         return self.random.choice(sorted(candidates, key=lambda zone: zone.ui_map_id))
+
+    def _outleveled_zones(self) -> tuple[Zone, ...]:
+        """Zones the character has outgrown, which exclude_outleveled_zones leaves out of the seed.
+
+        The start zone stays (it is precollected and the logic's brackets lean on it). The level zone cannot be
+        outleveled, since it covers the level after ``starting_level``. Draws no random numbers."""
+        if not self.options.exclude_outleveled_zones:
+            return ()
+        outleveled = tuple(zone for zone in self.allowed_zones
+                           if zone.max_level < self.starting_level and zone != self.start_zone)
+        if self.level_zone in outleveled:
+            raise RuntimeError(f"{self.player_name}: the level zone {self.level_zone.name} is outleveled, "
+                               "which would leave the starting level without a zone")
+        return outleveled
 
     def _starting_skills(self, top_skill: int) -> dict[int, int]:
         skills: dict[int, int] = {}
@@ -360,6 +377,7 @@ class WoWForeverWorld(World):
             "starting_level": self.starting_level,
             "starting_skills": dict(self.starting_skills),
             "level_zone": self.level_zone.ui_map_id if self.level_zone else 0,
+            "outleveled_zones": sorted(zone.ui_map_id for zone in self.outleveled_zones),
             "professions": [profession.skill_line_id for profession in self.selected_professions],
             "level_step": self.options.level_milestone_step.value,
             "profession_step": self.options.profession_milestone_step.value,

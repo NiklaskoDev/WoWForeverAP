@@ -97,6 +97,9 @@ def zone_description(data: GameData, zone: Zone) -> str:
         sentences.append("It can be the start zone of a seed, which is unlocked from the beginning.")
     if zone.min_level > 1:
         sentences.append(f"Left out of seeds whose goal_level is below {zone.min_level}.")
+    if not zone.is_start:
+        sentences.append(f"Left out of seeds with exclude_outleveled_zones whose starting_level is above "
+                         f"{zone.max_level}.")
     return " ".join(sentences)
 
 

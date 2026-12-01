@@ -108,6 +108,13 @@ class StartingSkills(OptionCounter):
     default: dict[str, int] = {}
 
 
+class ExcludeOutleveledZones(Toggle):
+    """Zones whose top level is below Starting Level are left out of the seed: no unlock item, and no quest, area,
+    boss, reputation or recipe check that needs them. You may still travel, gather and farm there; they just hold
+    no checks. The start zone and the zone for your starting level always stay."""
+    display_name = "Exclude Outleveled Zones"
+
+
 class Professions(OptionSet):
     """Professions whose tiers are items and whose skill milestones are locations."""
     display_name = "Professions"
@@ -329,6 +336,7 @@ class WoWForeverOptions(PerGameCommonOptions):
     goal_profession_skill: GoalProfessionSkill
     starting_level: StartingLevel
     starting_skills: StartingSkills
+    exclude_outleveled_zones: ExcludeOutleveledZones
     professions: Professions
     profession_mode: ProfessionMode
     team_size: TeamSize

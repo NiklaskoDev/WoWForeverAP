@@ -17,7 +17,8 @@ WESTFALL = (
     "Unlocks Westfall (Alliance, levels 10-20). Once it has arrived you may quest, kill for experience, gather and "
     "loot there; before that, only travel through it. The logic counts it for levels 10-20, and the quest and area "
     "discovery checks in Westfall need it. Group finder teleports into The Deadmines are allowed only once it has "
-    "arrived. Left out of seeds whose goal_level is below 10."
+    "arrived. Left out of seeds whose goal_level is below 10. Left out of seeds with exclude_outleveled_zones whose "
+    "starting_level is above 20."
 )
 START_SENTENCE = "It can be the start zone of a seed"
 GROUP_FINDER = "Group finder teleports into"
@@ -69,7 +70,10 @@ def test_start_zones_and_level_cut_sentences(texts):
         assert START_SENTENCE not in texts[name]
     assert "Dire Maul" in texts["Zone: Feralas"]
     assert GROUP_FINDER not in texts["Zone: Darkshore"]
-    assert texts["Zone: Darkshore"].endswith("Left out of seeds whose goal_level is below 7.")
+    assert texts["Zone: Darkshore"].endswith(
+        "Left out of seeds whose goal_level is below 7. Left out of seeds with exclude_outleveled_zones whose "
+        "starting_level is above 20.")
+    assert "exclude_outleveled_zones" not in texts["Zone: Elwynn Forest"]
 
 
 def test_several_dungeons_of_one_zone_are_joined_by_level(texts):

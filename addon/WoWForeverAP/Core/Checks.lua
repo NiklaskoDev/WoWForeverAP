@@ -18,8 +18,20 @@ local function releaseOf(slot)
     return type(release) == "number" and release or nil
 end
 
---- "start", "unlocked", "locked" or "unavailable" (another faction, a later content release, or a zone that starts
---- above the goal level) for a zone;
+local function listContains(list, value)
+    if type(list) ~= "table" then
+        return false
+    end
+    for _, entry in ipairs(list) do
+        if entry == value then
+            return true
+        end
+    end
+    return false
+end
+
+--- "start", "unlocked", "locked" or "unavailable" (another faction, a later content release, a zone that starts
+--- above the goal level, or a zone the seed left out as outleveled) for a zone;
 --- nil for a map the data does not list (cities, dungeons, zones Forever added after the data was made).
 function Checks.zoneState(slot, uiMapId)
     local zone = ns.Data.zones[uiMapId]
@@ -38,6 +50,9 @@ function Checks.zoneState(slot, uiMapId)
     local goal = options.goalLevel
     if type(goal) == "number" and zone.min > goal then
         return "unavailable" -- no item will ever unlock it: the seed leaves the zone out
+    end
+    if listContains(options.outleveledZones, uiMapId) then
+        return "unavailable" -- the seed left it out: the character has outgrown it
     end
     if ns.Inbox.hasItem(slot, ns.Ids.itemId(ns.Ids.ItemCat.ZONE, uiMapId)) then
         return "unlocked"

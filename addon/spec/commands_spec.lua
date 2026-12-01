@@ -101,6 +101,22 @@ describe("Commands", function()
             assert.equals(6, #ns.Commands.startLines(slotWith(base)))
         end)
 
+        it("adds the outleveled zone count last, only when the list is not empty", function()
+            local base = { faction = "alliance", startZone = 1429, goalLevel = 60, professions = { 171 },
+                           startingLevel = 30, levelZone = 1433 }
+            assert.equals(7, #ns.Commands.startLines(slotWith(base)))
+            for _, value in ipairs({ {}, "x", 3 }) do
+                base.outleveledZones = value
+                assert.equals(7, #ns.Commands.startLines(slotWith(base)))
+            end
+            base.outleveledZones = { 1426, 1432 }
+            local lines = ns.Commands.startLines(slotWith(base))
+            assert.equals(8, #lines)
+            assert.equals(ns.L.START_LEVEL_ZONE:format("Redridge Mountains"), lines[7])
+            assert.equals(ns.L.START_OUTLEVELED_ZONES:format(2), lines[8])
+            assert.equals("Outleveled zones left out: 2", lines[8])
+        end)
+
         it("lists secondary professions apart and uses the localised names", function()
             _G.C_Map = { GetMapInfo = function() return { name = "Wald von Elwynn" } end }
             local lines = ns.Commands.startLines(slotWith({

@@ -4,6 +4,8 @@ Versions follow `{major}.{minor}.{hotfix}[-prN]` — see `docs/ai/versioning.md`
 Sections per version: Added, Changed, Fixed, Removed, Security.
 
 ## [Unreleased]
+### Added
+- Exclude outleveled zones (plan 024): the new `exclude_outleveled_zones` option (off by default) leaves zones whose top level is below `starting_level` out of the seed, with their unlock item and every check that needs them; the start zone and the zone for the starting level stay. The addon shows them as not in your seed. New slot data key `outleveled_zones` (additive, schema stays 1). Default options keep today's seeds identical. Use the addon and apworld of the same version: an older addon shows those zones as locked.
 
 ## [0.4.0] - 2026-11-30
 ### Added

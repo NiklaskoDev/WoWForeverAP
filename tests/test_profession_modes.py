@@ -216,6 +216,17 @@ class TestStartInfoLines(unittest.TestCase):
             self.assertEqual(lines[5:], ["Starting level: 20"])
         self.assertEqual(len(start_info_lines(self.full, self.data)), 5)
 
+    def test_outleveled_zones_add_a_count_line_after_the_level_zone(self):
+        lines = start_info_lines({**self.full, "starting_level": 20, "level_zone": 1433,
+                                  "outleveled_zones": [1429, 1426]}, self.data)
+        self.assertEqual(lines[5:], ["Starting level: 20", "Zone for your starting level: Redridge Mountains",
+                                     "Outleveled zones left out: 2"])
+
+    def test_no_or_an_empty_outleveled_zone_list_adds_no_line(self):
+        for outleveled in ([], None, 0):
+            self.assertEqual(len(start_info_lines({**self.full, "outleveled_zones": outleveled}, self.data)), 5)
+        self.assertEqual(len(start_info_lines(self.full, self.data)), 5)
+
     def test_an_unknown_level_zone_id_is_shown_as_a_zone_number(self):
         lines = start_info_lines({**self.full, "level_zone": 99999}, self.data)
         self.assertEqual(lines[5:], ["Zone for your starting level: zone 99999"])

@@ -38,6 +38,7 @@ _OPTIONAL_OPTION_KEYS = {
     "starting_level": "startingLevel",
     "starting_skills": "startingSkills",
     "level_zone": "levelZone",
+    "outleveled_zones": "outleveledZones",
 }
 
 

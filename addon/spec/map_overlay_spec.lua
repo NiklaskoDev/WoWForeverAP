@@ -174,6 +174,16 @@ describe("MapOverlay", function()
             assert.equals("locked", zones[DUN_MOROGH].state)
         end)
 
+        it("shows an outleveled zone as not in the seed, with its banner", function()
+            slotOf().options.outleveledZones = { DUN_MOROGH }
+            local zones = byId()
+            assert.equals("unavailable", zones[DUN_MOROGH].state)
+            assert.equals(ns.Style.COLORS.unavailable, zones[DUN_MOROGH].tint)
+            assert.equals("unlocked", zones[WESTFALL].state)
+            assert.same({ kind = "zone", banner = ns.L.MAP_UNAVAILABLE_BANNER, tone = "unavailable" },
+                ns.MapOverlay.view(DUN_MOROGH, slotOf()))
+        end)
+
         it("shows the banner on the map of a locked zone and of a zone outside the seed", function()
             assert.same({ kind = "zone", banner = ns.L.MAP_LOCKED_BANNER, tone = "locked" },
                 ns.MapOverlay.view(DUN_MOROGH, slotOf()))
