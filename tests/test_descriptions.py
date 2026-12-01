@@ -17,8 +17,8 @@ WESTFALL = (
     "Unlocks Westfall (Alliance, levels 10-20). Once it has arrived you may quest, kill for experience, gather and "
     "loot there; before that, only travel through it. The logic counts it for levels 10-20, and the quest and area "
     "discovery checks in Westfall need it. Group finder teleports into The Deadmines are allowed only once it has "
-    "arrived. Left out of seeds whose goal_level is below 10. Left out of seeds with exclude_outleveled_zones whose "
-    "starting_level is above 20."
+    "arrived. Boss checks in The Deadmines need it too. Left out of seeds whose goal_level is below 10. Left out of "
+    "seeds with exclude_outleveled_zones whose starting_level is above 20."
 )
 START_SENTENCE = "It can be the start zone of a seed"
 GROUP_FINDER = "Group finder teleports into"
@@ -81,13 +81,14 @@ def test_several_dungeons_of_one_zone_are_joined_by_level(texts):
             in texts["Zone: The Barrens"])
 
 
-def test_boss_sentence_only_exists_with_an_encounter_row(data, texts):
-    assert not [name for name, text in texts.items() if "Boss checks" in text]
+def test_boss_sentence_only_exists_for_an_entrance_zone_with_an_encounter_row(data, texts):
+    assert "Boss checks in The Deadmines need it too." in texts["Zone: Westfall"]
+    assert "Boss checks in Dire Maul need it too." in texts["Zone: Feralas"]
+    assert "Boss checks" not in texts["Zone: Darkshore"]  # no instance has its entrance there
     files = read_shipped_files()
-    files["encounters.csv"] += "9001,Boss A,36,1\n"
-    with_boss = desc.build_item_descriptions(parse_game_data(files))
-    assert "Boss checks in The Deadmines need it too." in with_boss["Zone: Westfall"]
-    assert "Boss checks" not in with_boss["Zone: Darkshore"]
+    files["encounters.csv"] = "encounter_id,name,instance_id,release\n"
+    without_boss = desc.build_item_descriptions(parse_game_data(files))
+    assert not [name for name, text in without_boss.items() if "Boss checks" in text]
 
 
 def test_alchemy_names_ranks_logic_levels_and_its_gatherer(texts):

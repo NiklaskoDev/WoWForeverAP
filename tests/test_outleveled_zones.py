@@ -164,7 +164,7 @@ class TestStartZoneKept(OutleveledWorldBase):
 
 
 class TestBosses(unittest.TestCase):
-    """Boss rows are empty in the shipped data, so the fixture dungeons of test_categories stand in."""
+    """The fixture dungeons of test_categories stand in for the shipped bosses, so the expected names stay small."""
 
     def boss_names(self, **world_options) -> set[str]:
         world_test = goal_tests.GoalWorldBase()

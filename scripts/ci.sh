@@ -19,5 +19,6 @@ luacheck addon
 ensure_lua_tool busted
 busted addon/spec
 
+python tools/import_encounters.py --check
 python tools/gen_addon_data.py --check
 python tools/build.py

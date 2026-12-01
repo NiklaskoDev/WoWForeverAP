@@ -56,7 +56,10 @@ Game data lives in `apworld/wow_forever/data/*.csv`; each file names its sources
   `discoveries.csv`: the exploration areas of the AllTheThings Forever database (`.config/exploration/*` and the
   `.config/.wago` AreaTable and UiMapAssignment exports). `reputations.csv`: Classic Faction table (Hoizame).
   `pvp.csv`: battleground map ids and minimum levels from the Classic Map and BattlemasterList tables (Hoizame).
-  `encounters.csv` has no rows: no public source lists the encounter ids of the Classic dungeon bosses.
+  `encounters.csv`: Blizzard client table DungeonEncounter (WoW Forever build 1.60.1.71139), exported from
+  [wago.tools](https://wago.tools); only Blizzard's ids and names are used. The raw export is kept in
+  `tools/data/wago/` (dev only, not in the apworld or addon zip) and `tools/import_encounters.py` generates the file
+  from it (plan 026).
 - **Recipe checks (plan 017).** `recipes.csv` and `recipe_sources.csv` are generated from the AllTheThings Forever
   database (MIT, AllTheThings contributors) at the pinned commit by `tools/import_recipes.py`: the recipe list and
   skills from `.config/exports/Skill Level Requirements.lua`, the trainer lists from `.config/structures` and
@@ -218,11 +221,12 @@ Provisional data files:
   ATT's recommended levels. Left out: Ragefire Chasm and The Stockade (city entrances), Blackrock Depths and
   Spire, Stratholme, the new Forever instances and **all raids** (their release date, 9 Dec 2026, has a single
   source and is unconfirmed; `releases.csv` has no later release yet).
-- `encounters.csv`: **empty**. The `ENCOUNTER_END` ids of the Classic dungeon bosses are not in any public
-  source (the Classic DungeonEncounter table holds raid bosses only; ATT's encounter ids are Encounter Journal
-  ids). Capture them in the live client with `/wfap capture on`, kill the bosses, then
-  `python tools/import_capture.py <WoW folder>` writes `data_capture/encounters.csv` for review. Until then the
-  boss category adds no checks.
+- `encounters.csv`: 114 dungeon bosses of the 14 instances, generated from the client's DungeonEncounter table
+  (`tools/import_encounters.py`). Only one id has been seen live (3493, Hall of Thanes, which is not in the file).
+  The difficulty choice is unconfirmed: rows with DifficultyID 0 or 1 are kept and the 198, 201 and 215 rows
+  (Season of Discovery raid versions of Blackfathom Deeps, Gnomeregan and the Temple of Atal'Hakkar) are left
+  out. Rare and summoned bosses are left out too (`EXCLUDED` in the tool). Run `/wfap capture on` in those
+  dungeons and a classic one to confirm; the boss category stays off by default until then.
 - `discoveries.csv`: 615 exploration areas taken from the ATT Forever exploration data (a mix of points harvested
   in the game and positions estimated from the WorldMapOverlay table); each area is on the zone map of its
   top-level parent area. Whether every one of them can be discovered by walking is unconfirmed.

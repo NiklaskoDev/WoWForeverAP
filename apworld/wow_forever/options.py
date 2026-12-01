@@ -225,8 +225,9 @@ class CarePackageStacks(Range):
 
 class BossChecks(Toggle):
     """Killing a dungeon boss is a check, for dungeons whose entrance zone is in the seed. Off by default: the
-    boss encounter ids have to be captured in the live Forever client first, so with the current data this
-    category has no checks."""
+    encounter ids come from the Forever client's DungeonEncounter table, but only one of them has been seen in
+    the live client, and the difficulty of the Blackfathom Deeps, Gnomeregan and Sunken Temple rows is
+    unconfirmed. Turn it on to try them, and report bosses that do not count."""
     display_name = "Boss Checks"
 
 
