@@ -1,6 +1,6 @@
 # 026 — Boss encounter ids from the Forever DungeonEncounter table
 
-Status: draft
+Status: approved
 Type: feature
 Version impact: minor — new boss locations in the data package and a new dev tool. Nothing breaks. If D6 keeps `BossChecks` off, default seeds stay identical.
 
@@ -97,6 +97,7 @@ Existing tests that assume no boss rows (rewrite them to pin the new behaviour, 
 - With `boss_checks` on and the shipped data: a horde and an alliance world are beatable, and every boss location's rule needs its entrance zone (reuse the `TestBossRules` pattern on one shipped boss, for example "The Deadmines: Edwin VanCleef").
 
 ## Decisions for the programmer
+Resolved 2026-12-01: the programmer accepted every recommendation below (D1 b, D2 a, D3 b, D4 a including the licensing position, D5 a, D6 a).
 - **D1 Which difficulty sets.** Facts:
   - The `DifficultyID` on a DungeonEncounter row is the difficulty the encounter exists in, and 0 means any.
   - The only live capture (Hall of Thanes, 3493) reported difficulty 1 for a row with `DifficultyID` 0.
