@@ -1,6 +1,6 @@
 # 026 — Boss encounter ids from the Forever DungeonEncounter table
 
-Status: approved
+Status: implemented (live-client capture pending; BossChecks stays off)
 Type: feature
 Version impact: minor — new boss locations in the data package and a new dev tool. Nothing breaks. If D6 keeps `BossChecks` off, default seeds stay identical.
 
@@ -169,3 +169,6 @@ Resolved 2026-12-01: the programmer accepted every recommendation below (D1 b, D
 - A new Forever build can renumber or add rows. Refresh by downloading the new table, replacing the file, and re-running the importer. The build is in the file name and header.
 - With BossChecks off, zone item descriptions still mention "Boss checks in X". This is existing behaviour (descriptions are data-driven, not option-driven), but it is more visible now that rows exist.
 - The location names enter the AP data package (static `location_name_to_id`). Renaming a boss later counts as a data-package change.
+- Result (commit bf6257b): 114 encounters on the 14 instances (SFK 8, Deadmines 7, WC 8, RFK 6, BFD 7, Uldaman 8, Gnomeregan 5, Atal'Hakkar 8, RFD 5, SM 7, ZF 7, Scholomance 13, Maraudon 8, Dire Maul 17); 262 table rows left out (220 other maps, 36 difficulty 198/201/215, 6 excluded ids). Raw table sha256 8e0b39ea...ad245.
+- Deviations: `tests/test_recipes.py` re-pins its all-categories and solo-horde seed digests, only because `boss_checks` is on in those seeds and the shipped bosses now add locations (626 -> 706 and 506 -> 608); the default-seed digest in `tests/test_goal_level.py` is unchanged. Fixture tests now replace `encounters.csv` instead of appending to it. The importer also reports a missing or non-UTF-8 table as `error: ...`; `Skip.category` groups the report.
+- Accepted minor review notes: an unwritable `--out` / `--report` path raises a traceback instead of `error: ...`; `Skip.category` is not used by the report's sort key.
