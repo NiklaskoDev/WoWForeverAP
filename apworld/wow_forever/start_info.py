@@ -1,8 +1,8 @@
 """Plain-text summary of a slot's faction, start zone, goal level and professions.
 
 Pure and free of client imports, so the spoiler log (generation) and the client's /start share it. The five base
-lines read only slot data keys that exist since v0.1.0; the goal and starting level lines appear only when the
-slot data has those (later) keys and they differ from the defaults.
+lines read only slot data keys that exist since v0.1.0; the goal, starting level and outleveled zone lines appear
+only when the slot data has those (later) keys and they differ from the defaults.
 """
 from collections.abc import Mapping
 from typing import Any
@@ -60,4 +60,7 @@ def start_info_lines(slot_data: Mapping[str, Any], data: GameData) -> list[str]:
     level_zone = slot_data.get("level_zone")
     if isinstance(level_zone, int) and level_zone > 0:
         lines.append(f"Zone for your starting level: {_zone_name(level_zone, data)}")
+    outleveled_zones = slot_data.get("outleveled_zones")
+    if isinstance(outleveled_zones, list) and outleveled_zones:
+        lines.append(f"Outleveled zones left out: {len(outleveled_zones)}")
     return lines

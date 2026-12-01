@@ -1,0 +1,12 @@
+Name_lang,ID,MapID,DifficultyID,OrderIndex,CompleteWorldStateID,Bit,Flags,SpellIconFileID,Faction,ItemSequenceLevel
+"Late Boss",9003,36,0,2000,1,0,0,0,-1,0
+"Tie Boss",9002,36,1,0,2,0,0,0,-1,0
+"Early Boss",9001,36,0,0,3,0,0,0,-1,0
+"  Edwin's   Friend ",9005,36,0,3000,4,0,0,0,-1,0
+"Hall Boss",9030,33,1,500,5,0,0,0,-1,0
+"Gelihast",9013,48,0,100,6,0,0,0,-1,0
+"Ghamoo-ra",9010,48,201,0,7,0,0,0,-1,0
+"Aku'mai",9011,48,198,200,8,0,0,0,-1,0
+"Raid Boss",9012,48,215,300,9,0,0,0,-1,0
+"Outsider",9020,409,0,0,10,0,0,0,-1,0
+"Tsu'zee",2794,429,0,0,11,0,0,0,-1,0

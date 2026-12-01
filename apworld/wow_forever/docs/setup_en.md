@@ -77,6 +77,8 @@ The addon helps you keep the zone and profession rules without stopping you: on 
 tinted red and zones outside your seed dark, a locked zone's map shows a "Locked" banner, and a warning appears
 when you enter a locked zone, learn a locked profession or train above your unlocked tier. The options turn the
 map tint and the warnings off. Hints show in the window after the client has written them and you `/reload`.
+While a character is linked, a block under the quest objectives shows your goal, running traps and how many checks of
+each kind are done; the options can hide it.
 
 ## Tracking with Universal Tracker
 

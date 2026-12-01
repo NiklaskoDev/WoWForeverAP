@@ -102,6 +102,30 @@ describe("Checks", function()
             assert.equals("start", Checks.zoneState(slot({}, capped), ELWYNN))
         end)
 
+        it("marks outleveled zones unavailable, even when their item was received", function()
+            local outleveled = { options = { faction = "alliance", startZone = ELWYNN, contentRelease = 1,
+                                             outleveledZones = { DUN_MOROGH, WESTFALL } } }
+            assert.equals("unavailable", Checks.zoneState(slot({}, outleveled), DUN_MOROGH))
+            assert.equals("unavailable", Checks.zoneState(slot({ zoneItem(WESTFALL) }, outleveled), WESTFALL))
+            assert.equals("locked", Checks.zoneState(slot({}, outleveled), ALTERAC)) -- not listed
+        end)
+
+        it("keeps the start zone the start zone when it is listed as outleveled by mistake", function()
+            local listed = { options = { faction = "alliance", startZone = ELWYNN, contentRelease = 1,
+                                         outleveledZones = { ELWYNN } } }
+            assert.equals("start", Checks.zoneState(slot({}, listed), ELWYNN))
+        end)
+
+        it("treats a missing, empty or non-table outleveledZones as no zone left out", function()
+            for _, value in ipairs({ {}, "1426", 1426, true }) do
+                local odd = { options = { faction = "alliance", startZone = ELWYNN, contentRelease = 1,
+                                          outleveledZones = value } }
+                assert.equals("locked", Checks.zoneState(slot({}, odd), DUN_MOROGH))
+                assert.equals("unlocked", Checks.zoneState(slot({ zoneItem(DUN_MOROGH) }, odd), DUN_MOROGH))
+            end
+            assert.equals("locked", Checks.zoneState(slot(), DUN_MOROGH)) -- the key is absent
+        end)
+
         it("returns nothing for a map the data does not list", function()
             assert.is_nil(Checks.zoneState(slot(), 1453)) -- a city
             assert.is_nil(Checks.zoneState(slot(), 0))
@@ -238,6 +262,51 @@ describe("Checks", function()
             local result = Checks.openCharacter(current, { [repLocation(47, 8)] = true })
             assert.same({ [72] = { 5, 6 } }, result.reputations)
             assert.same({ 2, 11 }, result.pvp)
+        end)
+    end)
+
+    describe("categoryCounts", function()
+        it("counts done (checked or pending) and total per category, only for categories in the seed", function()
+            local current = slot({}, {
+                locations = {
+                    [questLocation(1)] = true, [questLocation(2)] = true, [questLocation(3)] = true,
+                    [levelLocation(5)] = true, [levelLocation(6)] = true,
+                },
+                checked = { [questLocation(1)] = true },
+            })
+            local counts = Checks.categoryCounts(current, { [questLocation(2)] = true })
+            local LocCat = ns.Ids.LocCat
+            assert.same({
+                [LocCat.QUEST] = { done = 2, total = 3 },
+                [LocCat.LEVEL] = { done = 0, total = 2 },
+            }, counts)
+        end)
+
+        it("counts only server-checked locations when pending is nil", function()
+            local current = slot({}, {
+                locations = { [questLocation(1)] = true, [questLocation(2)] = true },
+                checked = { [questLocation(1)] = true },
+            })
+            assert.same({ [ns.Ids.LocCat.QUEST] = { done = 1, total = 2 } }, Checks.categoryCounts(current))
+        end)
+
+        it("does not count a location that is both checked and pending twice", function()
+            local current = slot({}, {
+                locations = { [questLocation(1)] = true },
+                checked = { [questLocation(1)] = true },
+            })
+            assert.same({ [ns.Ids.LocCat.QUEST] = { done = 1, total = 1 } },
+                Checks.categoryCounts(current, { [questLocation(1)] = true }))
+        end)
+
+        it("is empty when the slot has no locations", function()
+            assert.same({}, Checks.categoryCounts({}))
+            assert.same({}, Checks.categoryCounts({ locations = "broken" }))
+        end)
+
+        it("ignores an id that does not decode", function()
+            local current = slot({}, { locations = { [questLocation(1)] = true, [5] = true, ["x"] = true } })
+            assert.same({ [ns.Ids.LocCat.QUEST] = { done = 0, total = 1 } }, Checks.categoryCounts(current))
         end)
     end)
 

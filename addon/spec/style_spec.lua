@@ -66,6 +66,7 @@ describe("Style", function()
             quest = "QuestNormal", boss = "VignetteKill", area = "Waypoint-MapPin-Untracked",
             level = "bags-greenarrow", pvp = "questlog-questtypeicon-pvp", zone = "Waypoint-MapPin-Untracked",
             trap = "questlog-questtypeicon-questfailed",
+            checkDone = "ui-questtracker-tracker-check", checkOpen = "ui-questtracker-objective-nub",
         }, Style.ICONS)
         assert.equals("worldquest-icon-alchemy", Style.professionIcon(171))
         assert.equals("worldquest-icon-firstaid", Style.professionIcon(129))
@@ -73,6 +74,11 @@ describe("Style", function()
             assert.matches("^worldquest%-icon%-%l+$", Style.professionIcon(skillLineId), profession.key)
         end
         assert.is_nil(Style.professionIcon(999999))
+    end)
+
+    it("colours objective tracker lines like Blizzard's own: open light grey, done dark grey", function()
+        assert.equals("cccccc", Style.COLORS.trackerOpen.hex)
+        assert.equals("999999", Style.COLORS.trackerDone.hex)
     end)
 
     it("keeps secondary text and the progress fill dark or light enough to read", function()

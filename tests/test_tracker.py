@@ -140,6 +140,7 @@ class RoundTripCase(unittest.TestCase):
         self.assertEqual(b.goal_level, a.goal_level)
         self.assertEqual(b.selected_professions, a.selected_professions)
         self.assertEqual(b.allowed_zones, a.allowed_zones)
+        self.assertEqual(b.outleveled_zones, a.outleveled_zones)
         self.assertEqual(b.starting_skills, a.starting_skills)
         self.assertEqual(b.goal_location_ids, a.goal_location_ids)
 
@@ -169,6 +170,7 @@ class TestSlotDataOptions(unittest.TestCase):
     def test_the_non_default_seed_exercises_the_random_draws(self):
         world = world_of(generate(SOURCE_SEED, non_default_options()))
         self.assertIsNotNone(world.level_zone)  # starting level above the start zone: a level zone is drawn
+        self.assertTrue(world.outleveled_zones)  # the generic Toggle value is on, with the starting level at 20
         primaries = [p for p in world.selected_professions if p.kind == "primary"]
         self.assertEqual(len(primaries), options.PRIMARIES_PER_CHARACTER)  # solo mode cut the five listed down
         self.assertTrue(world.location_specs)

@@ -7,6 +7,7 @@ QUEST_COLUMNS = ("quest_id", "name", "zone_ui_map_id", "req_level", "faction", "
                  "prereq_quest_ids", "extra_zone_ids", "name_suffix")
 RECIPE_COLUMNS = ("spell_id", "skill_line_id", "name", "learned_at", "release", "name_suffix")
 RECIPE_SOURCE_COLUMNS = ("spell_id", "source", "ui_map_id", "instance_id", "faction", "release")
+ENCOUNTER_COLUMNS = ("encounter_id", "name", "instance_id", "release")
 
 
 def render_csv(comments: list[str], columns: tuple[str, ...], rows: list[tuple]) -> str:

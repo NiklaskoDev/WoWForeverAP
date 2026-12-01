@@ -2463,7 +2463,578 @@ ns.Data = {
 			["zone"] = 1418,
 		},
 	},
-	["bosses"] = {},
+	["bosses"] = {
+		[343] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Zevrim Thornhoof",
+			["zone"] = 1444,
+		},
+		[344] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Hydrospawn",
+			["zone"] = 1444,
+		},
+		[345] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Lethtendris",
+			["zone"] = 1444,
+		},
+		[346] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Alzzin the Wildshaper",
+			["zone"] = 1444,
+		},
+		[347] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Illyanna Ravenoak",
+			["zone"] = 1444,
+		},
+		[348] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Magister Kalendris",
+			["zone"] = 1444,
+		},
+		[349] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Immol'thar",
+			["zone"] = 1444,
+		},
+		[350] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Tendris Warpwood",
+			["zone"] = 1444,
+		},
+		[361] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Prince Tortheldrin",
+			["zone"] = 1444,
+		},
+		[362] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Guard Mol'dar",
+			["zone"] = 1444,
+		},
+		[363] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Stomper Kreeg",
+			["zone"] = 1444,
+		},
+		[364] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Guard Fengus",
+			["zone"] = 1444,
+		},
+		[365] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Guard Slip'kik",
+			["zone"] = 1444,
+		},
+		[366] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Captain Kromcrush",
+			["zone"] = 1444,
+		},
+		[367] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Cho'Rush the Observer",
+			["zone"] = 1444,
+		},
+		[368] = {
+			["instance"] = "Dire Maul",
+			["name"] = "King Gordok",
+			["zone"] = 1444,
+		},
+		[422] = {
+			["instance"] = "Maraudon",
+			["name"] = "Noxxion",
+			["zone"] = 1443,
+		},
+		[423] = {
+			["instance"] = "Maraudon",
+			["name"] = "Razorlash",
+			["zone"] = 1443,
+		},
+		[424] = {
+			["instance"] = "Maraudon",
+			["name"] = "Lord Vyletongue",
+			["zone"] = 1443,
+		},
+		[425] = {
+			["instance"] = "Maraudon",
+			["name"] = "Celebras the Cursed",
+			["zone"] = 1443,
+		},
+		[426] = {
+			["instance"] = "Maraudon",
+			["name"] = "Landslide",
+			["zone"] = 1443,
+		},
+		[427] = {
+			["instance"] = "Maraudon",
+			["name"] = "Tinkerer Gizlock",
+			["zone"] = 1443,
+		},
+		[428] = {
+			["instance"] = "Maraudon",
+			["name"] = "Rotgrip",
+			["zone"] = 1443,
+		},
+		[429] = {
+			["instance"] = "Maraudon",
+			["name"] = "Princess Theradras",
+			["zone"] = 1443,
+		},
+		[444] = {
+			["instance"] = "Scarlet Monastery",
+			["name"] = "Interrogator Vishas",
+			["zone"] = 1420,
+		},
+		[446] = {
+			["instance"] = "Scarlet Monastery",
+			["name"] = "Houndmaster Loksey",
+			["zone"] = 1420,
+		},
+		[447] = {
+			["instance"] = "Scarlet Monastery",
+			["name"] = "Arcanist Doan",
+			["zone"] = 1420,
+		},
+		[448] = {
+			["instance"] = "Scarlet Monastery",
+			["name"] = "Herod",
+			["zone"] = 1420,
+		},
+		[449] = {
+			["instance"] = "Scarlet Monastery",
+			["name"] = "High Inquisitor Fairbanks",
+			["zone"] = 1420,
+		},
+		[450] = {
+			["instance"] = "Scarlet Monastery",
+			["name"] = "High Inquisitor Whitemane",
+			["zone"] = 1420,
+		},
+		[547] = {
+			["instance"] = "Uldaman",
+			["name"] = "Revelosh",
+			["zone"] = 1418,
+		},
+		[548] = {
+			["instance"] = "Uldaman",
+			["name"] = "The Lost Dwarves",
+			["zone"] = 1418,
+		},
+		[549] = {
+			["instance"] = "Uldaman",
+			["name"] = "Ironaya",
+			["zone"] = 1418,
+		},
+		[551] = {
+			["instance"] = "Uldaman",
+			["name"] = "Ancient Stone Keeper",
+			["zone"] = 1418,
+		},
+		[552] = {
+			["instance"] = "Uldaman",
+			["name"] = "Galgann Firehammer",
+			["zone"] = 1418,
+		},
+		[553] = {
+			["instance"] = "Uldaman",
+			["name"] = "Grimlok",
+			["zone"] = 1418,
+		},
+		[554] = {
+			["instance"] = "Uldaman",
+			["name"] = "Archaedas",
+			["zone"] = 1418,
+		},
+		[585] = {
+			["instance"] = "Wailing Caverns",
+			["name"] = "Lady Anacondra",
+			["zone"] = 1413,
+		},
+		[586] = {
+			["instance"] = "Wailing Caverns",
+			["name"] = "Lord Cobrahn",
+			["zone"] = 1413,
+		},
+		[587] = {
+			["instance"] = "Wailing Caverns",
+			["name"] = "Kresh",
+			["zone"] = 1413,
+		},
+		[588] = {
+			["instance"] = "Wailing Caverns",
+			["name"] = "Lord Pythas",
+			["zone"] = 1413,
+		},
+		[589] = {
+			["instance"] = "Wailing Caverns",
+			["name"] = "Skum",
+			["zone"] = 1413,
+		},
+		[590] = {
+			["instance"] = "Wailing Caverns",
+			["name"] = "Lord Serpentis",
+			["zone"] = 1413,
+		},
+		[591] = {
+			["instance"] = "Wailing Caverns",
+			["name"] = "Verdan the Everliving",
+			["zone"] = 1413,
+		},
+		[592] = {
+			["instance"] = "Wailing Caverns",
+			["name"] = "Mutanus the Devourer",
+			["zone"] = 1413,
+		},
+		[593] = {
+			["instance"] = "Zul'Farrak",
+			["name"] = "Hydromancer Velratha",
+			["zone"] = 1446,
+		},
+		[595] = {
+			["instance"] = "Zul'Farrak",
+			["name"] = "Antu'sul",
+			["zone"] = 1446,
+		},
+		[596] = {
+			["instance"] = "Zul'Farrak",
+			["name"] = "Theka the Martyr",
+			["zone"] = 1446,
+		},
+		[597] = {
+			["instance"] = "Zul'Farrak",
+			["name"] = "Witch Doctor Zum'rah",
+			["zone"] = 1446,
+		},
+		[598] = {
+			["instance"] = "Zul'Farrak",
+			["name"] = "Nekrum Gutchewer",
+			["zone"] = 1446,
+		},
+		[599] = {
+			["instance"] = "Zul'Farrak",
+			["name"] = "Shadowpriest Sezz'ziz",
+			["zone"] = 1446,
+		},
+		[600] = {
+			["instance"] = "Zul'Farrak",
+			["name"] = "Chief Ukorz Sandscalp",
+			["zone"] = 1446,
+		},
+		[1887] = {
+			["instance"] = "Uldaman",
+			["name"] = "Obsidian Sentinel",
+			["zone"] = 1418,
+		},
+		[2741] = {
+			["instance"] = "The Deadmines",
+			["name"] = "Rhahk'Zor",
+			["zone"] = 1436,
+		},
+		[2742] = {
+			["instance"] = "The Deadmines",
+			["name"] = "Sneed",
+			["zone"] = 1436,
+		},
+		[2743] = {
+			["instance"] = "The Deadmines",
+			["name"] = "Gilnid",
+			["zone"] = 1436,
+		},
+		[2744] = {
+			["instance"] = "The Deadmines",
+			["name"] = "Captain Greenskin",
+			["zone"] = 1436,
+		},
+		[2745] = {
+			["instance"] = "The Deadmines",
+			["name"] = "Mr. Smite",
+			["zone"] = 1436,
+		},
+		[2746] = {
+			["instance"] = "The Deadmines",
+			["name"] = "Cookie",
+			["zone"] = 1436,
+		},
+		[2747] = {
+			["instance"] = "The Deadmines",
+			["name"] = "Edwin VanCleef",
+			["zone"] = 1436,
+		},
+		[2748] = {
+			["instance"] = "Shadowfang Keep",
+			["name"] = "Rethilgore",
+			["zone"] = 1421,
+		},
+		[2749] = {
+			["instance"] = "Shadowfang Keep",
+			["name"] = "Razorclaw the Butcher",
+			["zone"] = 1421,
+		},
+		[2750] = {
+			["instance"] = "Shadowfang Keep",
+			["name"] = "Baron Silverlaine",
+			["zone"] = 1421,
+		},
+		[2751] = {
+			["instance"] = "Shadowfang Keep",
+			["name"] = "Commander Springvale",
+			["zone"] = 1421,
+		},
+		[2752] = {
+			["instance"] = "Shadowfang Keep",
+			["name"] = "Odo the Blindwatcher",
+			["zone"] = 1421,
+		},
+		[2753] = {
+			["instance"] = "Shadowfang Keep",
+			["name"] = "Fenrus the Devourer",
+			["zone"] = 1421,
+		},
+		[2754] = {
+			["instance"] = "Shadowfang Keep",
+			["name"] = "Wolf Master Nandos",
+			["zone"] = 1421,
+		},
+		[2755] = {
+			["instance"] = "Shadowfang Keep",
+			["name"] = "Archmage Arugal",
+			["zone"] = 1421,
+		},
+		[2768] = {
+			["instance"] = "Gnomeregan",
+			["name"] = "Grubbis",
+			["zone"] = 1426,
+		},
+		[2769] = {
+			["instance"] = "Gnomeregan",
+			["name"] = "Viscous Fallout",
+			["zone"] = 1426,
+		},
+		[2770] = {
+			["instance"] = "Gnomeregan",
+			["name"] = "Electrocutioner 6000",
+			["zone"] = 1426,
+		},
+		[2771] = {
+			["instance"] = "Gnomeregan",
+			["name"] = "Crowd Pummeler 9-60",
+			["zone"] = 1426,
+		},
+		[2772] = {
+			["instance"] = "Gnomeregan",
+			["name"] = "Mekgineer Thermaplugg",
+			["zone"] = 1426,
+		},
+		[2773] = {
+			["instance"] = "Razorfen Kraul",
+			["name"] = "Roogug",
+			["zone"] = 1413,
+		},
+		[2774] = {
+			["instance"] = "Razorfen Kraul",
+			["name"] = "Aggem Thorncurse",
+			["zone"] = 1413,
+		},
+		[2775] = {
+			["instance"] = "Razorfen Kraul",
+			["name"] = "Death Speaker Jargba",
+			["zone"] = 1413,
+		},
+		[2776] = {
+			["instance"] = "Razorfen Kraul",
+			["name"] = "Overlord Ramtusk",
+			["zone"] = 1413,
+		},
+		[2777] = {
+			["instance"] = "Razorfen Kraul",
+			["name"] = "Agathelos the Raging",
+			["zone"] = 1413,
+		},
+		[2778] = {
+			["instance"] = "Razorfen Kraul",
+			["name"] = "Charlga Razorflank",
+			["zone"] = 1413,
+		},
+		[2779] = {
+			["instance"] = "Scarlet Monastery",
+			["name"] = "Bloodmage Thalnos",
+			["zone"] = 1420,
+		},
+		[2780] = {
+			["instance"] = "Razorfen Downs",
+			["name"] = "Tuten'kash",
+			["zone"] = 1413,
+		},
+		[2781] = {
+			["instance"] = "Razorfen Downs",
+			["name"] = "Plaguemaw the Rotting",
+			["zone"] = 1413,
+		},
+		[2782] = {
+			["instance"] = "Razorfen Downs",
+			["name"] = "Mordresh Fire Eye",
+			["zone"] = 1413,
+		},
+		[2784] = {
+			["instance"] = "Razorfen Downs",
+			["name"] = "Glutton",
+			["zone"] = 1413,
+		},
+		[2785] = {
+			["instance"] = "Razorfen Downs",
+			["name"] = "Amnennar the Coldbringer",
+			["zone"] = 1413,
+		},
+		[2792] = {
+			["instance"] = "Dire Maul",
+			["name"] = "Pusillin",
+			["zone"] = 1444,
+		},
+		[2801] = {
+			["instance"] = "Scholomance",
+			["name"] = "Darkmaster Gandling",
+			["zone"] = 1422,
+		},
+		[2802] = {
+			["instance"] = "Scholomance",
+			["name"] = "Doctor Theolen Krastinov",
+			["zone"] = 1422,
+		},
+		[2803] = {
+			["instance"] = "Scholomance",
+			["name"] = "Instructor Malicia",
+			["zone"] = 1422,
+		},
+		[2804] = {
+			["instance"] = "Scholomance",
+			["name"] = "Jandice Barov",
+			["zone"] = 1422,
+		},
+		[2805] = {
+			["instance"] = "Scholomance",
+			["name"] = "Kirtonos",
+			["zone"] = 1422,
+		},
+		[2806] = {
+			["instance"] = "Scholomance",
+			["name"] = "Lady Illucia Barov",
+			["zone"] = 1422,
+		},
+		[2807] = {
+			["instance"] = "Scholomance",
+			["name"] = "Lord Alexei Barov",
+			["zone"] = 1422,
+		},
+		[2808] = {
+			["instance"] = "Scholomance",
+			["name"] = "Lorekeeper Polkelt",
+			["zone"] = 1422,
+		},
+		[2809] = {
+			["instance"] = "Scholomance",
+			["name"] = "Marduk Blackpool",
+			["zone"] = 1422,
+		},
+		[2810] = {
+			["instance"] = "Scholomance",
+			["name"] = "Ras Frostwhisperer",
+			["zone"] = 1422,
+		},
+		[2811] = {
+			["instance"] = "Scholomance",
+			["name"] = "Rattlegore",
+			["zone"] = 1422,
+		},
+		[2812] = {
+			["instance"] = "Scholomance",
+			["name"] = "The Ravenian",
+			["zone"] = 1422,
+		},
+		[2813] = {
+			["instance"] = "Scholomance",
+			["name"] = "Vectus",
+			["zone"] = 1422,
+		},
+		[2910] = {
+			["instance"] = "Blackfathom Deeps",
+			["name"] = "Aku'mai",
+			["zone"] = 1440,
+		},
+		[2911] = {
+			["instance"] = "Blackfathom Deeps",
+			["name"] = "Twilight Lord Kelris",
+			["zone"] = 1440,
+		},
+		[2912] = {
+			["instance"] = "Blackfathom Deeps",
+			["name"] = "Old Serra'kis",
+			["zone"] = 1440,
+		},
+		[2913] = {
+			["instance"] = "Blackfathom Deeps",
+			["name"] = "Lorgus Jett",
+			["zone"] = 1440,
+		},
+		[2914] = {
+			["instance"] = "Blackfathom Deeps",
+			["name"] = "Geilhast",
+			["zone"] = 1440,
+		},
+		[2915] = {
+			["instance"] = "Blackfathom Deeps",
+			["name"] = "Lady Sarevess",
+			["zone"] = 1440,
+		},
+		[2916] = {
+			["instance"] = "Blackfathom Deeps",
+			["name"] = "Ghamoo-ra",
+			["zone"] = 1440,
+		},
+		[3582] = {
+			["instance"] = "The Temple of Atal'Hakkar",
+			["name"] = "Atal'alarion",
+			["zone"] = 1435,
+		},
+		[3583] = {
+			["instance"] = "The Temple of Atal'Hakkar",
+			["name"] = "Avatar of Hakkar",
+			["zone"] = 1435,
+		},
+		[3584] = {
+			["instance"] = "The Temple of Atal'Hakkar",
+			["name"] = "Shade of Eranikus",
+			["zone"] = 1435,
+		},
+		[3585] = {
+			["instance"] = "The Temple of Atal'Hakkar",
+			["name"] = "Hazzas",
+			["zone"] = 1435,
+		},
+		[3586] = {
+			["instance"] = "The Temple of Atal'Hakkar",
+			["name"] = "Morphaz",
+			["zone"] = 1435,
+		},
+		[3587] = {
+			["instance"] = "The Temple of Atal'Hakkar",
+			["name"] = "Weaver",
+			["zone"] = 1435,
+		},
+		[3588] = {
+			["instance"] = "The Temple of Atal'Hakkar",
+			["name"] = "Dreamscythe",
+			["zone"] = 1435,
+		},
+		[3589] = {
+			["instance"] = "The Temple of Atal'Hakkar",
+			["name"] = "Jammal'an the Prophet",
+			["zone"] = 1435,
+		},
+	},
 	["carePackageItemId"] = 5140000001,
 	["factions"] = {
 		[21] = "Booty Bay",

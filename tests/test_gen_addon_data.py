@@ -74,11 +74,14 @@ def test_generated_category_tables_match_the_csv_data():
 def test_generated_boss_table_follows_instances_and_encounters():
     files = read_shipped_files()
     files["instances.csv"] += "9100,Fixture Dungeon,dungeon,1436,15,5,both,1\n"
-    files["encounters.csv"] += "9001,Boss A,9100,1\n"
+    files["encounters.csv"] = "encounter_id,name,instance_id,release\n9001,Boss A,9100,1\n"
     text = gen.build_generated(parse_game_data(files))
     tables = parse_assignments("DATA = " + text.split(DATA_PREFIX, 1)[1])["DATA"]
     assert tables["bosses"] == {9001: {"name": "Boss A", "instance": "Fixture Dungeon", "zone": 1436}}
-    assert generated_data()["bosses"] == {}  # the shipped data has no boss rows yet
+    shipped_bosses = generated_data()["bosses"]
+    assert set(shipped_bosses) == {encounter.encounter_id for encounter in load_game_data().encounters}
+    assert len(shipped_bosses) == 114
+    assert shipped_bosses[2747] == {"name": "Edwin VanCleef", "instance": "The Deadmines", "zone": 1436}
 
 
 def test_generated_recipe_table_carries_line_name_and_learned_at_of_every_recipe():

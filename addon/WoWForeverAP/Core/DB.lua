@@ -8,7 +8,7 @@ ns.DB = DB
 local KIND_CHECK = "check"
 
 --- Account-wide UI options: every key has a default that fills in when it is missing.
-DB.UI_DEFAULTS = { mapOverlay = true, zoneWarnings = true }
+DB.UI_DEFAULTS = { mapOverlay = true, zoneWarnings = true, trackerBlock = true, trackerBlockCollapsed = false }
 
 local function ensureTables(db)
     db.characters = db.characters or {}

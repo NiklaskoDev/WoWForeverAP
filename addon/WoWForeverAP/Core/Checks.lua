@@ -18,8 +18,20 @@ local function releaseOf(slot)
     return type(release) == "number" and release or nil
 end
 
---- "start", "unlocked", "locked" or "unavailable" (another faction, a later content release, or a zone that starts
---- above the goal level) for a zone;
+local function listContains(list, value)
+    if type(list) ~= "table" then
+        return false
+    end
+    for _, entry in ipairs(list) do
+        if entry == value then
+            return true
+        end
+    end
+    return false
+end
+
+--- "start", "unlocked", "locked" or "unavailable" (another faction, a later content release, a zone that starts
+--- above the goal level, or a zone the seed left out as outleveled) for a zone;
 --- nil for a map the data does not list (cities, dungeons, zones Forever added after the data was made).
 function Checks.zoneState(slot, uiMapId)
     local zone = ns.Data.zones[uiMapId]
@@ -38,6 +50,9 @@ function Checks.zoneState(slot, uiMapId)
     local goal = options.goalLevel
     if type(goal) == "number" and zone.min > goal then
         return "unavailable" -- no item will ever unlock it: the seed leaves the zone out
+    end
+    if listContains(options.outleveledZones, uiMapId) then
+        return "unavailable" -- the seed left it out: the character has outgrown it
     end
     if ns.Inbox.hasItem(slot, ns.Ids.itemId(ns.Ids.ItemCat.ZONE, uiMapId)) then
         return "unlocked"
@@ -92,6 +107,25 @@ local function openLocations(slot, pending)
         end
     end
     return open
+end
+
+--- Done and total locations per category over the whole seed: { [LocCat] = { done = n, total = n } }. A location
+--- is done when the server checked it or it waits in the outbox (`pending`, a set of location ids, may be nil).
+--- Only categories that hold a location appear; ids that do not decode are ignored.
+function Checks.categoryCounts(slot, pending)
+    local counts = {}
+    for locationId in pairs(type(slot.locations) == "table" and slot.locations or {}) do
+        local category = ns.Ids.tryDecode(locationId)
+        if category then
+            local count = counts[category] or { done = 0, total = 0 }
+            counts[category] = count
+            count.total = count.total + 1
+            if ns.Inbox.isChecked(slot, locationId) or (pending and pending[locationId]) then
+                count.done = count.done + 1
+            end
+        end
+    end
+    return counts
 end
 
 local function zoneRank(state)

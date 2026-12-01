@@ -108,6 +108,13 @@ class StartingSkills(OptionCounter):
     default: dict[str, int] = {}
 
 
+class ExcludeOutleveledZones(Toggle):
+    """Zones whose top level is below Starting Level are left out of the seed: no unlock item, and no quest, area,
+    boss, reputation or recipe check that needs them. You may still travel, gather and farm there; they just hold
+    no checks. The start zone and the zone for your starting level always stay."""
+    display_name = "Exclude Outleveled Zones"
+
+
 class Professions(OptionSet):
     """Professions whose tiers are items and whose skill milestones are locations."""
     display_name = "Professions"
@@ -218,8 +225,9 @@ class CarePackageStacks(Range):
 
 class BossChecks(Toggle):
     """Killing a dungeon boss is a check, for dungeons whose entrance zone is in the seed. Off by default: the
-    boss encounter ids have to be captured in the live Forever client first, so with the current data this
-    category has no checks."""
+    encounter ids come from the Forever client's DungeonEncounter table, but only one of them has been seen in
+    the live client, and the difficulty of the Blackfathom Deeps, Gnomeregan and Sunken Temple rows is
+    unconfirmed. Turn it on to try them, and report bosses that do not count."""
     display_name = "Boss Checks"
 
 
@@ -329,6 +337,7 @@ class WoWForeverOptions(PerGameCommonOptions):
     goal_profession_skill: GoalProfessionSkill
     starting_level: StartingLevel
     starting_skills: StartingSkills
+    exclude_outleveled_zones: ExcludeOutleveledZones
     professions: Professions
     profession_mode: ProfessionMode
     team_size: TeamSize

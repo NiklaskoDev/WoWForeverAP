@@ -303,7 +303,7 @@ class TestSelectionUnderACap(unittest.TestCase):
     def test_bosses_of_an_instance_above_the_goal_are_dropped(self):
         files = read_shipped_files()
         files["instances.csv"] += "9100,Low Dungeon,dungeon,1436,15,5,both,1\n9101,High Raid,raid,1434,40,40,both,1\n"
-        files["encounters.csv"] += "9001,Low Boss,9100,1\n9002,High Boss,9101,1\n"
+        files["encounters.csv"] = "encounter_id,name,instance_id,release\n9001,Low Boss,9100,1\n9002,High Boss,9101,1\n"
         data = parse_game_data(files)
 
         def names(goal_level: int) -> set[str]:

@@ -76,6 +76,9 @@ function Commands.startLines(slot)
     if (tonumber(options.levelZone) or 0) > 0 then
         lines[#lines + 1] = ns.L.START_LEVEL_ZONE:format(ns.Names.zone(options.levelZone))
     end
+    if type(options.outleveledZones) == "table" and #options.outleveledZones > 0 then
+        lines[#lines + 1] = ns.L.START_OUTLEVELED_ZONES:format(#options.outleveledZones)
+    end
     return lines
 end
 
@@ -149,6 +152,9 @@ function handlers.unlink()
     local guid = player()
     if guid and ns.Link.unlink(ns.db, guid) then
         ns.Notify.say("UNLINK_OK")
+        if ns.TrackerBlock then
+            ns.TrackerBlock.refresh()
+        end
     else
         ns.Notify.say("NOT_LINKED")
     end

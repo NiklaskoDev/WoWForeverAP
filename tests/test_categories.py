@@ -31,7 +31,8 @@ def fixture_files() -> dict[str, str]:
         "9102,Horde Dungeon,dungeon,1411,10,5,horde,1\n"            # Durotar: not in an alliance seed
         "9103,Later Dungeon,dungeon,1436,20,5,both,2\n"
         "9104,Gate Dungeon,dungeon,1429,15,5,both,1\n")             # start zone, but level 15
-    files["encounters.csv"] += (
+    # the fixture bosses only: the shipped ones would make every expected set depend on the real data
+    files["encounters.csv"] = "encounter_id,name,instance_id,release\n" + (
         "9001,Boss A,9100,1\n9002,Boss B,9100,1\n9003,Raid Boss,9101,1\n9004,Horde Boss,9102,1\n"
         "9005,Later Boss,9103,2\n9006,Late Addition,9100,2\n9007,Gate Boss,9104,1\n")
     files["discoveries.csv"] += (
@@ -263,7 +264,8 @@ class TestDefaults(WoWWorldBase):
         self.assertNotIn(LocationKind.REPUTATION, kinds)
         self.assertNotIn(LocationKind.PVP, kinds)
 
-    def test_shipped_data_has_no_boss_rows_yet_so_the_boss_category_adds_nothing(self):
+    def test_shipped_data_has_boss_rows_but_the_default_seed_has_no_boss_check(self):
+        self.assertTrue(load_game_data().encounters)
         self.assertNotIn(LocationKind.BOSS, self.kinds())
 
     def test_default_world_is_beatable_with_all_items_and_not_without(self):
@@ -352,7 +354,7 @@ class TestEveryCategoryOn(WoWWorldBase):
             if spec.kind in EXTRA_KINDS:
                 found.add(spec.kind)
                 self.assertEqual(ids.decode(location.address), (CATEGORY_IDS[spec.kind], spec.native))
-        self.assertEqual(found, EXTRA_KINDS - {LocationKind.BOSS})
+        self.assertEqual(found, EXTRA_KINDS)
 
     def test_slot_data_switches_are_all_true(self):
         self.assertEqual(self.world.fill_slot_data()["categories"], {**{key: True for key in ALL_FULL}, **RECIPES_OFF})
@@ -416,6 +418,42 @@ class TestBossRules(FixtureWorld):
         everything_but_the_entrance = [zone.item_name for zone in self.world.allowed_zones
                                        if zone.ui_map_id != 1434]
         self.assertFalse(self.reachable("Fixture Raid: Raid Boss", *everything_but_the_entrance))
+
+
+class ShippedBossChecks:
+    """Mixin: boss checks on the shipped encounters (plan 026), one boss and its entrance zone per faction."""
+    boss = entrance = ""
+
+    def reachable(self, *items: str) -> bool:
+        state = CollectionState(self.multiworld)
+        for item in items:
+            state.collect(self.world.create_item(item))
+        return state.can_reach(self.boss, "Location", self.player)
+
+    def test_the_boss_is_a_location_of_the_seed(self):
+        self.assertIn(self.boss, {spec.name for spec in self.world.location_specs if spec.kind is LocationKind.BOSS})
+
+    def test_the_world_is_beatable_with_all_items_and_not_without(self):
+        self.assertBeatable(False)
+        self.collect(self.multiworld.itempool)
+        self.assertBeatable(True)
+
+    def test_the_boss_needs_its_entrance_zone(self):
+        everything_else = [zone.item_name for zone in self.world.allowed_zones if zone.item_name != self.entrance]
+        self.assertFalse(self.reachable(*everything_else))
+        self.assertTrue(self.reachable(*everything_else, self.entrance))
+
+
+class TestShippedBossesAlliance(ShippedBossChecks, WorldTestBase):
+    game = GAME
+    options = {"faction": "alliance", "start_zone": "elwynn_forest", "boss_checks": True, "boss_weight": 100}
+    boss, entrance = "The Deadmines: Edwin VanCleef", "Zone: Westfall"
+
+
+class TestShippedBossesHorde(ShippedBossChecks, WorldTestBase):
+    game = GAME
+    options = {"faction": "horde", "start_zone": "durotar", "boss_checks": True, "boss_weight": 100}
+    boss, entrance = "Shadowfang Keep: Rethilgore", "Zone: Silverpine Forest"
 
 
 class TestDiscoveryRules(FixtureWorld):

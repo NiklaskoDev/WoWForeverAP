@@ -37,6 +37,7 @@ Rules\Traps.lua
 UI\Panel.lua
 UI\MapShapes.lua
 UI\MapOverlay.lua
+UI\TrackerBlock.lua
 UI\Settings.lua
 Commands.lua
 Main.lua

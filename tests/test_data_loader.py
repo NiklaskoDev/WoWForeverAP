@@ -419,9 +419,9 @@ def test_category_ap_names_and_native_ids_follow_the_plan():
 
 def test_an_instance_may_be_a_raid_and_encounters_may_be_empty():
     raid = "409,Molten Core,raid,1434,50,40,both,1\n"
-    data = parse_game_data(with_rows("instances", INSTANCE_HEADER, TEST_INSTANCE, raid))
+    data = parse_game_data(with_rows("instances", INSTANCE_HEADER, TEST_INSTANCE, raid, encounters=ENCOUNTER_HEADER))
     assert [instance.kind for instance in data.instances] == ["dungeon", "raid"]
-    assert not parse_game_data(shipped(encounters=ENCOUNTER_HEADER)).encounters
+    assert not data.encounters
 
 
 @pytest.mark.parametrize("row, fragment", [

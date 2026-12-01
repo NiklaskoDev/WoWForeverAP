@@ -340,6 +340,18 @@ describe("Traps", function()
             assert.is_false(ns.Traps.isActive(db, SLOT, "grounded"))
         end)
 
+        it("redraws the objective tracker block when a trap ends, and not while one keeps running", function()
+            local refreshed = 0
+            ns.TrackerBlock = { refresh = function() refreshed = refreshed + 1 end }
+            receive(trapId(GROUNDED))
+            receive(trapId(FLIGHT_BAN))
+            scan()
+            ns.Events.dispatch("PLAYER_LEVEL_UP", 2) -- the level trap ends
+            assert.equals(1, refreshed)
+            ns.Events.dispatch("PLAYER_LEVEL_UP", 3) -- nothing ends
+            assert.equals(1, refreshed)
+        end)
+
         it("stays silent and leaves the window alone while a trap keeps running", function()
             receive(trapId(FLIGHT_BAN))
             scan()
@@ -394,13 +406,15 @@ describe("Traps", function()
         end)
 
         it("announces a trap that ran out and redraws the window", function()
-            local redraws = 0
+            local redraws, blockRedraws = 0, 0
             ns.Panel.refresh = function() redraws = redraws + 1 end
+            ns.TrackerBlock = { refresh = function() blockRedraws = blockRedraws + 1 end }
             ns.Traps.onTick()
             now = now + 1800
             ns.Traps.onTick()
             assert.same({ ns.L.TRAP_ENDED:format("Hearthstone Lock Trap") }, chat())
             assert.equals(1, redraws)
+            assert.equals(1, blockRedraws)
             assert.is_false(ns.Traps.isActive(db, SLOT, "hearth_lock"))
         end)
 

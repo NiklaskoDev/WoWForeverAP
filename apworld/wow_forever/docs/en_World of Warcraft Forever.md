@@ -71,6 +71,13 @@ A partly levelled alt can join a seed. `starting_level` (1-59, default 1) and `s
   It is not in the item pool, and `/wfap start`, `/start` and the spoiler log name it. A start zone that still
   covers the next level gets no extra zone.
 - The early zone that covers level 11 is chosen above the starting level instead when that is higher.
+- With `exclude_outleveled_zones` (off by default), zones whose top level is below `starting_level` are left out of
+  the seed: no unlock item and no quest, area, boss, reputation or recipe check that needs them, so a dungeon whose
+  entrance lies there and a city reputation whose home zone is left out go too. A zone at exactly its top level stays
+  (Westfall, 10-20, stays at level 20 and goes at 21). The start zone and the zone for your starting level always
+  stay. You may still travel, gather and farm in a left-out zone, it just holds no checks; the addon shows it as
+  "not in your seed". With a high `starting_level`, boss and reputation checks can end up almost empty. Needs the
+  addon of the same version: an older addon shows these zones as locked.
 
 ### Profession modes
 
@@ -91,7 +98,7 @@ possible, and generation stops with a message when there is none. In team mode t
 which profession: sort that out among yourselves.
 
 `/start` in the client and `/wfap start` in the game show your faction, start zone, goal level and professions
-(and the profession goal and starting level when the seed has them); the spoiler log lists the same lines for every
+(and the profession goal, starting level and the number of outleveled zones left out when the seed has them); the spoiler log lists the same lines for every
 slot.
 
 Your start zone is unlocked from the beginning (`start_zone`), and one more zone of your faction that covers

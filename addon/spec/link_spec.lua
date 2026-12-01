@@ -227,6 +227,15 @@ describe("Link", function()
             assert.equals(ns.L.LINK_LEVEL_WARNING:format(5, 1), chat[2])
         end)
 
+        it("linkPlayer redraws the objective tracker block once, and a refused link does not", function()
+            local refreshed = 0
+            ns.TrackerBlock = { refresh = function() refreshed = refreshed + 1 end }
+            assert.is_false(Link.linkPlayer("NOPE:Slot"))
+            assert.equals(0, refreshed)
+            assert.is_true(Link.linkPlayer("S1:Wow"))
+            assert.equals(1, refreshed)
+        end)
+
         it("linkPlayer says how many seed quests the character has already completed, when the API exists", function()
             local function quest(id) return ns.Ids.locationId(ns.Ids.LocCat.QUEST, id) end
             _G.WoWForeverAP_Inbox = Env.inbox({ locations = { [quest(10)] = true, [quest(11)] = true } })
