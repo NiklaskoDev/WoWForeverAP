@@ -1,6 +1,6 @@
 # 024 — Leave out zones below the starting level
 
-Status: draft
+Status: approved
 Type: feature
 Version impact: minor — a new option and one additive, optional slot-data/inbox key (schema stays 1). Default seeds stay byte-identical (the default-seed digest test is unchanged). The next release would be 0.5.0. No version bump or release without the programmer's word.
 
@@ -157,6 +157,7 @@ Other tests:
 - `addon/spec/commands_spec.lua`: `/wfap start` has `START_OUTLEVELED_ZONES` only when the list is non-empty.
 
 ## Decisions for the programmer
+Resolved 2026-12-01: the programmer accepted every recommendation below (D1-D7 = a), including the D7 data-format addition.
 - **D1 Option shape and default.**
   - (a) `exclude_outleveled_zones` Toggle, default off.
   - (b) The same Toggle, default on: the default digest still holds because `starting_level` 1 removes nothing, but existing YAMLs with `starting_level > 10` would change seeds silently.
