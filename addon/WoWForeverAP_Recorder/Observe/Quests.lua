@@ -245,7 +245,7 @@ function Quests.request()
             retryPending = true
             C_Timer.After(wait, function()
                 retryPending = false
-                Quests.request()
+                pcall(Quests.request) -- a timer runs outside the observer's guard
             end)
         end
         return

@@ -184,6 +184,27 @@ describe("Recorder rules", function()
         _G.print = realPrint
     end)
 
+    it("an error in the delayed snapshot start never reaches the game", function()
+        ns.Store.needsRun = function() error("boom") end
+        game.fire("PLAYER_LOGIN")
+        assert.equals(1, #game.timers)
+        assert.has_no.errors(function() game.runTimers() end)
+        assert.same({}, game.errors)
+    end)
+
+    it("an error in the quest list retry timer never reaches the game", function()
+        game.map = 1429
+        game.maps[1429] = { mapID = 1429, name = "Elwynn Forest", mapType = 3, parentMapID = 1415 }
+        game.fire("ZONE_CHANGED_NEW_AREA")
+        game.time = game.time + 10
+        game.fire("ZONE_CHANGED_NEW_AREA")
+        assert.equals(1, #game.timers)
+        ns.currentMap = function() error("boom") end
+        game.time = game.time + 30
+        assert.has_no.errors(function() game.runTimers() end)
+        assert.same({}, game.errors)
+    end)
+
     it("R1 and R2: never selects, filters, expands, requests or sends", function()
         Scenario.play(game)
         for _, name in ipairs({

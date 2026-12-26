@@ -49,25 +49,35 @@ local function storeInstance(character)
     return 1
 end
 
+--- The map part: the zone the player stands on and its PvP status. Returns the number of records written and the
+--- map's type.
+local function storeMapAndPvp(uiMapId)
+    local record, uiMapType = storeMap(uiMapId)
+    if not record then
+        return 0, uiMapType
+    end
+    storePvp(record)
+    return 1, uiMapType
+end
+
 local function onWorldChanged()
-    local uiMapId = ns.currentMap()
-    if not (Store.dataset() and uiMapId) then
+    if not Store.dataset() then
         return nil
     end
-    local record, uiMapType = storeMap(uiMapId)
-    local stored = 0
-    if record then
-        stored = 1
-        storePvp(record)
+    -- Forever has no dungeon maps, so inside an instance there may be no current map: the instance is recorded anyway.
+    local uiMapId = ns.currentMap()
+    local stored, uiMapType = 0, nil
+    if uiMapId then
+        stored, uiMapType = storeMapAndPvp(uiMapId)
     end
     local instanceType = select(2, ns.tryCall(GetInstanceInfo))
     if type(instanceType) == "string" and instanceType ~= "none" then
         return stored + storeInstance(ns.character())
     end
-    if uiMapType == ZONE_MAP_TYPE then
+    if uiMapId and uiMapType == ZONE_MAP_TYPE then
         lastOutdoorMap = uiMapId
     end
-    return stored
+    return uiMapId and stored or nil
 end
 
 --- A brand-new character's first login names the start zone of its race.

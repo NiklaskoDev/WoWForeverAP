@@ -33,6 +33,20 @@ for _, variant in ipairs(variants) do
                 assert.equals(3, select("#", shared.tryCall(function() return 1, nil, 3 end)))
             end)
 
+            it("returns every value behind a nil, up to the last one", function()
+                local function belt() return "Linen Belt", "available", nil, 10, nil end
+                assert.equals(5, select("#", shared.tryCall(belt)))
+                local a, b, c, d, e = shared.tryCall(belt)
+                assert.same({ "Linen Belt", "available", nil, 10, nil }, { a, b, c, d, e })
+                assert.equals(10, select(4, shared.tryCall(function() return nil, nil, nil, 10 end)))
+                assert.equals(3, select("#", shared.tryCall(function() return nil, nil, nil end)))
+            end)
+
+            it("passes the arguments on, nils included", function()
+                local got = select("#", shared.tryCall(function(...) return ... end, nil, 2, nil))
+                assert.equals(3, got)
+            end)
+
             it("returns nothing for a missing function, a non-function or an error", function()
                 assert.equals(0, select("#", shared.tryCall(nil)))
                 assert.equals(0, select("#", shared.tryCall("not a function")))

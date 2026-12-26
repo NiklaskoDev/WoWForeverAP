@@ -49,7 +49,7 @@ local function onLogin()
     Store.noteBuild()
     noteRefusedSources()
     if type(C_Timer) == "table" and type(C_Timer.After) == "function" then
-        C_Timer.After(Snapshot.DELAY_S, Snapshot.start)
+        C_Timer.After(Snapshot.DELAY_S, guarded(Snapshot.start))
     else
         Snapshot.start()
     end

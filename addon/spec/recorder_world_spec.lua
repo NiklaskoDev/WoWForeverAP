@@ -132,6 +132,72 @@ describe("Recorder world observations", function()
         end)
     end)
 
+    -- Forever has no dungeon maps: inside an instance the game may answer no map at all.
+    describe("instances without a current map", function()
+        before_each(function()
+            game.fire("ZONE_CHANGED_NEW_AREA") -- stands outside on a zone map first
+            game.map = nil
+        end)
+
+        it("records the instance with the last outdoor zone map as its entrance", function()
+            game.instance = { "The Deadmines", "party", 1, "Normal", 5, 0, false, 36, 5, 1000 }
+            game.journalForMap[36] = 63
+            game.fire("PLAYER_ENTERING_WORLD", false)
+            local instance = dataset().instances[36]
+            assert.equals("The Deadmines", instance.name)
+            assert.equals("party", instance.type)
+            assert.equals(5, instance.maxPlayers)
+            assert.same({ [1] = true }, instance.difficulties)
+            assert.equals(5, instance.minLevel)
+            assert.same({ [1429] = true }, instance.entrances)
+            assert.equals(1000, instance.lfgDungeon)
+            assert.equals(63, instance.journal)
+            assert.equals("ok", dataset().sources.world.status)
+        end)
+
+        it("reads the instance id behind a nil in the instance info", function()
+            game.instance = { nil, "party", 1, nil, 5, 0, false, 36, 5, nil }
+            game.fire("ZONE_CHANGED_NEW_AREA")
+            assert.equals("party", dataset().instances[36].type)
+        end)
+
+        it("keeps the lowest level and every difficulty seen", function()
+            game.instance = { "The Deadmines", "party", 1, "Normal", 5, 0, false, 36, 5, 0 }
+            game.level = 20
+            game.fire("PLAYER_ENTERING_WORLD", false)
+            game.level = 18
+            game.instance[3] = 2
+            game.fire("PLAYER_ENTERING_WORLD", false)
+            assert.equals(18, dataset().instances[36].minLevel)
+            assert.same({ [1] = true, [2] = true }, dataset().instances[36].difficulties)
+        end)
+
+        it("records a battleground as an instance of type pvp", function()
+            game.instance = { "Warsong Gulch", "pvp", 0, "", 10, 0, false, 489, 10, 0 }
+            game.fire("PLAYER_ENTERING_WORLD", false)
+            assert.equals("pvp", dataset().instances[489].type)
+        end)
+
+        it("records nothing for an instance id that is not a number", function()
+            game.instance = { "Odd", "party", 1, "", 5, 0, false, nil, 5, 0 }
+            assert.has_no.errors(function() game.fire("PLAYER_ENTERING_WORLD", false) end)
+            assert.same({}, dataset().instances)
+        end)
+
+        it("records nothing when outside an instance and without a map", function()
+            game.fire("PLAYER_ENTERING_WORLD", false)
+            assert.same({}, dataset().instances)
+        end)
+
+        it("counts boss fights inside the instance", function()
+            game.instance = { "Blackfathom Deeps", "party", 1, "Normal", 5, 0, false, 48, 5, 0 }
+            game.fire("ENCOUNTER_START", 2910, "Aku'mai", 1, 5)
+            game.fire("ENCOUNTER_END", 2910, "Aku'mai", 1, 5, 1, { { creatureID = 4829 } })
+            assert.equals(48, dataset().encounters[2910].instance)
+            assert.equals(1, dataset().encounters[2910].difficulties[1].kills)
+        end)
+    end)
+
     describe("areas", function()
         before_each(function()
             game.areaNames[9] = "Northshire Valley"

@@ -310,6 +310,19 @@ describe("Recorder professions, loot and reputation", function()
             assert.is_nil(dataset().recipeItems[2553].dropMaps)
         end)
 
+        it("records an instance drop without a map, and an outdoor drop without a map as no map at all", function()
+            game.map = nil
+            game.inInstance = true
+            game.instance = { "Shadowfang Keep", "party", 1, "Normal", 5, 0, false, 33, 5, 0 }
+            game.fire("LOOT_READY")
+            game.fire("LOOT_OPENED", false, false)
+            assert.same({ [33] = true }, dataset().recipeItems[2553].dropInstances)
+            game.inInstance = false
+            game.fire("LOOT_READY")
+            assert.has_no.errors(function() game.fire("LOOT_OPENED", false, false) end)
+            assert.is_nil(dataset().recipeItems[2553].dropMaps)
+        end)
+
         it("stores nothing for loot that comes from an item", function()
             game.fire("LOOT_READY")
             game.fire("LOOT_OPENED", false, true)
@@ -359,6 +372,14 @@ describe("Recorder professions, loot and reputation", function()
             game.map = 1429
             game.fire("FACTION_STANDING_CHANGED", 72)
             assert.same({ [1519] = 2, [1429] = 1 }, dataset().factions[72].gainMaps)
+        end)
+
+        it("records the reached standing without a map and counts the gain on no map", function()
+            game.map = nil
+            assert.has_no.errors(function() game.fire("FACTION_STANDING_CHANGED", 72) end)
+            assert.same({ [5] = 8 }, dataset().factions[72].reached)
+            assert.is_nil(dataset().factions[72].gainMaps)
+            assert.equals("ok", dataset().sources.reputation.status)
         end)
 
         it("ignores an id that is not a number", function()
