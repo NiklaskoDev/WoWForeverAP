@@ -447,6 +447,202 @@ def test_the_report_header_states_the_outlier_window(imported):
     assert "quest levels more than 10 outside the zone range are dropped" in report
 
 
+# --- plan 028: zone levels and discovery zones against the client's area tables -----------------------------------
+
+ELWYNN_MAP, WESTFALL_MAP, STORMWIND_MAP = 1429, 1436, 1453
+
+
+@pytest.fixture(scope="module")
+def client_areas():
+    return tool._read_area_inputs(FIXTURE, "1.60.1.70959")
+
+
+def _discovery(area_id, ui_map_id, name=None):
+    name = name or f"Area {area_id}"
+    return data_loader.Discovery(area_id, name, ui_map_id, 1, f"Discover X: {name}")
+
+
+def _area(area_id, level, parent_id=0):
+    return tool.Area(area_id, f"Area {area_id}", parent_id, level)
+
+
+def _zone_lines(client_areas, discoveries):
+    zones = data_loader.parse_game_data(tool.shipped_data_files()).zones_by_id
+    lines = tool._area_level_lines(discoveries, zones, client_areas[0])
+    return {line.split("  ")[0].strip(): line for line in lines}
+
+
+ELWYNN_AREAS = range(9101, 9109)  # levels 1 1 2 2 3 13 14 14 in the fixture
+WESTFALL_AREAS = range(9201, 9211)  # levels 14 14 15 15 16 17 18 19 20 25 in the fixture
+
+
+def test_the_fixture_tables_load(client_areas):
+    areas, area_maps = client_areas
+    assert areas[9101] == tool.Area(9101, "Fixture Mill", 12, 1)
+    assert areas[9211].level == 0  # an empty ExplorationLevel counts as 0
+    assert areas[12].parent_id == 0
+    assert area_maps == {12: {ELWYNN_MAP}, 40: {WESTFALL_MAP}, 1519: {STORMWIND_MAP}}  # AreaID 0 rows are skipped
+
+
+@pytest.mark.parametrize("loader, header, column", [
+    (tool.load_area_table, "ID,AreaName_lang,ParentAreaID,ExplorationLevel", "ExplorationLevel"),
+    (tool.load_area_table, "ID,AreaName_lang,ParentAreaID,ExplorationLevel", "AreaName_lang"),
+    (tool.load_area_maps, "UiMapID,AreaID", "AreaID"),
+    (tool.load_area_maps, "UiMapID,AreaID", "UiMapID"),
+])
+def test_a_missing_column_is_an_error_naming_it(loader, header, column):
+    text = ",".join(name for name in header.split(",") if name != column) + "\n"
+    with pytest.raises(AttImportError, match=f"no column {column}"):
+        loader(text)
+
+
+def test_top_area_follows_the_parents_and_stops_at_an_unknown_id(client_areas):
+    areas = client_areas[0]
+    assert tool.top_area(9101, areas) == 12
+    assert tool.top_area(12, areas) == 12
+    assert tool.top_area(77777, areas) == 77777  # unknown ids are their own top area
+    assert tool.top_area(1, {1: _area(1, 0, parent_id=999)}) == 999
+
+
+def test_top_area_raises_on_a_parent_loop():
+    looped = {1: _area(1, 0, parent_id=2), 2: _area(2, 0, parent_id=1)}
+    with pytest.raises(AttImportError, match="loop"):
+        tool.top_area(1, looped)
+
+
+def test_top_area_accepts_a_chain_of_exactly_the_guard_length_and_rejects_one_more():
+    chain = {n: _area(n, 0, parent_id=n + 1) for n in range(1, 12)}
+    chain[tool.AREA_TOP_STEPS] = _area(tool.AREA_TOP_STEPS, 0)  # the 10th area has no parent
+    assert tool.top_area(1, chain) == tool.AREA_TOP_STEPS
+    chain[tool.AREA_TOP_STEPS] = _area(tool.AREA_TOP_STEPS, 0, parent_id=11)
+    chain[11] = _area(11, 0)
+    with pytest.raises(AttImportError, match="loop"):
+        tool.top_area(1, chain)
+
+
+def test_client_zones_keeps_only_zones_csv_zones(client_areas):
+    areas, area_maps = client_areas
+    assert tool.client_zones(9201, areas, area_maps, {ELWYNN_MAP, WESTFALL_MAP}) == {WESTFALL_MAP}
+    assert tool.client_zones(9301, areas, area_maps, {ELWYNN_MAP, WESTFALL_MAP}) == frozenset()
+    assert tool.client_zones(77777, areas, area_maps, {ELWYNN_MAP}) == frozenset()
+
+
+def test_section_6_gives_the_spread_of_each_zones_area_levels(client_areas):
+    lines = _zone_lines(client_areas, [_discovery(a, ELWYNN_MAP) for a in ELWYNN_AREAS]
+                        + [_discovery(a, WESTFALL_MAP) for a in [*WESTFALL_AREAS, 9211]])
+    westfall = lines["Westfall"].split()
+    assert westfall[1:3] == ["10-20", "10"]  # the unlevelled area is not counted
+    assert westfall[3:12] == ["14", "/", "14", "/", "16.5", "/", "20", "/", "25"]
+    assert lines["Elwynn Forest"].split()[2:4] == ["1-10", "8"]
+    assert lines["Dun Morogh"].endswith("no area levels")
+
+
+def test_section_6_flags_exactly_by_the_rule(client_areas):
+    lines = _zone_lines(client_areas, [_discovery(a, ELWYNN_MAP) for a in ELWYNN_AREAS]
+                        + [_discovery(a, WESTFALL_MAP) for a in WESTFALL_AREAS])
+    assert "LOW" in lines["Westfall"] and "HIGH" not in lines["Westfall"]  # p10 14, min 10: 4 off
+    assert "HIGH" in lines["Elwynn Forest"]  # p90 14 is 4 above max 10
+    assert "LOW" not in lines["Elwynn Forest"]  # a start zone is never LOW
+
+
+def test_section_6_lists_the_areas_more_than_two_outside_the_range(client_areas):
+    lines = _zone_lines(client_areas, [_discovery(a, ELWYNN_MAP) for a in ELWYNN_AREAS]
+                        + [_discovery(a, WESTFALL_MAP) for a in WESTFALL_AREAS])
+    assert lines["Westfall"].endswith("Fixture Summit 25")  # 22 is the last level inside 10-20 plus 2
+    assert lines["Elwynn Forest"].endswith("Fixture Ridge 13; Fixture Tower 14; Fixture Keep 14")
+
+
+def _custom_lines(levels, zone_id=WESTFALL_MAP):
+    areas = {n: _area(n, level) for n, level in enumerate(levels, start=1)}
+    zones = data_loader.parse_game_data(tool.shipped_data_files()).zones_by_id
+    lines = tool._area_level_lines([_discovery(n, zone_id) for n in areas], zones, areas)
+    return next(line for line in lines if line.startswith(zones[zone_id].name))
+
+
+@pytest.mark.parametrize("level, low", [(7, True), (8, False), (12, False), (13, True)])
+def test_section_6_low_edge_is_more_than_two_from_the_minimum(level, low):
+    assert ("LOW" in _custom_lines([level] * 8)) is low  # Westfall's minimum is 10
+
+
+@pytest.mark.parametrize("level, high", [(22, False), (23, True)])
+def test_section_6_high_edge_is_more_than_two_above_the_maximum(level, high):
+    assert ("HIGH" in _custom_lines([level] * 8)) is high  # Westfall's maximum is 20
+
+
+def test_section_6_never_flags_low_in_a_start_zone():
+    assert "LOW" not in _custom_lines([5] * 8, zone_id=ELWYNN_MAP) and "HIGH" not in _custom_lines([5] * 8, ELWYNN_MAP)
+    assert "HIGH" in _custom_lines([13] * 8, zone_id=ELWYNN_MAP)  # 13 is 3 above 10
+    assert "LOW" not in _custom_lines([15] * 8, zone_id=ELWYNN_MAP)
+
+
+def test_section_6_says_too_few_below_the_sample_size_and_flags_nothing():
+    seven = _custom_lines([30] * 7)
+    assert "too few" in seven and "LOW" not in seven and "HIGH" not in seven
+    assert "too few" not in _custom_lines([30] * 8)  # exactly LEVEL_SAMPLE_MIN is enough
+    assert "Area 1 30" in seven  # outliers are still listed (30 is more than 2 above 20)
+
+
+def test_section_7_flags_a_misparented_area_and_keeps_the_city_apart(client_areas):
+    areas, area_maps = client_areas
+    zones = data_loader.parse_game_data(tool.shipped_data_files()).zones_by_id
+    lines = tool._discovery_zone_lines(
+        [_discovery(9201, WESTFALL_MAP), _discovery(9101, ELWYNN_MAP),  # right: no line
+         _discovery(9212, ELWYNN_MAP, "Fixture Misparented"),  # a Westfall area filed under Elwynn
+         _discovery(9301, ELWYNN_MAP, "Fixture Docks"),  # city: client map is not in zones.csv
+         _discovery(99999, ELWYNN_MAP, "Nowhere")], zones, areas, area_maps)
+    assert lines == [
+        "FLAG 9212 Fixture Misparented: zones.csv Elwynn Forest, client Westfall",
+        "9301 Fixture Docks: zones.csv Elwynn Forest, client map not in zones.csv (top area 1519)",
+        "FLAG 99999 Nowhere: not in AreaTable",
+        "2 flagged"]
+
+
+def test_section_7_with_no_discoveries_says_zero_flagged(client_areas):
+    areas, area_maps = client_areas
+    assert tool._discovery_zone_lines([], {}, areas, area_maps) == ["0 flagged"]
+
+
+def test_build_report_without_area_tables_says_not_read(imported):
+    result, game_data, raw_count = imported
+    skill_lines, ranks = tool._read_report_inputs(FIXTURE, result.build)
+    report = tool.build_report(result, game_data, skill_lines, ranks, raw_count)
+    assert report.count("  not read") == 2
+    assert "\n6. Zone levels against the client's area levels" in report
+    assert "\n7. Discovery zones against the client's area tree" in report
+
+
+def test_build_report_with_area_tables_lists_both_sections(imported, client_areas):
+    result, game_data, raw_count = imported
+    skill_lines, ranks = tool._read_report_inputs(FIXTURE, result.build)
+    report = tool.build_report(result, game_data, skill_lines, ranks, raw_count, *client_areas)
+    assert "not read" not in report
+    section_6 = report.split("\n6. ")[1].split("\n7. ")[0]
+    assert "Elwynn Forest" in section_6 and "no area levels" in section_6
+    assert report.rstrip().splitlines()[-1].endswith(" flagged")
+
+
+def test_main_report_has_sections_6_and_7(tmp_path):
+    report = tmp_path / "report.txt"
+    assert tool.main(["--att-root", str(FIXTURE), "--out", str(tmp_path / "q.csv"), "--report", str(report)]) == 0
+    text = report.read_text(encoding="utf-8")
+    assert "\n6. Zone levels" in text and "\n7. Discovery zones" in text and "not read" not in text
+
+
+def test_a_missing_area_table_is_an_error_naming_it(att_copy, capsys):
+    (att_copy / ".config" / ".wago" / "AreaTable.1.60.1.70959.csv").unlink()
+    assert tool.main(["--att-root", str(att_copy), "--out", str(att_copy / "q.csv"),
+                      "--report", str(att_copy / "r.txt")]) == 1
+    assert "AreaTable.1.60.1.70959.csv" in capsys.readouterr().err
+
+
+def test_check_does_not_need_the_area_tables(att_copy):
+    args = ["--att-root", str(att_copy), "--out", str(att_copy / "q.csv"), "--report", str(att_copy / "r.txt")]
+    assert tool.main(args) == 0
+    (att_copy / ".config" / ".wago" / "AreaTable.1.60.1.70959.csv").unlink()
+    (att_copy / ".config" / ".wago" / "UiMapAssignment.1.60.1.70959.csv").unlink()
+    assert tool.main([*args, "--check"]) == 0
+
+
 def test_skill_ranks_keep_the_lowest_skill_per_rank():
     text = ("\t[1] = 0,\t-- Alchemy (Apprentice)\r\n\t[2] = 0,\t-- Alchemy (Apprentice)\n"
             "\t[3] = 50,\t-- Alchemy (Journeyman)\n\t[4] = 12,\t-- Elixir of Minor Force\n"
@@ -546,6 +742,7 @@ def test_a_deeply_nested_zone_file_is_an_error_line_not_a_traceback(att_copy, ca
 @pytest.mark.parametrize("relative", [
     "zones/eastern kingdoms/westfall.lua", ".nyi/quests.lua", ".config/constants/maps.lua",
     ".config/exports/Skill Level Requirements.lua", ".config/.wago/UiMap.1.60.1.70959.csv",
+    ".config/.wago/AreaTable.1.60.1.70959.csv", ".config/.wago/UiMapAssignment.1.60.1.70959.csv",
 ])
 def test_a_file_that_is_not_utf8_is_an_error_naming_it(att_copy, capsys, relative):
     (att_copy / relative).write_bytes(b"maproot(\xff\xfe broken")

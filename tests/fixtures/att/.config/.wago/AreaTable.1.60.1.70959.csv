@@ -1,0 +1,25 @@
+ID,ZoneName,AreaName_lang,ParentAreaID,ExplorationLevel
+12,Fixture,Elwynn Forest,0,
+9101,Fixture,Fixture Mill,12,1
+9102,Fixture,Fixture Farm,12,1
+9103,Fixture,Fixture Bridge,12,2
+9104,Fixture,Fixture Pond,12,2
+9105,Fixture,Fixture Grove,12,3
+9106,Fixture,Fixture Ridge,12,13
+9107,Fixture,Fixture Tower,12,14
+9108,Fixture,Fixture Keep,12,14
+40,Fixture,Westfall,0,
+9201,Fixture,Fixture Dunes,40,14
+9202,Fixture,Fixture Silo,40,14
+9203,Fixture,Fixture Mine,40,15
+9204,Fixture,Fixture Coast,40,15
+9205,Fixture,Fixture Lighthouse,40,16
+9206,Fixture,Fixture Cellar,40,17
+9207,Fixture,Fixture Camp,40,18
+9208,Fixture,Fixture Gate,40,19
+9209,Fixture,Fixture Plateau,40,20
+9210,Fixture,Fixture Summit,40,25
+9211,Fixture,Fixture Unlevelled,40,
+9212,Fixture,Fixture Misparented,40,18
+1519,Fixture,Stormwind City,0,
+9301,Fixture,Fixture Docks,1519,
