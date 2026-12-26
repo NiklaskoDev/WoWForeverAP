@@ -226,7 +226,7 @@ Provisional data files:
   provisional until checked in the live client. Report sections 6 and 7 of `tools/import_att.py` (plan 028)
   compare the zone ranges with the client's area levels and the zone of every discovery area with the client's area
   tree; they only report, and need the pinned ATT checkout.
-- `quests.csv`: generated from the AllTheThings Forever database (about 1,700 quests, 1,000 to 1,100 per faction), which is
+- `quests.csv`: generated from the AllTheThings Forever database (about 1,900 quests, 1,100 to 1,250 per faction), which is
   community-maintained and partly unverified for Forever; the ids, levels, prerequisites and the leaving-out rules
   need a check in the live client. `req_level` is ATT's minimum level (the zone's minimum when ATT has none).
   Prerequisites with several alternatives are read as all-required. Quests in cities and dungeons, class and race

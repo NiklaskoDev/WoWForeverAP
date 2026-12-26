@@ -575,6 +575,13 @@ def test_section_6_never_flags_low_in_a_start_zone():
     assert "LOW" not in _custom_lines([15] * 8, zone_id=ELWYNN_MAP)
 
 
+def test_section_6_lists_an_outlier_only_beyond_the_tolerance():
+    # Westfall is 10-20: 8 and 22 sit exactly LEVEL_TOLERANCE (2) outside and are not listed, 7 and 23 are
+    line = _custom_lines([22, 8, 23, 7, 15, 15, 15, 15])
+    assert line.endswith("Area 3 23; Area 4 7")
+    assert "Area 1 22" not in line and "Area 2 8" not in line
+
+
 def test_section_6_says_too_few_below_the_sample_size_and_flags_nothing():
     seven = _custom_lines([30] * 7)
     assert "too few" in seven and "LOW" not in seven and "HIGH" not in seven
