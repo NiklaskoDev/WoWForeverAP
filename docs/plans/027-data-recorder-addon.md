@@ -47,7 +47,7 @@ Out of scope:
 ## Verified API facts (Forever UI source build 1.60.1.71619, copied here for the coder)
 Status codes:
 - **D**: in `Blizzard_APIDocumentationGenerated`.
-- **U**: called by Blizzard's Forever UI code (file:line under `/home/user/gethe/wow-ui-source-forever/Interface/AddOns`).
+- **U**: called by Blizzard's Forever UI code (file:line under `Interface/AddOns` of the `forever` branch of Gethe/wow-ui-source).
 - **D only**: documented but not used there. Always guard it and use the fallback.
 
 Every call goes through `ns.tryCall`; every event through `ns.observe` or `Events.tryRegister`.
@@ -232,7 +232,7 @@ Main.lua
 No dependencies, `LoadOnDemand`, slash command or compartment entry (D6 a). The only global it creates is `WoWForeverAP_RecorderDB`.
 
 **`Core.lua`** (`ns.name` = `"WoWForeverAP_Recorder"`):
-- `ns.tryCall` and `ns.Events.dispatch / register / tryRegister`: copies of the main addon's.
+- `ns.tryCall` and `ns.Events.dispatch / register / tryRegister`: copies of the main addon's. `tryCall` returns every value of the call, also the ones behind a nil (both addons, pinned by the shared spec).
 - `ns.isSecret(v)`: `type(issecretvalue) == "function" and issecretvalue(v) == true`.
 - `ns.idFromGuid(guid) -> kind, id`:
   - `"npc"` for `Creature-` and `Vehicle-` GUIDs, `"object"` for `GameObject-`; id = the 6th `-` field as a number;
@@ -340,7 +340,7 @@ No dependencies, `LoadOnDemand`, slash command or compartment entry (D6 a). The 
 - `ZONE_CHANGED_NEW_AREA` and `PLAYER_ENTERING_WORLD` (source `world`):
   - When the current map is not in `maps`, it is stored with `GetMapInfo` (name, type, parent).
   - pvp: `maps[map].pvp[faction] = pvpType` unless isSubZonePvP.
-  - When the `GetInstanceInfo()` type is not "none", `instances[instanceID]` gets:
+  - When the `GetInstanceInfo()` type is not "none", `instances[instanceID]` gets the fields below. This must not depend on a current map: Forever has no dungeon maps, so `GetBestMapForUnit` may give nil inside.
     - name, type, maxPlayers, `difficulties[difficultyID]`;
     - `lowest(minLevel, level)`, `entrances[lastOutdoorMap]`, lfgDungeon;
     - journal from `GetInstanceForGameMap(instanceID)`.
@@ -533,10 +533,10 @@ Rules, each pinned by a spec:
     - rows from instances and journal instances; pvp rows are skipped;
     - kind raid from `raid` or type "raid";
     - entrance = the lowest zone map whose `entrances` has the jid, else the zone of an observed entrance;
-    - min_level from an LFG activity with the same map;
+    - min_level from an LFG activity with the same map, else empty;
     - group_size = maxPlayers; faction both.
   - professions.csv: key empty; kind primary or secondary, from `primary`.
-  - recipes.csv: the resolved services and the window recipes. learned_at = reqSkill, else learnedAtSkill.
+  - recipes.csv: the resolved services and the window recipes. learned_at = reqSkill, else learnedAtSkill. skill_line_id is a number: the shipped recipe's, else the recorded recipe's skillLine, else the profession whose enUS name equals the service's skill, else empty.
   - recipe_sources.csv:
     - trainer rows have ui_map_id 0;
     - vendor rows have the vendor zone, or 0 for a city map;
@@ -551,23 +551,23 @@ Rules, each pinned by a spec:
   - `evidence_instances.csv`, `evidence_journal.csv`, `evidence_areas.csv`, `evidence_factions.csv`, `evidence_professions.csv`;
   - `evidence_trainers.csv` and `evidence_recipe_items.csv`, each with its resolution;
   - `evidence_recipes.csv`, `evidence_battlegrounds.csv`, `evidence_lfg.csv`;
-  - `sources.csv`: origin, locale, builds, source, status, count, error. A known source with no entry gets `not run`.
-- `compare_report(merged, game_data)` writes `compare_report.txt`. Each section lists **confirmed**, **different** (`id column: shipped → recorded`), **new**, and the count of shipped rows not seen:
+  - `sources.csv`: origin (`<number> <file name>` in input order, never the path: it holds the WoW account folder), locale, builds, source, status, count, error. A known source with no entry gets `not run`.
+- `compare_report(merged, game_data)` writes `compare_report.txt`. A value is "different" only when the recording contradicts the shipped one: an upper bound or a one-sided sighting that fits it says nothing. Each section lists **confirmed**, **different** (`id column: shipped → recorded`), **new**, and the count of shipped rows not seen:
   - zones: min/max (from levels or mob percentiles), faction, enUS name;
-  - quests: zone and faction; req_level is "different" only when minOffered < the shipped value;
+  - quests: zone only from giverMap or startMap (a turn-in map alone proves nothing); faction, except that a shipped "both" seen by one side only says nothing; req_level is "different" only when minOffered < the shipped value;
   - encounters: confirmed by a kill, or separately "in the journal for the same instance"; instance_id;
-  - instances: entrance and min_level;
+  - instances: entrance; min_level against the dungeon finder's only (the level of a visiting character is no evidence);
   - discoveries: ui_map_id among the area's zones;
   - professions: enUS name;
-  - profession_tiers: required_level against the reqLevel of trainer services whose rank text equals the tier name; max_skill in `maxSkills`;
-  - recipes: learned_at against reqSkill;
+  - profession_tiers: required_level against the reqLevel of trainer services whose rank text equals the tier name; max_skill is confirmed when it is in `maxSkills`, else not seen; a recorded cap that no tier has is "new";
+  - recipes: learned_at against reqSkill; `learnedAtSkill` counts only when it is below the shipped value;
   - recipe_sources:
     - a trainer row is confirmed by a resolved service;
     - a vendor row by a resolved item sold in that zone (0 = city);
     - a drop row by `dropMaps`;
     - an instance_drop row by `dropInstances`;
   - reputations: the faction id is seen, and the side matches `sides`;
-  - pvp: the bg_win map is in `battlegrounds` or a pvp instance; required_level against levelUp, else minEnterable.
+  - pvp: the bg_win map is in `battlegrounds` or a pvp instance; required_level against levelUp; `minEnterable` counts only when it is below the shipped value.
 
 ## Security and user data
 - No secrets.
