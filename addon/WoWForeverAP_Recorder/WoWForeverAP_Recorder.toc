@@ -1,0 +1,20 @@
+## Interface: 16001, 16002
+## Title: WoWForeverAP Recorder
+## Notes: Records game data (zones, quests, bosses, dungeons, areas, professions, reputations) for the WoWForeverAP data review. Works without WoWForeverAP.
+## Notes-deDE: Zeichnet Spieldaten (Zonen, Quests, Bosse, Dungeons, Gebiete, Berufe, Ruf) für die Datenprüfung von WoWForeverAP auf. Funktioniert ohne WoWForeverAP.
+## Author: WoWForeverAP contributors
+## Version: @version@
+## SavedVariables: WoWForeverAP_RecorderDB
+
+Core.lua
+Store.lua
+Scheduler.lua
+Snapshot.lua
+Observe\World.lua
+Observe\Mobs.lua
+Observe\Quests.lua
+Observe\Encounters.lua
+Observe\Professions.lua
+Observe\Loot.lua
+Observe\Reputation.lua
+Main.lua
