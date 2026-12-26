@@ -11,7 +11,7 @@ from worlds.wow_forever import options, rules
 from worlds.wow_forever.data_loader import load_game_data
 from worlds.wow_forever.locations import LocationKind
 
-ELWYNN_FOREST, DUN_MOROGH, WESTFALL, LOCH_MODAN = 1429, 1426, 1436, 1432
+ELWYNN_FOREST, DUN_MOROGH, WESTFALL, LOCH_MODAN, RIVERGLADES = 1429, 1426, 1436, 1432, 2548
 IRONFORGE_REPUTATION = "Ironforge"
 
 
@@ -141,6 +141,11 @@ class TestThreshold(OutleveledWorldBase):
         self.assertEqual(self.data.zones_by_id[LOCH_MODAN].max_level, 20)
         self.assertFalse({WESTFALL, LOCH_MODAN} & self.removed(20))
         self.assertTrue({WESTFALL, LOCH_MODAN} <= self.removed(21))
+
+    def test_riverglades_stays_at_starting_level_44_and_goes_at_45(self):
+        self.assertEqual(self.data.zones_by_id[RIVERGLADES].max_level, 44)  # plan 028
+        self.assertNotIn(RIVERGLADES, self.removed(44))
+        self.assertIn(RIVERGLADES, self.removed(45))
 
 
 class TestStartZoneKept(OutleveledWorldBase):

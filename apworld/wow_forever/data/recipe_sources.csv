@@ -421,6 +421,7 @@ spell_id,source,ui_map_id,instance_id,faction,release
 8791,trainer,0,0,both,1
 8799,trainer,0,0,both,1
 8802,vendor,1446,0,both,1
+8802,vendor,2548,0,both,1
 8804,trainer,0,0,both,1
 8880,trainer,0,0,both,1
 8895,instance_drop,0,90,both,1
@@ -808,7 +809,9 @@ spell_id,source,ui_map_id,instance_id,faction,release
 19791,vendor,0,0,horde,1
 19794,drop,1447,0,both,1
 19795,vendor,1452,0,both,1
+19795,vendor,2548,0,both,1
 19814,vendor,1452,0,both,1
+19814,vendor,2548,0,both,1
 19815,vendor,1452,0,both,1
 19830,drop,1452,0,both,1
 19833,drop,1423,0,both,1
@@ -829,6 +832,7 @@ spell_id,source,ui_map_id,instance_id,faction,release
 20051,vendor,1450,0,both,1
 20201,trainer,0,0,both,1
 20626,vendor,1446,0,both,1
+20626,vendor,2548,0,both,1
 20648,trainer,0,0,both,1
 20649,trainer,0,0,both,1
 20650,trainer,0,0,both,1
@@ -844,6 +848,7 @@ spell_id,source,ui_map_id,instance_id,faction,release
 22331,trainer,0,0,both,1
 22480,vendor,1425,0,alliance,1
 22480,vendor,1446,0,both,1
+22480,vendor,2548,0,both,1
 22711,vendor,1434,0,both,1
 22761,instance_drop,0,429,both,1
 22808,trainer,0,0,both,1
@@ -852,6 +857,7 @@ spell_id,source,ui_map_id,instance_id,faction,release
 23068,vendor,1413,0,horde,1
 23068,vendor,1434,0,both,1
 23069,vendor,1446,0,both,1
+23069,vendor,2548,0,both,1
 23070,trainer,0,0,both,1
 23071,vendor,1434,0,both,1
 23077,vendor,1452,0,both,1
@@ -865,6 +871,7 @@ spell_id,source,ui_map_id,instance_id,faction,release
 24940,drop,1433,0,alliance,1
 24940,vendor,1433,0,alliance,1
 26085,vendor,1446,0,both,1
+26085,vendor,2548,0,both,1
 26277,drop,1427,0,both,1
 424641,instance_drop,0,36,both,1
 435841,drop,1431,0,alliance,1
@@ -973,6 +980,7 @@ spell_id,source,ui_map_id,instance_id,faction,release
 1252354,drop,1441,0,both,1
 1252355,vendor,1443,0,both,1
 1252356,drop,1445,0,both,1
+1252357,vendor,2548,0,alliance,1
 1252358,drop,1418,0,both,1
 1252359,drop,1444,0,both,1
 1252360,drop,1435,0,both,1
@@ -1036,10 +1044,12 @@ spell_id,source,ui_map_id,instance_id,faction,release
 1257013,vendor,1431,0,alliance,1
 1257013,vendor,1433,0,alliance,1
 1257013,vendor,2521,0,both,1
+1257013,vendor,2548,0,both,1
 1257017,vendor,0,0,alliance,1
 1257017,vendor,1431,0,alliance,1
 1257017,vendor,1433,0,alliance,1
 1257017,vendor,2521,0,both,1
+1257017,vendor,2548,0,both,1
 1257368,trainer,0,0,both,1
 1257369,trainer,0,0,both,1
 1257412,vendor,1443,0,both,1
@@ -1105,6 +1115,7 @@ spell_id,source,ui_map_id,instance_id,faction,release
 1286796,vendor,1443,0,both,1
 1293088,instance_drop,0,90,both,1
 1294289,vendor,1443,0,both,1
+1295834,vendor,2548,0,alliance,1
 1297120,vendor,1451,0,both,1
 1297121,vendor,1451,0,both,1
 1297122,vendor,1451,0,both,1

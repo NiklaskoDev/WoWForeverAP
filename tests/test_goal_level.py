@@ -7,17 +7,18 @@ import worlds.wow_forever as wow_world
 from BaseClasses import CollectionState
 from Options import OptionError
 from test.bases import WorldTestBase
-from worlds.wow_forever import locations, options
+from worlds.wow_forever import locations, options, rules
 from worlds.wow_forever.data_loader import load_game_data, parse_game_data, read_shipped_files
 from worlds.wow_forever.locations import LocationKind
 
 GAME = "World of Warcraft Forever"
 ALL_CATEGORIES = {"boss_checks": True, "discovery_checks": True, "reputation_checks": True, "pvp_checks": True}
 # Digest of the default alliance seed 20260101; first taken with the code before the option existed (v0.1.0),
-# re-pinned in plan 021 because the quest data changed (new seeds draw from a different quest pool).
+# re-pinned in plan 021 because the quest data changed (new seeds draw from a different quest pool), and in plan 028
+# because Riverglades adds a zone item, quests and discoveries.
 DEFAULT_SEED = 20260101
-DEFAULT_SEED_COUNTS = (591, 591)  # locations, items
-DEFAULT_SEED_DIGEST = "165a70604b86280b115656204f1e260c000f2376c5767c2640229d244e332b74"
+DEFAULT_SEED_COUNTS = (620, 620)  # locations, items
+DEFAULT_SEED_DIGEST = "122856aad16b633916c81eba77544bd7df6d811e5e7ae94081c85e8b824f2a6a"
 
 
 class GoalWorldBase(WorldTestBase):
@@ -129,6 +130,37 @@ class TestCappedSeed(GoalWorldBase):
         self.assertEqual(self.pool_names().count("Progressive Alchemy"), 1)
         alchemy = {n for n in self.location_names() if n.startswith("Alchemy")}
         self.assertEqual(alchemy, {"Alchemy 25", "Alchemy 50", "Alchemy 75"})
+
+
+class TestRiverglades(GoalWorldBase):
+    """Plan 028: Riverglades (2548, levels 36-44, both factions) enters the seed from goal level 36."""
+    ITEM = "Zone: Riverglades"
+    ON = {"discovery_checks": True, "discovery_weight": 100, "quest_weight": 100}
+
+    def locations_in_riverglades(self) -> set[str]:
+        return {name for name in self.location_names() if name.startswith("Discover Riverglades: ")}
+
+    def test_goal_level_35_has_neither_the_item_nor_a_location(self):
+        for faction in ("alliance", "horde"):
+            with self.subTest(faction=faction):
+                self.generate(faction=faction, goal_level=35, **self.ON)
+                self.assertNotIn(self.ITEM, self.pool_names())
+                self.assertFalse(self.locations_in_riverglades())
+                self.assertNotIn(2548, {zone.ui_map_id for zone in self.world.allowed_zones})
+
+    def test_goal_level_36_has_the_item_and_its_discoveries_for_both_factions(self):
+        expected = {d.location_name for d in self.world.data.discoveries if d.ui_map_id == 2548}
+        self.assertEqual(len(expected), 14)
+        for faction in ("alliance", "horde"):
+            with self.subTest(faction=faction):
+                self.generate(faction=faction, goal_level=36, **self.ON)
+                self.assertEqual(self.pool_names().count(self.ITEM), 1)
+                self.assertEqual(self.locations_in_riverglades(), expected)
+                self.assertTrue(self.multiworld.can_beat_game(self.multiworld.get_all_state()))
+
+    def test_riverglades_covers_the_brackets_36_and_41(self):
+        brackets = rules.compute_bracket_zone_ids(self.world.data.zones, 60)
+        self.assertEqual([bracket for bracket, zone_ids in brackets.items() if 2548 in zone_ids], [36, 41])
 
 
 class TestLowestGoalLevel(GoalWorldBase):

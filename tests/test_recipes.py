@@ -14,12 +14,13 @@ from worlds.wow_forever.locations import LocationKind
 GAME = "World of Warcraft Forever"
 ALCHEMY, HERBALISM, BLACKSMITHING = 171, 182, 164
 # Digests with all four plan-004 categories on, first taken with the code before plan 017; re-pinned in plan 021
-# because the quest and recipe data changed, and in plan 026 because the shipped boss rows now exist (boss_checks on).
-ALL_CATEGORIES_COUNTS = (706, 706)
-ALL_CATEGORIES_DIGEST = "6e14d43428e5953328de692063340655dd940a9cfc4c35da2e1d0cfe6ce7ef29"
+# because the quest and recipe data changed, and in plan 026 because the shipped boss rows now exist (boss_checks on),
+# and in plan 028 because Riverglades adds a zone item, quests and discoveries.
+ALL_CATEGORIES_COUNTS = (735, 735)
+ALL_CATEGORIES_DIGEST = "203bc83d1ac031cecfa726e33961907842fc9ebc5cbd78e05d5099bcf966e756"
 SOLO_HORDE_SEED = 7
-SOLO_HORDE_COUNTS = (608, 608)
-SOLO_HORDE_DIGEST = "0b30c4c9f63644f704025443d41e4efb82c250a7e50cb8b51e874a5e236d9ab8"
+SOLO_HORDE_COUNTS = (633, 633)
+SOLO_HORDE_DIGEST = "664c2c7134aaa5c562af522c77ade1d7241954650900661f71a38d60da4f178c"
 
 RECIPE_HEADER = "spell_id,skill_line_id,name,learned_at,release,name_suffix\n"
 SOURCE_HEADER = "spell_id,source,ui_map_id,instance_id,faction,release\n"

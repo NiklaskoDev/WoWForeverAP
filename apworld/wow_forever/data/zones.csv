@@ -6,7 +6,8 @@
 # min_level/max_level: the published Classic Era zone level ranges, adjusted in plan 021 by the rule in tools/import_att.py (report section 4):
 #   quest levels more than 10 outside the range are ignored; min moves to the p10 of ATT quest levels when more than 2 off, max is raised to p90. Faction: published values.
 #   Still provisional until checked in the live client; the logic only needs rough brackets.
-# Cities, battlegrounds, dungeons and the other new Forever zones (Mount Hyjal 2482, Rivergladss 2548, Shendralas 2652) are left out until their levels and faction are known.
+# Cities, battlegrounds, dungeons and the other new Forever zones (Mount Hyjal 2482, Shen'dralas 2652) are left out until their levels and faction are known.
+# Riverglades 2548 (plan 028): UiMap of the Forever client (ATT .config/.wago UiMap.1.60.1.71139.csv, parent Eastern Kingdoms 1415); 36-44 = lowest and highest AreaTable.ExplorationLevel of its 14 ATT exploration areas; faction both (FactionGroupMask 0, ATT lists an Alliance and a Horde flight point).
 ui_map_id,name,min_level,max_level,faction,is_start,release
 1429,Elwynn Forest,1,10,alliance,1,1
 1426,Dun Morogh,1,10,alliance,1,1
@@ -49,3 +50,4 @@ ui_map_id,name,min_level,max_level,faction,is_start,release
 1451,Silithus,55,60,both,0,1
 1450,Moonglade,55,60,both,0,1
 1430,Deadwind Pass,55,60,both,0,1
+2548,Riverglades,36,44,both,0,1

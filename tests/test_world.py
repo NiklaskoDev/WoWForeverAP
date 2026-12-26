@@ -15,7 +15,7 @@ ALL_START_ZONE_KEYS = ["elwynn_forest", "dun_morogh", "teldrassil", "durotar", "
 ALLIANCE_START = {"elwynn_forest", "dun_morogh", "teldrassil", "zephras_isle"}
 HORDE_START = {"durotar", "mulgore", "tirisfal_glades", "zephras_isle"}
 NO_EXTRA_CATEGORIES = {"boss_checks": False, "discovery_checks": False}  # keeps location counts small and exact
-# Also 2 percent of the quests: 23 of the 1132 alliance ones, so counts stay small and exact.
+# Also 2 percent of the quests: 25 of the 1244 alliance ones, so counts stay small and exact.
 SMALL_SEED = {**NO_EXTRA_CATEGORIES, "quest_weight": 2}
 
 
@@ -241,17 +241,17 @@ class TestEconomyOptions(WoWTestBase):
                 self.assertEqual(len(self.multiworld.itempool), len(self.location_names()))
 
     def test_care_packages_are_dropped_before_the_pool_is_rejected(self):
-        # 38 locations (23 quests, 15 levels), 35 progression items: room for three of the five requested care
-        # packages and no filler
+        # 40 locations (25 quests, 15 levels), 36 progression items: room for four of the five requested care
+        # packages and no filler (3 of 5 before plan 028 added the Riverglades zone item and 2 percent more quests)
         self.generate(professions=[], level_milestone_step=4, care_packages=5, **SMALL_SEED)
-        self.assertEqual(self.pool_count("Care Package"), 3)
+        self.assertEqual(self.pool_count("Care Package"), 4)
         self.assertEqual(self.pool_count("Traveler's Tale"), 0)
-        self.assertEqual(self.world.fill_slot_data()["economy"]["carePackages"], 3)
+        self.assertEqual(self.world.fill_slot_data()["economy"]["carePackages"], 4)
         self.assertEqual(len(self.multiworld.itempool), len(self.location_names()))
 
     def test_progression_that_does_not_fit_is_still_an_error_without_care_packages(self):
         with self.assertRaises(OptionError):
-            self.generate(professions=[], level_milestone_step=7, care_packages=0, **SMALL_SEED)  # 32 locations
+            self.generate(professions=[], level_milestone_step=7, care_packages=0, **SMALL_SEED)  # 34 locations
 
     def test_slot_data_follows_the_economy_options(self):
         self.generate(allow_auction_house=0, allow_trading=0, allow_mail=0, allow_shared_banks=1, allow_main_boosts=1,
