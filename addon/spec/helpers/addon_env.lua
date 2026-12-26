@@ -40,18 +40,23 @@ function Env.new(names, existingGame)
     return ns, game
 end
 
---- Fresh fake game plus the recorder addon, alone, loaded from its TOC the way the game does. `existingGame` loads
---- it into a game made by Env.new (the main addon next to the recorder). Returns ns, game.
-function Env.newRecorder(existingGame)
-    local game = existingGame or Stub.install()
-    RecorderStub.install(game)
+--- Loads the recorder's files from its TOC into a new namespace the way the game does (nothing is fired).
+function Env.loadRecorder(game)
     local ns = {}
     game.ns = ns
     for _, file in ipairs(Env.tocFiles(Env.RECORDER_DIR .. "WoWForeverAP_Recorder.toc")) do
         local chunk = assert(loadfile(Env.RECORDER_DIR .. file))
         chunk("WoWForeverAP_Recorder", ns)
     end
-    return ns, game
+    return ns
+end
+
+--- Fresh fake game plus the recorder addon, alone. `existingGame` loads it into a game made by Env.new (the main
+--- addon next to the recorder). Returns ns, game.
+function Env.newRecorder(existingGame)
+    local game = existingGame or Stub.install()
+    RecorderStub.install(game)
+    return Env.loadRecorder(game), game
 end
 
 --- The recorder as the game starts it: loaded, with its saved variable opened (ADDON_LOADED). Returns ns, game.

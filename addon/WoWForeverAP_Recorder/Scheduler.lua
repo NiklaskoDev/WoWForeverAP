@@ -1,6 +1,7 @@
 -- Runs the recorder's bulk reads (id scans, window reads) a little at a time so no frame is slowed down. The pattern
--- is the main addon's map sampler: a time budget per frame measured with debugprofilestop() differences (never
--- debugprofilestart, which would reset other addons' profiling), and a fixed step count when there is no clock.
+-- is the main addon's map sampler: a time budget per frame measured with debugprofilestop() differences (the call
+-- that resets the clock is never used: it would disturb other addons' profiling), and a fixed step count when there
+-- is no clock.
 -- One hidden frame; its OnUpdate script is set only while a job is waiting. Nothing runs during combat lockdown.
 local _, ns = ...
 

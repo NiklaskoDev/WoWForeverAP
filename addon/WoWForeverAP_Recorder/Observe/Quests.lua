@@ -20,6 +20,11 @@ local function plainNumber(value)
     return type(value) == "number" and not ns.isSecret(value) and value or nil
 end
 
+local function isPlayerUnit(unit)
+    local guid = ns.tryCall(UnitGUID, unit)
+    return type(guid) == "string" and not ns.isSecret(guid) and guid:find("^Player%-") ~= nil
+end
+
 local function giverNpcAt(...)
     for _, unit in ipairs({ ... }) do
         local kind, id = ns.unitNpc(unit)
@@ -129,8 +134,8 @@ local function onDetail(questStartItemId)
     local kind, id
     if plainNumber(questStartItemId) and questStartItemId > 0 then
         kind, id = "item", questStartItemId
-    else
-        kind, id = giverNpcAt("questnpc", "npc") -- a player who shares a quest is neither
+    elseif not isPlayerUnit("questnpc") then -- a quest another player shares has no giver at all
+        kind, id = giverNpcAt("questnpc", "npc")
     end
     return Quests.offer(questId, { title = ns.tryCall(GetTitleText) }, kind, id)
 end
