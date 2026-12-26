@@ -1,6 +1,6 @@
 # 027 — Data recorder side addon
 
-Status: draft
+Status: approved
 Type: feature
 Version impact: minor. This adds a new optional addon and a third release file, and extends the importer. The apworld, the slot data and default seeds do not change. If D1 a is chosen, the dev-only command `/wfap capture` is removed and listed under "Removed" in the CHANGELOG. It was never part of play, so no seed and no player save are affected.
 
@@ -748,6 +748,7 @@ Python:
 - `tests/test_workflows.py:154`: the new file is in the release list.
 
 ## Decisions for the programmer
+Resolved 2026-12-26: the programmer accepted every recommendation below (D1 a, including the removal of `/wfap capture`; D2 a, D3 a, D4 b, D5 a, D6 a, D7 a, D8 b, D9 a).
 - **D1 `/wfap capture`.**
   - (a) Remove it. The importer still reads old capture data.
   - (b) Keep both recorders.
