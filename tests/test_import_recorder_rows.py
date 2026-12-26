@@ -1,6 +1,7 @@
 """How the recorder importer turns a recording into review rows, evidence and a comparison (plan 027)."""
 import csv
 
+import _recorder_csv as csv_safe
 import _recorder_review as review
 import import_capture as tool
 import pytest
@@ -356,3 +357,54 @@ def test_the_quest_and_source_notes_say_that_a_faction_seen_on_one_side_is_a_gue
         header = "\n".join(line for line in (out / name).read_text(encoding="utf-8").splitlines()
                            if line.startswith("#"))
         assert "one side only" in header and "guess" in header, name
+
+
+def test_text_of_a_non_english_recording_never_resolves_a_service_an_item_or_a_recipe_by_name(tmp_path):
+    """A German text that happens to equal a shipped English recipe name must stay unresolved."""
+    tables = {"trainerServices": {"Heavy Linen Bandage|Apprentice": {"reqSkill": 1}},
+              "recipeItems": {1: {"name": "Pattern: Heavy Linen Bandage"}},
+              "recipes": {BANDAGE: {"name": "Heavy Linen Bandage"}, 555: {"name": "Healing Potion"}}}
+    german, rows = rows_of(tmp_path, tables, DATA, locale="deDE")
+    names = review.known_recipes(german, DATA)
+    assert names[BANDAGE] == "Heavy Linen Bandage"  # the shipped name, not the German text
+    assert 555 not in names  # a recipe known only by a German name is not known
+    service = german.table("trainerServices")["Heavy Linen Bandage|Apprentice"]
+    assert review.resolve_service("Heavy Linen Bandage|Apprentice", service, names) is None
+    item = german.table("recipeItems")[1]
+    assert item["name"] == "" and item["name_local"] == ["deDE:Pattern: Heavy Linen Bandage"]
+    assert review.resolve_item(item, names) is None
+    assert rows.service_spells == {"Heavy Linen Bandage|Apprentice": None} and rows.item_spells == {1: None}
+    assert rows.recipe_sources == {} and rows.unresolved == 2
+    english, rows = rows_of(tmp_path, tables, DATA)  # the same texts in English do resolve
+    assert rows.service_spells == {"Heavy Linen Bandage|Apprentice": BANDAGE} and rows.item_spells == {1: BANDAGE}
+
+
+FORMULAS = ["=HYPERLINK(\"http://x\",\"y\")", "+1+cmd", "-2+3", "@SUM(A1)"]
+
+
+def test_text_that_a_spreadsheet_would_run_as_a_formula_gets_a_quote_in_review_and_evidence_files(tmp_path):
+    quests = {number: {"title": text, "giverMap": 1429, "minOffered": 5} for number, text in enumerate(FORMULAS, 1)}
+    maps = {1429: {"name": "=1+1", "type": 3, "parent": 1, "min": 1, "max": 10}}
+    sources = {"maps": {"status": "error", "error": "@bad", "count": -3}}
+    path = write_recorder(tmp_path / "WoWForeverAP_Recorder.lua",
+                          {"enUS": dataset(maps=maps, quests=quests, sources=sources)})
+    out = tmp_path / "out"
+    assert tool.main([str(path), "--out", str(out)]) == 0
+    assert [line["name"] for line in read_csv(out / "quests.csv")] == ["'" + text for text in FORMULAS]
+    assert read_csv(out / "zones.csv")[0]["name"] == "'=1+1"
+    assert [line["title"] for line in read_csv(out / "evidence_quests.csv")] == ["'" + text for text in FORMULAS]
+    sources_csv = {line["source"]: line for line in read_csv(out / "sources.csv")}
+    assert sources_csv["maps"]["error"] == "'@bad"
+    assert sources_csv["maps"]["count"] == "-3"  # a number is not text
+    assert read_csv(out / "zones.csv")[0]["min_level"] == "1"
+
+
+def test_a_header_text_that_is_not_a_formula_and_a_negative_number_are_left_alone():
+    assert csv_safe.safe_cell("Elwynn - Forest") == "Elwynn - Forest"
+    assert csv_safe.safe_cell(-5) == -5 and csv_safe.safe_cell("-5") == "-5" and csv_safe.safe_cell("") == ""
+    assert csv_safe.safe_cell(None) is None and csv_safe.safe_cell("=x") == "'=x"
+
+
+def test_the_shipped_csv_writer_stays_as_it_is():
+    from _csvout import render_csv
+    assert render_csv([], ("a",), [("=x",)]) == "a\n=x\n"

@@ -287,6 +287,9 @@ What it records, per client language and only the game's own data:
   sources, learned recipes, and reputations with the zones where you gain them;
 - the client build, and for each source whether it ran, was empty or the game did not offer the call.
 
+About your character it stores the level, faction, race and class, only as the lowest level seen and as sets per
+record (for example which races saw a quest), never together with a name.
+
 What it never records: character names, realm, guild, GUIDs of players, chat, gold, inventory, other players'
 names (a quest shared by a player has no giver) or anything the game hides from addons (secret values are
 skipped). It adds no command, window, sound or chat output, and it only reads: it does not select anything

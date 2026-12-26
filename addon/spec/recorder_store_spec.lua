@@ -335,6 +335,18 @@ describe("Recorder store", function()
             assert.equals("ok", Store.dataset().sources.vendor.status)
         end)
 
+        it("keeps 'error' through later empty observations until there is an ok, and keeps the error text", function()
+            Store.noteObservation("vendor", nil, "bad")
+            Store.noteObservation("vendor", 0)
+            Store.noteObservation("vendor", 0)
+            local entry = Store.dataset().sources.vendor
+            assert.equals("error", entry.status)
+            assert.equals("bad", entry.error)
+            Store.noteObservation("vendor", 2)
+            assert.equals("ok", Store.dataset().sources.vendor.status)
+            assert.equals("bad", Store.dataset().sources.vendor.error)
+        end)
+
         it("marks a source missing but never replaces ok", function()
             Store.noteMissing("loot")
             assert.equals("missing", Store.dataset().sources.loot.status)

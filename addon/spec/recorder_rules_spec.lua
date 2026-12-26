@@ -205,6 +205,16 @@ describe("Recorder rules", function()
         assert.same({}, game.errors)
     end)
 
+    it("an error in the store's bookkeeping never reaches the game's error display", function()
+        ns.Store.noteObservation = function() error("boom") end
+        game.factionsById[72] = { factionID = 72, name = "Stormwind", reaction = 5 }
+        game.fire("FACTION_STANDING_CHANGED", 72) -- the handler worked: its report fails
+        game.fire("FACTION_STANDING_CHANGED", "bad") -- the handler found nothing to report
+        ns.currentMap = function() error("handler failed") end
+        game.fire("FACTION_STANDING_CHANGED", 72) -- the handler failed: its error report fails too
+        assert.same({}, game.errors)
+    end)
+
     it("R1 and R2: never selects, filters, expands, requests or sends", function()
         Scenario.play(game)
         for _, name in ipairs({

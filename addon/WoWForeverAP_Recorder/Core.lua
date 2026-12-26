@@ -7,8 +7,6 @@ ns.name = addonName
 ns.refused = {} -- [source] = { [event] = true } for events the client refused to register
 ns.registered = {} -- [source] = number of events that were registered
 
---- Calls `fn` when it exists and returns its results; a missing function or an error (for example from
---- restricted values) counts as "no answer" and returns nothing.
 --- Drops the success flag of a pcall and keeps every other value: a table plus `unpack` would stop at a nil.
 local function results(ok, ...)
     if ok then
@@ -16,6 +14,8 @@ local function results(ok, ...)
     end
 end
 
+--- Calls `fn` when it exists and returns its results; a missing function or an error (for example from
+--- restricted values) counts as "no answer" and returns nothing.
 function ns.tryCall(fn, ...)
     if type(fn) ~= "function" then
         return
@@ -164,9 +164,9 @@ function ns.observe(source, event, handler)
     local registered = Events.tryRegister(event, function(...)
         local ok, result = pcall(handler, ...)
         if not ok then
-            ns.Store.noteObservation(source, nil, result)
+            pcall(ns.Store.noteObservation, source, nil, result)
         elseif type(result) == "number" then
-            ns.Store.noteObservation(source, result)
+            pcall(ns.Store.noteObservation, source, result)
         end
     end)
     if registered then

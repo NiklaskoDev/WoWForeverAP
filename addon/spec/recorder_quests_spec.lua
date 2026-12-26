@@ -309,6 +309,37 @@ describe("Recorder quests", function()
         end)
     end)
 
+    describe("quest id 0", function()
+        -- GetQuestID() answers 0 when no quest is open: 0 is no quest in any path
+        before_each(function()
+            game.gossipQuests = { { title = "Zero", questLevel = 1, questID = 0 } }
+            game.greetingQuests = { { title = "Zero", questID = 0 } }
+            game.questLines[1429] = { { questID = 0, questName = "Zero", questLineID = 7, inProgress = false } }
+            game.questId = 0
+            game.logInfo[0] = { level = 1 }
+        end)
+
+        it("is not stored by an offer, a window, an accept, a turn-in, a progress or a map list", function()
+            game.fire("GOSSIP_SHOW")
+            game.fire("QUEST_GREETING")
+            game.fire("QUEST_DETAIL", 0)
+            game.fire("QUEST_ACCEPTED", 0)
+            game.fire("QUEST_COMPLETE")
+            game.fire("QUEST_TURNED_IN", 0)
+            game.fire("QUEST_WATCH_UPDATE", 0)
+            game.fire("QUESTLINE_UPDATE", false)
+            assert.same({}, quests())
+            assert.same({}, Store.dataset().recentTurnIns or {})
+        end)
+
+        it("stays a valid key of the store for maps and difficulties (Eastern Kingdoms is map 0)", function()
+            assert.is_table(Store.record("instances", 0))
+            assert.is_table(Store.entry(Store.record("encounters", 7), "difficulties", 0))
+            Store.addToSet(Store.record("instances", 36), "entrances", 0)
+            assert.same({ [0] = true }, Store.dataset().instances[36].entrances)
+        end)
+    end)
+
     describe("requests for the quest list", function()
         local function requests()
             return game.calledNames("C_QuestLine.RequestQuestLinesForMap")
@@ -360,10 +391,16 @@ describe("Recorder quests", function()
             assert.equals(0, #game.timers)
         end)
 
-        it("does not touch a map it has no information on besides the type rule", function()
+        it("sends no request for a map whose type it cannot read", function()
             game.maps[1429] = nil
             game.fire("PLAYER_ENTERING_WORLD", false)
-            assert.equals(1, #requests())
+            assert.equals(0, #requests())
+            assert.equals(0, #game.timers)
+            game.maps[1429] = { mapID = 1429, name = "Elwynn Forest", mapType = 3 }
+            game.map = 1429
+            game.time = game.time + 100
+            game.fire("PLAYER_ENTERING_WORLD", false)
+            assert.equals(1, #requests()) -- the same map with a known type is asked for
         end)
 
         it("is the only caller of the request", function()

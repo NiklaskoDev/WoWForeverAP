@@ -376,7 +376,7 @@ function Store.noteObservation(name, n, err)
         entry.status, entry.count = "ok", (entry.count or 0) + n
         entry.build, entry.at = Store.build(), time()
     elseif entry.status ~= "ok" then
-        entry.status = err ~= nil and "error" or "empty"
+        entry.status = (err ~= nil or entry.status == "error") and "error" or "empty"
         entry.count = entry.count or 0
         entry.build, entry.at = Store.build(), time()
     end

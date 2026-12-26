@@ -16,6 +16,11 @@ local linesSeen = {} -- [questLineID] = true
 local pendingTurnIn -- { questID, npc } remembered at QUEST_COMPLETE
 local lastRequestAt, retryPending
 
+--- A quest id is a plain number above 0: the game answers 0 when no quest is open.
+local function plainQuestId(value)
+    return type(value) == "number" and not ns.isSecret(value) and value > 0 and value or nil
+end
+
 local function plainNumber(value)
     return type(value) == "number" and not ns.isSecret(value) and value or nil
 end
@@ -71,7 +76,7 @@ end
 --- Records one sighting of a quest offer. `info` = { title, level, frequency, repeatable, startMap, line, group, tag };
 --- `giverKind` is "npc", "object" or "item" (nil when the offer has no giver). Returns 1 when it stored the quest.
 function Quests.offer(questId, info, giverKind, giverId)
-    local record = Store.record("quests", questId)
+    local record = plainQuestId(questId) and Store.record("quests", questId)
     if not record then
         return 0
     end
@@ -102,7 +107,7 @@ local function onGossip()
     local kind, id = giverNpcAt("npc")
     local stored = 0
     for _, entry in ipairs(type(entries) == "table" and entries or {}) do
-        if type(entry) == "table" and plainNumber(entry.questID) then
+        if type(entry) == "table" and plainQuestId(entry.questID) then
             stored = stored + Quests.offer(entry.questID, {
                 title = entry.title, level = entry.questLevel, frequency = entry.frequency,
                 repeatable = entry.repeatable,
@@ -117,7 +122,7 @@ local function onGreeting()
     local stored = 0
     for index = 1, ns.tryCall(GetNumAvailableQuests) or 0 do
         local _, frequency, isRepeatable, _, questId = ns.tryCall(GetAvailableQuestInfo, index)
-        if plainNumber(questId) then
+        if plainQuestId(questId) then
             stored = stored + Quests.offer(questId, {
                 title = ns.tryCall(GetAvailableTitle, index), frequency = frequency, repeatable = isRepeatable,
             }, kind, id)
@@ -127,7 +132,7 @@ local function onGreeting()
 end
 
 local function onDetail(questStartItemId)
-    local questId = plainNumber(ns.tryCall(GetQuestID))
+    local questId = plainQuestId(ns.tryCall(GetQuestID))
     if not questId then
         return nil
     end
@@ -141,7 +146,7 @@ local function onDetail(questStartItemId)
 end
 
 local function onAccepted(questId)
-    if not plainNumber(questId) then
+    if not plainQuestId(questId) then
         return nil
     end
     local logIndex = ns.call(C_QuestLog, "GetLogIndexForQuestID", questId)
@@ -159,13 +164,13 @@ end
 -- turn-ins and progress -----------------------------------------------------------------------------------------
 
 local function onComplete()
-    local questId = plainNumber(ns.tryCall(GetQuestID))
+    local questId = plainQuestId(ns.tryCall(GetQuestID))
     local kind, id = giverNpcAt("questnpc", "npc")
     pendingTurnIn = questId and { questId = questId, npc = kind == "npc" and id or nil } or nil
 end
 
 local function onTurnedIn(questId)
-    local record = plainNumber(questId) and Store.record("quests", questId)
+    local record = plainQuestId(questId) and Store.record("quests", questId)
     if not record then
         return nil
     end
@@ -188,7 +193,7 @@ local function onTurnedIn(questId)
 end
 
 local function onProgress(questId)
-    local record = plainNumber(questId) and ns.currentMap() and Store.record("quests", questId)
+    local record = plainQuestId(questId) and ns.currentMap() and Store.record("quests", questId)
     if not record then
         return nil
     end
@@ -215,7 +220,7 @@ local function readMapLines(uiMapId, level)
     local lines = ns.call(C_QuestLine, "GetAvailableQuestLines", uiMapId)
     local stored = 0
     for _, line in ipairs(type(lines) == "table" and lines or {}) do
-        local questId = type(line) == "table" and plainNumber(line.questID)
+        local questId = type(line) == "table" and plainQuestId(line.questID)
         local key = questId and (questId .. ":" .. tostring(level))
         if questId and line.inProgress ~= true and not offeredThisSession[key] then
             offeredThisSession[key] = true
@@ -236,7 +241,8 @@ function Quests.request()
     local uiMapId = ns.currentMap()
     local info = uiMapId and ns.call(C_Map, "GetMapInfo", uiMapId)
     local now = plainNumber(ns.tryCall(GetTime))
-    if not (uiMapId and now) or (type(info) == "table" and NOT_QUEST_MAP_TYPES[info.mapType]) then
+    -- an unknown map type gets no request either: only a known zone or dungeon map is asked for
+    if not (uiMapId and now and type(info) == "table") or NOT_QUEST_MAP_TYPES[info.mapType] then
         return
     end
     local wait = lastRequestAt and (lastRequestAt + Quests.REQUEST_INTERVAL_S - now) or 0

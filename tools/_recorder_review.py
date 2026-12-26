@@ -7,8 +7,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from _csvout import QUEST_COLUMNS, RECIPE_COLUMNS, RECIPE_SOURCE_COLUMNS, write_csv
+from _csvout import QUEST_COLUMNS, RECIPE_COLUMNS, RECIPE_SOURCE_COLUMNS
 from _recorder import ENGLISH, ZONE_MAP_TYPE, Merged, id_map, is_number, zone_of
+from _recorder_csv import write_safe_csv
 from import_att import HIGH_QUANTILE, LEVEL_SAMPLE_MIN, LOW_QUANTILE, nearest_rank
 
 FIRST_RELEASE = 1
@@ -373,7 +374,7 @@ def write_review_files(rows: Rows, out_dir: Path) -> list[str]:
         "recipe_sources.csv": (RECIPE_SOURCE_COLUMNS, rows.recipe_sources),
     }
     for name, (columns, table) in files.items():
-        write_csv(out_dir / name, [REVIEW_NOTE, NOTES[name]], columns, _table_rows(table, columns))
+        write_safe_csv(out_dir / name, [REVIEW_NOTE, NOTES[name]], columns, _table_rows(table, columns))
     warnings = [f"quest {quest_id} has no title (not in the client cache yet)"
                 for quest_id, quest in sorted(rows.quests.items()) if not quest["name"] and not quest["local_name"]]
     if rows.unresolved:

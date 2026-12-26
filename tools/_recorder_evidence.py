@@ -6,8 +6,8 @@ Sets are space separated and ascending, maps are ``key:value`` pairs, and a name
 from pathlib import Path
 from typing import Any
 
-from _csvout import write_csv
 from _recorder import FIELDS, KNOWN_SOURCES, Merged, id_map, is_number, sort_key, zone_of
+from _recorder_csv import write_safe_csv
 from _recorder_review import Rows, level_range, mob_levels_of
 from import_att import HIGH_QUANTILE, LOW_QUANTILE, nearest_rank
 
@@ -76,7 +76,7 @@ def _write_simple(out_dir: Path, file: str, merged: Merged, table: str, key_colu
     extra = extra or {}
     rows = [[str(key), *_row(table, record, columns), *(str(fn(key, record)) for fn in extra.values())]
             for key, record in sorted(merged.table(table).items(), key=lambda pair: sort_key(pair[0]))]
-    write_csv(out_dir / file, [EVIDENCE_NOTE], (key_column, *columns, *extra), [tuple(row) for row in rows])
+    write_safe_csv(out_dir / file, [EVIDENCE_NOTE], (key_column, *columns, *extra), [tuple(row) for row in rows])
 
 
 # files with computed columns --------------------------------------------------------------------------------------
@@ -122,7 +122,8 @@ def _write_quest_lines(out_dir: Path, merged: Merged) -> None:
     columns = _name_columns("questLines", _columns("questLines"))
     rows = [(str(key), *_row("questLines", record, columns), len(record.get("quests", [])))
             for key, record in sorted(merged.table("questLines").items())]
-    write_csv(out_dir / "evidence_quest_lines.csv", [EVIDENCE_NOTE], ("questline_id", *columns, "quest_count"), rows)
+    write_safe_csv(out_dir / "evidence_quest_lines.csv", [EVIDENCE_NOTE],
+                   ("questline_id", *columns, "quest_count"), rows)
 
 
 def _write_encounters(out_dir: Path, merged: Merged) -> None:
@@ -142,7 +143,7 @@ def _write_encounters(out_dir: Path, merged: Merged) -> None:
             cells = {**base, "difficulty": difficulty, "starts": entry.get("starts"), "kills": entry.get("kills"),
                      "wipes": entry.get("wipes"), "sizes": format_value("set", entry.get("sizes"))}
             rows.append(tuple("" if cells.get(column) is None else cells[column] for column in columns))
-    write_csv(out_dir / "evidence_encounters.csv", [EVIDENCE_NOTE], columns, rows)
+    write_safe_csv(out_dir / "evidence_encounters.csv", [EVIDENCE_NOTE], columns, rows)
 
 
 def _write_journal(out_dir: Path, merged: Merged) -> None:
@@ -154,7 +155,7 @@ def _write_journal(out_dir: Path, merged: Merged) -> None:
             cells = {**record, "table": table, "id": key, "name_local": " | ".join(record.get("name_local", ())),
                      "locales": " ".join(sorted(record.get("locales", ())))}
             rows.append(tuple("" if cells.get(column) is None else cells[column] for column in columns))
-    write_csv(out_dir / "evidence_journal.csv", [EVIDENCE_NOTE], columns, rows)
+    write_safe_csv(out_dir / "evidence_journal.csv", [EVIDENCE_NOTE], columns, rows)
 
 
 def _write_trainers(out_dir: Path, merged: Merged, rows: Rows) -> None:
@@ -165,8 +166,8 @@ def _write_trainers(out_dir: Path, merged: Merged, rows: Rows) -> None:
         spell = rows.service_spells.get(key)
         lines.append((name, sub_text, *_row("trainerServices", record, columns),
                       spell if spell is not None else "unresolved"))
-    write_csv(out_dir / "evidence_trainers.csv", [EVIDENCE_NOTE], ("service", "sub_text", *columns, "resolved_spell"),
-              lines)
+    write_safe_csv(out_dir / "evidence_trainers.csv", [EVIDENCE_NOTE],
+                   ("service", "sub_text", *columns, "resolved_spell"), lines)
 
 
 def _write_recipe_items(out_dir: Path, merged: Merged, rows: Rows) -> None:
@@ -175,7 +176,8 @@ def _write_recipe_items(out_dir: Path, merged: Merged, rows: Rows) -> None:
     for key, record in sorted(merged.table("recipeItems").items()):
         spell = rows.item_spells.get(key)
         lines.append((key, *_row("recipeItems", record, columns), spell if spell is not None else "unresolved"))
-    write_csv(out_dir / "evidence_recipe_items.csv", [EVIDENCE_NOTE], ("item_id", *columns, "resolved_spell"), lines)
+    write_safe_csv(out_dir / "evidence_recipe_items.csv", [EVIDENCE_NOTE],
+                   ("item_id", *columns, "resolved_spell"), lines)
 
 
 def _write_sources(out_dir: Path, merged: Merged) -> None:
@@ -194,7 +196,7 @@ def _write_sources(out_dir: Path, merged: Merged) -> None:
             else:
                 lines.append((dataset.origin, dataset.locale, builds, source, entry.get("status", ""),
                               entry.get("count", ""), " ".join(str(entry.get("error", "")).split())))
-    write_csv(out_dir / "sources.csv", [EVIDENCE_NOTE], ("origin", "locale", "builds", "source", "status", "count",
+    write_safe_csv(out_dir / "sources.csv", [EVIDENCE_NOTE], ("origin", "locale", "builds", "source", "status", "count",
                                                          "error"), lines)
 
 
