@@ -1,6 +1,6 @@
 # 028 — Zone level check against the client's area levels, and Riverglades
 
-Status: approved
+Status: implemented (live-client check of the Riverglades map and quests pending)
 Type: feature
 Version impact: minor — one new zone item, new quest and discovery locations, three discovery locations renamed (same ids), new report sections in a dev tool. No schema or slot-data change. Default seeds change (re-pinned digests, as in plans 021 and 026). Pre-1.0, so the next release would be 0.6.0. No version bump or release without the programmer's word.
 
