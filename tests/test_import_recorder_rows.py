@@ -148,8 +148,10 @@ def test_profession_rows_are_primary_or_secondary_with_an_empty_key(tmp_path):
 # recipes and their sources --------------------------------------------------------------------------------------
 
 BANDAGE, POTION, SHARED = 100, 200, 483
-DATA = shipped(recipes=[row(spell_id=BANDAGE, name="Heavy Linen Bandage"), row(spell_id=POTION, name="Healing Potion"),
-                        row(spell_id=300, name="Twin"), row(spell_id=301, name="Twin")])
+DATA = shipped(recipes=[row(spell_id=BANDAGE, name="Heavy Linen Bandage", skill_line_id=129),
+                        row(spell_id=POTION, name="Healing Potion", skill_line_id=171),
+                        row(spell_id=300, name="Twin", skill_line_id=171), row(spell_id=301, name="Twin",
+                                                                              skill_line_id=171)])
 
 
 def known(tmp_path, **tables):
@@ -199,7 +201,7 @@ def test_one_learning_spell_shared_by_all_items_resolves_none_of_them(tmp_path):
 def test_recipe_rows_and_sources_follow_the_documented_rules(tmp_path):
     tables = {
         "maps": {**MAPS, 1453: {**MAPS[1453], "city": True}},
-        "trainerServices": {"Heavy Linen Bandage|Apprentice": {"spell": BANDAGE, "skill": 129, "reqSkill": 40,
+        "trainerServices": {"Heavy Linen Bandage|Apprentice": {"spell": BANDAGE, "skill": "First Aid", "reqSkill": 40,
                                                                "factions": {"Horde": True}},
                             "Mystery|": {"spell": 1}},
         "recipes": {BANDAGE: {"skillLine": 129, "learnedAtSkill": 35}, 555: {"name": "New", "skillLine": 164,
@@ -212,7 +214,7 @@ def test_recipe_rows_and_sources_follow_the_documented_rules(tmp_path):
     _, rows = rows_of(tmp_path, tables, DATA)
     assert rows.recipes[BANDAGE]["learned_at"] == 40  # the trainer's required skill first
     assert rows.recipes[555] == {"spell_id": 555, "skill_line_id": 164, "name": "New", "learned_at": 20,
-                                 "release": 1, "name_suffix": ""}
+                                 "req_skill": None, "learned_skill": 20, "release": 1, "name_suffix": ""}
     assert POTION not in rows.recipes  # an item resolves a source, not a recipe row
     by_key = {key: source["faction"] for key, source in rows.recipe_sources.items()}
     assert by_key == {
@@ -323,3 +325,34 @@ def test_the_old_capture_still_gives_zones_quests_kills_and_areas_and_no_english
     assert read_csv(out / "discoveries.csv")[0]["area_id"] == "18"
     assert read_csv(out / "sources.csv")[0]["status"] == "legacy"
     assert "has no title" not in capsys.readouterr().err  # the German title is kept in name_local
+
+
+def test_the_skill_line_of_a_recipe_is_a_number_never_the_skill_name_of_a_trainer_service(tmp_path, capsys):
+    tables = {
+        "professions": {185: {"name": "Cooking"}, 164: {"name": "Blacksmithing"}},
+        "trainerServices": {
+            "Heavy Linen Bandage|": {"spell": BANDAGE, "skill": "Cooking", "reqSkill": 1},  # the shipped line wins
+            "Healing Potion|": {"spell": POTION, "skill": "Cooking", "reqSkill": 1},
+            "Recorded|": {"spell": 700, "skill": "Mystery", "reqSkill": 1},
+            "By name|": {"spell": 701, "skill": "Blacksmithing", "reqSkill": 1},
+            "Nowhere|": {"spell": 702, "skill": "Unknown profession", "reqSkill": 1}},
+        "recipes": {700: {"name": "Recorded", "skillLine": 333}, 701: {"name": "By name"},
+                    702: {"name": "Nowhere"}}}
+    _, rows = rows_of(tmp_path, tables, DATA)
+    assert {spell: recipe["skill_line_id"] for spell, recipe in rows.recipes.items()} == {
+        BANDAGE: 129, POTION: 171, 700: 333, 701: 164, 702: None}
+    path = write_recorder(tmp_path / "WoWForeverAP_Recorder.lua", {"enUS": dataset(**tables)})
+    assert tool.main([str(path), "--out", str(tmp_path / "out")]) == 0
+    column = {line["spell_id"]: line["skill_line_id"] for line in read_csv(tmp_path / "out" / "recipes.csv")}
+    assert all(value == "" or value.isdigit() for value in column.values())
+    assert column["702"] == "" and column["701"] == "164"
+
+
+def test_the_quest_and_source_notes_say_that_a_faction_seen_on_one_side_is_a_guess(tmp_path):
+    path = write_recorder(tmp_path / "WoWForeverAP_Recorder.lua", {"enUS": dataset(quests={1: {"title": "A"}})})
+    out = tmp_path / "out"
+    assert tool.main([str(path), "--out", str(out)]) == 0
+    for name in ("quests.csv", "recipe_sources.csv"):
+        header = "\n".join(line for line in (out / name).read_text(encoding="utf-8").splitlines()
+                           if line.startswith("#"))
+        assert "one side only" in header and "guess" in header, name

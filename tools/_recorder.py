@@ -5,7 +5,7 @@ The recorder keeps one dataset per client locale. Several files (accounts) and l
 rules in FIELDS. Names are only taken from English datasets; other names stay in ``name_local``.
 """
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +30,7 @@ KNOWN_SOURCES = (
 )
 
 # table -> field -> merge rule. addon/spec/fixtures/recorder_schema.lua lists the same fields; a test compares them.
-#   first: the first non-empty value (inputs sorted by path, then locale)   min / max / sum: of the numbers
+#   first: the first non-empty value (inputs in input order, then locale)   min / max / sum: of the numbers
 #   any: true when any input says true     set: union of the members    list: the longest list
 #   map_first / map_sum / map_min: per member of a map    difficulties: starts, kills, wipes summed, sizes united
 #   intersect: members every input that has the field agrees on (an empty set empties the result)
@@ -281,13 +281,15 @@ def find_inputs(paths: Iterable[Path]) -> list[tuple[Path, bool]]:
 
 
 def read_inputs(paths: Iterable[Path]) -> list[Dataset]:
-    """Every dataset of the inputs, sorted by file path and locale; RecorderError when there is none."""
+    """Every dataset of the inputs in input order (a folder's files sorted by path, a file's locales sorted);
+    RecorderError when there is none. A dataset's origin is ``<number> <file name>``: the path holds the WoW
+    account folder name, which must not end up in a file that gets shared."""
     datasets: list[Dataset] = []
-    for file, explicit in sorted(find_inputs(paths), key=lambda item: str(item[0])):
-        datasets.extend(_read_any(file, explicit))
+    for number, (file, explicit) in enumerate(find_inputs(paths), 1):
+        datasets.extend(replace(dataset, origin=f"{number} {Path(file).name}") for dataset in _read_any(file, explicit))
     if not datasets:
         raise RecorderError("no recorder or capture data found in the input")
-    return sorted(datasets, key=lambda dataset: (dataset.origin, dataset.locale))
+    return datasets
 
 
 # merging ---------------------------------------------------------------------------------------------------------

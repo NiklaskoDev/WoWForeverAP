@@ -24,8 +24,9 @@ NOTES = {
     "zones.csv": "faction comes from the zone's PvP status seen by the recording characters (both when unknown); "
                  "levels from the game's map levels, else from the levels of mobs seen; release is 1.",
     "quests.csv": "zone is the map of the giver, else of the start, else of the turn-in; req_level is the lowest "
-                  "level the quest was offered at, else the level it was turned in at; prerequisites are not "
-                  "known (see evidence_quests.csv); release is 1.",
+                  "level the quest was offered at, else the level it was turned in at; faction is a guess when "
+                  "characters of one side only saw the quest (both sides = both); prerequisites are not known "
+                  "(see evidence_quests.csv); release is 1.",
     "encounters.csv": "only encounters that ended in a kill; instance_id is the map id of the instance the "
                       "character was in (empty when the game did not report it); release is 1.",
     "discoveries.csv": "ui_map_id is the lowest zone among the maps the area was explored on; release is 1.",
@@ -35,7 +36,8 @@ NOTES = {
     "recipes.csv": "only recipes whose spell is known (shipped or seen in the recipe window); "
                    "learned_at is the trainer's required skill, else the lowest skill the recipe was learned at.",
     "recipe_sources.csv": "trainer rows have map 0; vendor rows the vendor's zone (0 in a city); drop rows the zone "
-                          "of each drop map; instance_drop rows the instance; release is 1.",
+                          "of each drop map; instance_drop rows the instance; faction is a guess when characters "
+                          "of one side only saw the source (one side only = that side); release is 1.",
 }
 
 
@@ -165,13 +167,16 @@ def _quest_rows(merged: Merged) -> dict[int, dict]:
     for quest_id, record in merged.table("quests").items():
         zone = next((z for key in ("giverMap", "startMap", "turnInMap")
                      if is_number(record.get(key)) and (z := zone_of(merged, record[key])) is not None), None)
+        # the report compares the zone of the giver or the start only: where a quest ends proves nothing
+        offer_zone = next((z for key in ("giverMap", "startMap")
+                           if is_number(record.get(key)) and (z := zone_of(merged, record[key])) is not None), None)
         others = set(_zones_of(merged, record.get("progressMaps")))
         if is_number(record.get("turnInMap")) and (turn_in := zone_of(merged, record["turnInMap"])) is not None:
             others.add(turn_in)
         offered = record.get("minOffered")
         rows[quest_id] = {
             "quest_id": quest_id, "name": record.get("title", ""), "zone_ui_map_id": zone,
-            "req_level": offered if is_number(offered) else record.get("minTurnedIn"),
+            "offer_zone": offer_zone, "req_level": offered if is_number(offered) else record.get("minTurnedIn"),
             "faction": side_of(record.get("factions")), "faction_seen": bool(record.get("factions")),
             "min_offered": offered if is_number(offered) else None, "local_name": bool(record.get("name_local")),
             "release": FIRST_RELEASE,
@@ -217,11 +222,10 @@ def _instance_rows(merged: Merged) -> dict[int, dict]:
             continue
         found[instance_id] = {"name": record.get("name", ""), "raid": record.get("type") == "raid",
                               "journal": {record["journal"]} if is_number(record.get("journal")) else set(),
-                              "group": record.get("maxPlayers"), "observed": record.get("entrances", {}),
-                              "min": record.get("minLevel")}
+                              "group": record.get("maxPlayers"), "observed": record.get("entrances", {})}
     for jid, record in merged.table("journalInstances").items():
         entry = found.setdefault(record["instance"], {"name": "", "raid": False, "journal": set(), "group": None,
-                                                      "observed": {}, "min": None}) \
+                                                      "observed": {}}) \
             if is_number(record.get("instance")) else None
         if entry is not None:
             entry["name"] = entry["name"] or record.get("name", "")
@@ -237,7 +241,7 @@ def _instance_rows(merged: Merged) -> dict[int, dict]:
         rows[instance_id] = {
             "instance_id": instance_id, "name": entry["name"], "kind": "raid" if entry["raid"] else "dungeon",
             "entrance_ui_map_id": _entrance_zone(merged, entry["journal"], entry["observed"]),
-            "min_level": min(levels) if levels else entry["min"],
+            "min_level": min(levels) if levels else None,  # the level of a visiting character is no evidence
             "group_size": entry["group"] if is_number(entry["group"]) else (min(sizes) if sizes else None),
             "faction": "both", "release": FIRST_RELEASE}
     return rows
@@ -265,7 +269,23 @@ def _vendor_zone(merged: Merged, map_id: Any) -> int | None:
     return zone_of(merged, map_id)
 
 
-def _recipes_and_sources(merged: Merged, known: KnownRecipes, rows: Rows) -> None:
+def _skill_line_finder(merged: Merged, game_data: Any):
+    """spell id, recorded skill line and service skill name -> the skill line id, else None: the shipped recipe's,
+    the recorded recipe's, then the profession whose English name is the service's skill."""
+    shipped_lines = {recipe.spell_id: recipe.skill_line_id for recipe in game_data.recipes}
+    by_name = {record["name"]: line for line, record in merged.table("professions").items() if record.get("name")}
+
+    def find(spell: int, recorded: Any, skill_name: Any) -> int | None:
+        if spell in shipped_lines:
+            return shipped_lines[spell]
+        if is_number(recorded):
+            return recorded
+        return by_name.get(skill_name) if isinstance(skill_name, str) else None
+
+    return find
+
+
+def _recipes_and_sources(merged: Merged, known: KnownRecipes, rows: Rows, skill_line) -> None:
     services = merged.table("trainerServices")
     for key, service in services.items():
         spell = resolve_service(key, service, known)
@@ -274,13 +294,17 @@ def _recipes_and_sources(merged: Merged, known: KnownRecipes, rows: Rows) -> Non
             rows.unresolved += 1
             continue
         _add_source(rows.recipe_sources, spell, "trainer", 0, 0, service.get("factions"))
-        rows.recipes[spell] = {"spell_id": spell, "skill_line_id": service.get("skill"), "name": known[spell],
-                               "learned_at": service.get("reqSkill"), "release": FIRST_RELEASE, "name_suffix": ""}
+        recorded = merged.table("recipes").get(spell, {}).get("skillLine")
+        rows.recipes[spell] = {"spell_id": spell, "skill_line_id": skill_line(spell, recorded, service.get("skill")),
+                               "name": known[spell], "learned_at": service.get("reqSkill"),
+                               "req_skill": service.get("reqSkill"), "learned_skill": None,
+                               "release": FIRST_RELEASE, "name_suffix": ""}
     for spell, record in merged.table("recipes").items():
-        row = rows.recipes.setdefault(spell, {"spell_id": spell, "skill_line_id": record.get("skillLine"),
-                                              "name": record.get("name") or known.get(spell, ""),
-                                              "learned_at": None, "release": FIRST_RELEASE, "name_suffix": ""})
-        row["skill_line_id"] = row["skill_line_id"] or record.get("skillLine")
+        row = rows.recipes.setdefault(spell, {
+            "spell_id": spell, "skill_line_id": skill_line(spell, record.get("skillLine"), None),
+            "name": record.get("name") or known.get(spell, ""), "learned_at": None, "req_skill": None,
+            "learned_skill": None, "release": FIRST_RELEASE, "name_suffix": ""})
+        row["learned_skill"] = record.get("learnedAtSkill")
         if row["learned_at"] is None:
             row["learned_at"] = record.get("learnedAtSkill")
     for item_id, item in merged.table("recipeItems").items():
@@ -306,7 +330,7 @@ def build_rows(merged: Merged, game_data: Any) -> Rows:
     rows = Rows(zones=_zone_rows(merged), quests=_quest_rows(merged), encounters=_encounter_rows(merged),
                 discoveries=_discovery_rows(merged), instances=_instance_rows(merged),
                 professions=_profession_rows(merged))
-    _recipes_and_sources(merged, known_recipes(merged, game_data), rows)
+    _recipes_and_sources(merged, known_recipes(merged, game_data), rows, _skill_line_finder(merged, game_data))
     return rows
 
 

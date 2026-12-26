@@ -53,6 +53,12 @@ class Section:
         return shown + ([f"  ... and {len(items) - MAX_LISTED} more"] if len(items) > MAX_LISTED else [])
 
 
+def _not_above(shipped: Any, recorded: Any) -> Any:
+    """A lowest-seen value (an upper bound of the true one): a value above the shipped one says nothing, so only a
+    value at or below it is compared."""
+    return recorded if is_number(recorded) and recorded <= shipped else None
+
+
 def _member(shipped: Any, recorded: Any) -> Any:
     """The shipped value when the recording has it, else the lowest recorded value; None without a recording."""
     return shipped if shipped in recorded else (min(recorded) if recorded else None)
@@ -82,9 +88,12 @@ def _quests(rows: Rows, data: Any) -> Section:
         if not row:
             continue
         offered = row["min_offered"]
+        # a shipped neutral quest seen by one side says nothing about the other side
+        faction = row["faction"] if row["faction_seen"] and not (quest.faction == "both" and
+                                                                 row["faction"] != "both") else None
         section.check(quest.quest_id, [
-            ("zone_ui_map_id", quest.zone_ui_map_id, row["zone_ui_map_id"]),
-            ("faction", quest.faction, row["faction"] if row["faction_seen"] else None),
+            ("zone_ui_map_id", quest.zone_ui_map_id, row["offer_zone"]),
+            ("faction", quest.faction, faction),
             # only a quest offered below the shipped level is a difference: the shipped value is a floor
             ("req_level", quest.req_level, None if offered is None else min(offered, quest.req_level))])
     _new(section, rows.quests, set(data.quests_by_id), lambda key: f"{key} {rows.quests[key]['name']}")
@@ -153,7 +162,9 @@ def _tiers(merged: Merged, data: Any) -> Section:
                   if record.get("rank") == tier.name and is_number(record.get("reqLevel"))}
         section.check(f"tier {tier.tier}", [
             ("required_level", tier.required_level, _member(tier.required_level, levels)),
-            ("max_skill", tier.max_skill, _member(tier.max_skill, max_skills))])
+            ("max_skill", tier.max_skill, tier.max_skill if tier.max_skill in max_skills else None)])
+    shipped_caps = {tier.max_skill for tier in data.profession_tiers}
+    section.new = [f"max_skill {cap}" for cap in sorted(max_skills - shipped_caps)]
     return section
 
 
@@ -162,7 +173,10 @@ def _recipes(rows: Rows, data: Any) -> Section:
     for recipe in data.recipes:
         row = rows.recipes.get(recipe.spell_id)
         if row:
-            section.check(recipe.spell_id, [("learned_at", recipe.learned_at, row["learned_at"])])
+            # the trainer's requirement is exact; a skill the recipe was learned at is only a lowest-seen value
+            recorded = row["req_skill"] if is_number(row["req_skill"]) else _not_above(recipe.learned_at,
+                                                                                         row["learned_skill"])
+            section.check(recipe.spell_id, [("learned_at", recipe.learned_at, recorded)])
     _new(section, rows.recipes, set(data.recipes_by_id), lambda key: f"{key} {rows.recipes[key]['name']}")
     return section
 
@@ -212,7 +226,8 @@ def _pvp(merged: Merged, data: Any) -> Section:
         if record is None and milestone.param in pvp_instances:
             section.check(milestone.pvp_id, [("map", milestone.param, milestone.param)])
         elif record is not None:
-            level = record.get("levelUp") if is_number(record.get("levelUp")) else record.get("minEnterable")
+            level = record.get("levelUp") if is_number(record.get("levelUp")) else _not_above(
+                milestone.required_level, record.get("minEnterable"))
             section.check(milestone.pvp_id, [("map", milestone.param, milestone.param),
                                              ("required_level", milestone.required_level, level)])
     shipped_maps = {milestone.param for milestone in data.pvp_milestones if milestone.kind == "bg_win"}

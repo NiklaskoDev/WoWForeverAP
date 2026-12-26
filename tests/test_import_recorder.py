@@ -1,4 +1,5 @@
 """The recorder importer's reading and merging (tools/_recorder.py) and the files it writes (plan 027)."""
+import csv
 import hashlib
 
 import _recorder as recorder
@@ -244,3 +245,32 @@ def test_every_output_file_is_written_into_out_only(tmp_path, capsys):
         "compare_report.txt"])
     assert sorted(file.name for file in (tmp_path / "in").iterdir()) == ["WoWForeverAP_Recorder.lua"]
     assert f"client build: 1.60.1 ({BUILD})" in capsys.readouterr().out
+
+
+def test_no_output_file_holds_the_account_folder_name_and_sources_are_numbered_in_input_order(tmp_path, capsys):
+    account = "SOMEACCOUNT#1"
+    first = write_recorder(tmp_path / "WTF" / "Account" / account / "SavedVariables" / "WoWForeverAP_Recorder.lua",
+                           {"enUS": dataset(quests={1: {"title": "A"}}, sources={"maps": {"status": "ok"}}),
+                            "deDE": dataset(sources={"maps": {"status": "empty"}})})
+    second = write_recorder(tmp_path / "other" / "Recorder copy.lua", {"enUS": dataset(quests={2: {"title": "B"}})})
+    out = tmp_path / "out"
+    assert tool.main([str(first), str(second), "--out", str(out)]) == 0
+    assert tool.main([str(tmp_path), str(second), "--out", str(out / "folder")]) == 0
+    for folder in (out, out / "folder"):
+        for file in folder.glob("*.*"):
+            assert account not in file.read_text(encoding="utf-8"), file.name
+    origins = {line["origin"] for line in csv.DictReader(
+        line for line in (out / "sources.csv").read_text(encoding="utf-8").splitlines()
+        if not line.startswith("#"))}
+    assert origins == {"1 WoWForeverAP_Recorder.lua", "2 Recorder copy.lua"}
+    captured = capsys.readouterr()
+    assert account not in captured.out + captured.err
+
+
+def test_the_numbers_of_the_sources_follow_the_input_files_not_the_locales(tmp_path):
+    first = write_recorder(tmp_path / "b" / "WoWForeverAP_Recorder.lua", {"enUS": dataset(), "deDE": dataset()})
+    second = write_recorder(tmp_path / "a" / "WoWForeverAP_Recorder.lua", {"enUS": dataset()})
+    datasets = recorder.read_inputs([first, second])  # the order of the arguments, not of the paths
+    assert [(d.origin, d.locale) for d in datasets] == [
+        ("1 WoWForeverAP_Recorder.lua", "deDE"), ("1 WoWForeverAP_Recorder.lua", "enUS"),
+        ("2 WoWForeverAP_Recorder.lua", "enUS")]

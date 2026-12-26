@@ -123,7 +123,7 @@ def test_professions_compare_the_english_name(tmp_path):
     assert "confirmed: 1" in lines and "  164 name: Smithing -> Blacksmithing" in lines and "  999 Fishing" in lines
 
 
-def test_profession_tiers_compare_the_trainer_level_of_the_rank_and_the_max_skill(tmp_path):
+def test_profession_tiers_compare_the_trainer_level_of_the_rank_and_confirm_a_recorded_cap(tmp_path):
     data = shipped(profession_tiers=[row(tier=1, name="Apprentice", max_skill=75, required_level=5),
                                      row(tier=2, name="Journeyman", max_skill=150, required_level=10),
                                      row(tier=3, name="Expert", max_skill=225, required_level=20)])
@@ -131,8 +131,20 @@ def test_profession_tiers_compare_the_trainer_level_of_the_rank_and_the_max_skil
               "trainerServices": {"Apprentice Alchemy|Apprentice": {"rank": "Apprentice", "reqLevel": 5},
                                   "Journeyman Alchemy|Journeyman": {"rank": "Journeyman", "reqLevel": 12}}}
     lines = section(tmp_path, "profession_tiers", tables, data)
-    assert "confirmed: 1" in lines and "different: 2" in lines
-    assert "  tier 2 required_level: 10 -> 12" in lines and "  tier 3 max_skill: 225 -> 75" in lines
+    assert "confirmed: 1" in lines and "different: 1" in lines
+    assert "  tier 2 required_level: 10 -> 12" in lines
+    assert not any("max_skill:" in line for line in lines)  # a cap that no tier has says nothing against a tier
+    assert "new: 1" in lines and "  max_skill 300" in lines
+
+
+def test_a_profession_at_one_cap_does_not_contradict_the_other_tiers(tmp_path):
+    data = shipped(profession_tiers=[row(tier=1, name="Apprentice", max_skill=75, required_level=5),
+                                     row(tier=2, name="Journeyman", max_skill=150, required_level=10),
+                                     row(tier=3, name="Expert", max_skill=225, required_level=20),
+                                     row(tier=4, name="Artisan", max_skill=300, required_level=35)])
+    lines = section(tmp_path, "profession_tiers", {"professions": {185: {"name": "Cooking", "maxSkills": {75: True}}}},
+                    data)
+    assert numbers(lines) == {"confirmed": 1, "different": 0, "new": 0, "shipped rows not seen": 3}
 
 
 def test_the_rank_of_a_non_english_service_is_not_compared(tmp_path):
@@ -142,21 +154,33 @@ def test_the_rank_of_a_non_english_service_is_not_compared(tmp_path):
     assert numbers(lines)["different"] == 0
 
 
-def test_recipes_compare_the_skill_they_are_learned_at(tmp_path):
-    data = shipped(recipes=[row(spell_id=100, name="Bandage", learned_at=40), row(spell_id=200, name="Potion",
-                                                                                   learned_at=1)])
+def test_recipes_compare_the_trainer_skill_and_count_a_learned_skill_only_when_it_is_below_the_shipped_one(tmp_path):
+    data = shipped(recipes=[
+        row(spell_id=100, name="Bandage", learned_at=40, skill_line_id=129),
+        row(spell_id=200, name="Potion", learned_at=10, skill_line_id=129),
+        row(spell_id=300, name="Late", learned_at=40, skill_line_id=129),
+        row(spell_id=400, name="Trainer", learned_at=40, skill_line_id=129),
+        row(spell_id=500, name="Trainer differs", learned_at=40, skill_line_id=129)])
     tables = {"recipes": {100: {"name": "Bandage", "learnedAtSkill": 40}, 200: {"name": "Potion", "learnedAtSkill": 5},
-                          300: {"name": "Brand new"}}}
+                          300: {"name": "Late", "learnedAtSkill": 60}, 400: {"name": "Trainer", "learnedAtSkill": 5},
+                          500: {"name": "Trainer differs"}, 600: {"name": "Brand new"}},
+              "trainerServices": {"Trainer|": {"spell": 400, "reqSkill": 40},
+                                  "Trainer differs|": {"spell": 500, "reqSkill": 45}}}
     lines = section(tmp_path, "recipes", tables, data)
-    assert "confirmed: 1" in lines and "  200 learned_at: 1 -> 5" in lines and "  300 Brand new" in lines
+    assert "  200 learned_at: 10 -> 5" in lines  # learned below the shipped skill: it can be learned lower
+    assert "  500 learned_at: 40 -> 45" in lines  # the trainer's requirement is compared as before
+    assert not any(line.startswith("  300 ") for line in lines)  # learned late: says nothing
+    assert not any(line.startswith("  400 ") for line in lines)  # the trainer's requirement wins over a learned skill
+    assert numbers(lines)["confirmed"] == 2 and numbers(lines)["different"] == 2
+    assert "  600 Brand new" in lines and lines[-1] == "shipped rows not seen: 1 of 5"
 
 
 def test_recipe_sources_are_confirmed_by_a_trainer_a_vendor_a_drop_map_and_a_drop_instance(tmp_path):
     def source(spell, kind, map_id=0, instance=0):
         return row(spell_id=spell, source=kind, ui_map_id=map_id, instance_id=instance)
 
-    data = shipped(recipes=[row(spell_id=100, name="Bandage", learned_at=1),
-                            row(spell_id=200, name="Potion", learned_at=1)], recipe_sources=[
+    data = shipped(recipes=[row(spell_id=100, name="Bandage", learned_at=1, skill_line_id=129),
+                            row(spell_id=200, name="Potion", learned_at=1, skill_line_id=129)], recipe_sources=[
         source(100, "trainer"), source(200, "vendor", 1431), source(200, "drop", 1436),
         source(200, "instance_drop", 0, 36), source(200, "vendor", 0)])
     tables = {"maps": MAPS, "trainerServices": {"Bandage|": {"spell": 100}},
@@ -191,10 +215,10 @@ def test_pvp_compares_the_battleground_map_and_the_level_it_opens_at(tmp_path):
                                                                           required_level=20),
         row(pvp_id=12, kind="bg_win", param=30, required_level=51)])
     tables = {"battlegrounds": {1: {"name": "Warsong", "map": 489, "levelUp": 10},
-                                2: {"name": "Arathi", "map": 529, "minEnterable": 25}, 3: {"name": "New", "map": 77}},
+                                2: {"name": "Arathi", "map": 529, "minEnterable": 15}, 3: {"name": "New", "map": 77}},
               "instances": {30: {"name": "Alterac", "type": "pvp"}}}
     lines = section(tmp_path, "pvp", tables, data)
-    assert "confirmed: 2" in lines and "  11 required_level: 20 -> 25" in lines
+    assert "confirmed: 2" in lines and "  11 required_level: 20 -> 15" in lines
     assert "new: 1" in lines and "  77 New" in lines
     assert lines[-1] == "shipped rows not seen: 1 of 4"  # the kill milestone
 
@@ -203,3 +227,72 @@ def test_a_long_list_is_cut_after_200_lines(tmp_path):
     tables = {"maps": {number: {"name": f"Zone {number}", "type": 3} for number in range(1, 206)}}
     lines = section(tmp_path, "zones", tables, shipped())
     assert "new: 205" in lines and "  ... and 5 more" in lines
+
+
+def test_the_lowest_level_that_could_enter_a_battleground_counts_only_when_below_the_shipped_level(tmp_path):
+    data = shipped(pvp_milestones=[row(pvp_id=11, kind="bg_win", param=529, required_level=20),
+                                   row(pvp_id=12, kind="bg_win", param=30, required_level=51)])
+    tables = {"battlegrounds": {2: {"name": "Arathi", "map": 529, "minEnterable": 23},
+                                3: {"name": "Alterac", "map": 30, "minEnterable": 51, "levelUp": 51}}}
+    lines = section(tmp_path, "pvp", tables, data)
+    assert not any("required_level" in line for line in lines)  # a level 23 character entering says nothing
+    assert numbers(lines)["different"] == 0 and numbers(lines)["confirmed"] == 2
+
+
+# quests (points 4 and 5) -----------------------------------------------------------------------------------------
+
+def quest_lines(tmp_path, shipped_quests, recorded):
+    data = shipped(quests=[row(quest_id=number, name=f"Quest {number}", req_level=1, **fields)
+                           for number, fields in shipped_quests.items()])
+    return section(tmp_path, "quests", {"maps": MAPS, "quests": recorded}, data)
+
+
+def test_a_shipped_neutral_quest_seen_by_one_faction_is_not_a_difference(tmp_path):
+    lines = quest_lines(
+        tmp_path,
+        {1: {"zone_ui_map_id": 1429, "faction": "both"}, 2: {"zone_ui_map_id": 1429, "faction": "horde"},
+         3: {"zone_ui_map_id": 1429, "faction": "alliance"}, 4: {"zone_ui_map_id": 1429, "faction": "alliance"},
+         5: {"zone_ui_map_id": 1429, "faction": "both"}},
+        {1: {"title": "A", "giverMap": 1429, "factions": {"Alliance": True}},
+         2: {"title": "B", "giverMap": 1429, "factions": {"Alliance": True}},
+         3: {"title": "C", "giverMap": 1429, "factions": {"Alliance": True, "Horde": True}},
+         4: {"title": "D", "giverMap": 1429, "factions": {"Alliance": True}},
+         5: {"title": "E", "giverMap": 1429, "factions": {"Alliance": True, "Horde": True}}})
+    assert "  1 faction: both -> alliance" not in lines
+    assert "  2 faction: horde -> alliance" in lines  # a horde quest seen by an Alliance character: a difference
+    assert "  3 faction: alliance -> both" in lines
+    assert not any(line.startswith("  4 ") or line.startswith("  5 ") for line in lines)
+    assert numbers(lines)["confirmed"] == 3 and numbers(lines)["different"] == 2
+
+
+def test_the_quest_zone_is_compared_only_from_the_giver_or_start_map(tmp_path):
+    shipped_quests = {number: {"zone_ui_map_id": 1429, "faction": "both"} for number in (1, 2, 3, 4)}
+    lines = quest_lines(tmp_path, shipped_quests, {
+        1: {"title": "A", "turnInMap": 1431},  # a turn-in map alone proves nothing
+        2: {"title": "B", "startMap": 1431}, 3: {"title": "C", "giverMap": 1431, "turnInMap": 1429},
+        4: {"title": "D", "giverMap": 1429, "turnInMap": 1431}})
+    assert not any(line.startswith("  1 ") for line in lines)
+    assert "  2 zone_ui_map_id: 1429 -> 1431" in lines and "  3 zone_ui_map_id: 1429 -> 1431" in lines
+    assert not any(line.startswith("  4 ") for line in lines)
+    assert numbers(lines)["different"] == 2 and numbers(lines)["confirmed"] == 1
+
+
+def test_the_review_row_of_a_quest_still_falls_back_to_the_turn_in_zone(tmp_path):
+    from recorder_fixtures import rows_of
+    _, rows = rows_of(tmp_path, {"maps": MAPS, "quests": {1: {"title": "A", "turnInMap": 1431}}})
+    assert rows.quests[1]["zone_ui_map_id"] == 1431
+
+
+# instances (point 6) ----------------------------------------------------------------------------------------------
+
+def test_the_level_of_a_visiting_character_is_no_evidence_for_the_instance_level(tmp_path):
+    data = shipped(instances=[row(instance_id=36, name="Deadmines", entrance_ui_map_id=1436, min_level=10)])
+    lines = section(tmp_path, "instances", {"instances": {36: {"name": "Deadmines", "minLevel": 23}}}, data)
+    assert not any("min_level" in line for line in lines)
+    assert numbers(lines)["different"] == 0
+    from recorder_fixtures import rows_of
+    _, rows = rows_of(tmp_path, {"instances": {36: {"name": "Deadmines", "minLevel": 23}}})
+    assert rows.instances[36]["min_level"] is None
+    lines = section(tmp_path, "instances", {"instances": {36: {"name": "Deadmines", "minLevel": 23}},
+                                            "lfgActivities": {1: {"map": 36, "minLevel": 12}}}, data)
+    assert "  36 min_level: 10 -> 12" in lines
