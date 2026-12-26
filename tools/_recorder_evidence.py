@@ -196,8 +196,8 @@ def _write_sources(out_dir: Path, merged: Merged) -> None:
             else:
                 lines.append((dataset.origin, dataset.locale, builds, source, entry.get("status", ""),
                               entry.get("count", ""), " ".join(str(entry.get("error", "")).split())))
-    write_safe_csv(out_dir / "sources.csv", [EVIDENCE_NOTE], ("origin", "locale", "builds", "source", "status", "count",
-                                                         "error"), lines)
+    write_safe_csv(out_dir / "sources.csv", [EVIDENCE_NOTE],
+                   ("origin", "locale", "builds", "source", "status", "count", "error"), lines)
 
 
 def write_evidence_files(merged: Merged, rows: Rows, out_dir: Path) -> None:

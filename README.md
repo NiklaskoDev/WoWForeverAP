@@ -308,8 +308,8 @@ python tools/import_capture.py "D:\World of Warcraft\_forever_" --out data_captu
 It writes review files in the shipped CSV schemas (`zones.csv`, `quests.csv`, `encounters.csv`, `discoveries.csv`,
 `instances.csv`, `professions.csv`, `recipes.csv`, `recipe_sources.csv`), `evidence_*.csv` with every recorded
 field, `sources.csv` and `compare_report.txt` (what the recording confirms, contradicts or adds against the
-shipped CSVs). Nothing is copied into the apworld automatically: check the rows, then copy them over. Only English
-(enUS) recordings fill name columns; other languages are kept in `name_local`. Details: `docs/plans/027-data-recorder-addon.md`.
+shipped CSVs). Nothing is copied into the apworld automatically: check the rows, then copy them over (a leading `'` in front of `=`, `+`, `-` or `@`
+was added for spreadsheets: remove it first). Only English (enUS) recordings fill name columns; other languages are kept in `name_local`. Details: `docs/plans/027-data-recorder-addon.md`.
 
 ## Development
 

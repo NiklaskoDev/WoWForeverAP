@@ -391,6 +391,23 @@ describe("Recorder quests", function()
             assert.equals(0, #game.timers)
         end)
 
+        it("sends no request when the map type is missing, secret or not a number", function()
+            local types = { { name = "missing" }, { name = "secret", mapType = "SECRET" },
+                            { name = "string", mapType = "3" } }
+            for _, case in ipairs(types) do
+                game.maps[1429] = { mapID = 1429, name = "x", mapType = case.mapType == "SECRET" and game.SECRET
+                    or case.mapType }
+                game.time = game.time + 100
+                game.fire("PLAYER_ENTERING_WORLD", false)
+                assert.equals(0, #requests(), case.name)
+            end
+            assert.equals(0, #game.timers)
+            game.maps[1429] = { mapID = 1429, name = "x", mapType = 3 }
+            game.time = game.time + 100
+            game.fire("PLAYER_ENTERING_WORLD", false)
+            assert.equals(1, #requests())
+        end)
+
         it("sends no request for a map whose type it cannot read", function()
             game.maps[1429] = nil
             game.fire("PLAYER_ENTERING_WORLD", false)

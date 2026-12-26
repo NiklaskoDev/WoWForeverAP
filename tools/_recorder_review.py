@@ -20,7 +20,9 @@ DISCOVERY_COLUMNS = ("area_id", "name", "ui_map_id", "release")
 INSTANCE_COLUMNS = ("instance_id", "name", "kind", "entrance_ui_map_id", "min_level", "group_size", "faction",
                     "release")
 PROFESSION_COLUMNS = ("skill_line_id", "key", "name", "kind", "release")
-REVIEW_NOTE = "REVIEW FILE written by tools/import_capture.py: check every row against the game before copying it."
+REVIEW_NOTE = ("REVIEW FILE written by tools/import_capture.py: check every row against the game before copying it. "
+               "A leading ' in front of =, +, - or @ was added for spreadsheets: remove it before a row is copied "
+               "into the shipped data.")
 NOTES = {
     "zones.csv": "faction comes from the zone's PvP status seen by the recording characters (both when unknown); "
                  "levels from the game's map levels, else from the levels of mobs seen; release is 1.",

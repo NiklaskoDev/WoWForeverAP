@@ -1,17 +1,19 @@
 """CSV writing for the files that come out of other people's recordings (review and evidence files).
 
-A text cell that starts with ``=``, ``+``, ``-`` or ``@`` would run as a formula when the file is opened in a
-spreadsheet, so it gets a ``'`` in front. Numbers are not touched. The shipped CSVs and their generators use
-``_csvout.write_csv`` directly and are not affected.
+A text cell that starts with ``=``, ``+``, ``-``, ``@``, a tab or a carriage return would run as a formula when
+the file is opened in a spreadsheet, so it gets a ``'`` in front. Numbers are not touched. The shipped CSVs and their
+generators use ``_csvout.write_csv`` directly and are not affected.
 """
 from pathlib import Path
 
 from _csvout import write_csv
 
-FORMULA_STARTS = ("=", "+", "-", "@")
+FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
 
 
 def _is_number(text: str) -> bool:
+    if text != text.strip():
+        return False  # float() would take " 5" for a number, a spreadsheet may take "\t=x" for a formula
     try:
         float(text)
     except ValueError:

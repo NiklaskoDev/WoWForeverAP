@@ -357,6 +357,9 @@ def test_the_quest_and_source_notes_say_that_a_faction_seen_on_one_side_is_a_gue
         header = "\n".join(line for line in (out / name).read_text(encoding="utf-8").splitlines()
                            if line.startswith("#"))
         assert "one side only" in header and "guess" in header, name
+    for name in ("zones.csv", "quests.csv", "recipe_sources.csv", "recipes.csv"):
+        header = (out / name).read_text(encoding="utf-8")
+        assert "remove it before a row is copied into the shipped data" in header, name
 
 
 def test_text_of_a_non_english_recording_never_resolves_a_service_an_item_or_a_recipe_by_name(tmp_path):
@@ -399,10 +402,65 @@ def test_text_that_a_spreadsheet_would_run_as_a_formula_gets_a_quote_in_review_a
     assert read_csv(out / "zones.csv")[0]["min_level"] == "1"
 
 
+def formula_dataset(starts):
+    """Every text the recorder can store begins with a formula character (`starts` cycles through them)."""
+    def text(label):
+        return f"{next(starts)}{label}"
+
+    kill = {"starts": 1, "kills": 1, "wipes": 0, "sizes": {5: True}}
+    return dataset(
+        sources={"maps": {"status": "error", "error": text("error")}, "journal": {"status": "ok", "count": 1}},
+        maps={1: {"name": text("continent"), "type": 2},
+              1429: {"name": text("zone"), "type": 3, "parent": 1, "min": 1, "max": 10,
+                     "pvp": {text("faction"): text("pvp")}, "starts": {text("race"): True}, "entrances": {8: True}},
+              1431: {"name": text("other"), "type": 3, "parent": 1}},
+        quests={1: {"title": text("quest"), "giverMap": 1429, "tag": text("tag"), "factions": {text("side"): True},
+                    "classes": {text("class"): True}, "races": {text("race"): True}, "minOffered": 5}},
+        questLines={5: {"name": text("line"), "quests": [1]}},
+        encounters={7: {"name": text("boss"), "instance": 36, "difficulties": {1: kill},
+                        "creatures": {5: True}}},
+        instances={36: {"name": text("instance"), "type": text("type"), "maxPlayers": 5}},
+        journalInstances={8: {"name": text("journal"), "instance": 36}},
+        journalEncounters={9: {"name": text("journal boss"), "encounter": 7, "instance": 36}},
+        areas={9: {"name": text("area"), "maps": {1429: True}}},
+        factions={72: {"name": text("faction"), "sides": {text("side"): True}}},
+        professions={185: {"name": text("profession"), "primary": True}},
+        trainerServices={f"{text('service')}|{text('rank')}": {"spell": BANDAGE, "skill": text("skill"),
+                                                                 "rank": text("rank"), "reqSkill": 1}},
+        recipeItems={2553: {"name": text("item"), "taught": BANDAGE, "vendors": {5: 1429}}},
+        recipes={555: {"name": text("recipe"), "sourceText": text("source"), "skillLine": 185}},
+        battlegrounds={1: {"name": text("battleground"), "map": 489}},
+        lfgActivities={1: {"name": text("activity"), "map": 36}})
+
+
+# recipe_sources.csv takes no text from a recording: its columns are ids and fixed words
+FILES_WITHOUT_RECORDED_TEXT = {"recipe_sources.csv"}
+
+
+def test_every_text_the_recorder_can_store_is_quoted_in_every_output_file(tmp_path):
+    import itertools
+    starts = itertools.cycle(["=", "+", "-", "@"])
+    path = write_recorder(tmp_path / "WoWForeverAP_Recorder.lua", {"enUS": formula_dataset(starts)})
+    out = tmp_path / "out"
+    assert tool.main([str(path), "--out", str(out)]) == 0
+    files = sorted(out.glob("*.csv"))
+    assert len(files) == 23  # eight review files, fourteen evidence files, sources.csv
+    for file in files:
+        cells = [cell for line in csv.reader(line for line in file.read_text(encoding="utf-8").splitlines()
+                                             if not line.startswith("#")) for cell in line]
+        loose = [cell for cell in cells if cell.startswith(("=", "+", "-", "@"))
+                 and not csv_safe._is_number(cell)]
+        assert loose == [], file.name
+        quoted = [cell for cell in cells if cell.startswith(("'=", "'+", "'-", "'@"))]
+        if file.name not in FILES_WITHOUT_RECORDED_TEXT:
+            assert quoted, f"{file.name} holds no quoted text: an empty file would pass"
+
+
 def test_a_header_text_that_is_not_a_formula_and_a_negative_number_are_left_alone():
     assert csv_safe.safe_cell("Elwynn - Forest") == "Elwynn - Forest"
     assert csv_safe.safe_cell(-5) == -5 and csv_safe.safe_cell("-5") == "-5" and csv_safe.safe_cell("") == ""
     assert csv_safe.safe_cell(None) is None and csv_safe.safe_cell("=x") == "'=x"
+    assert csv_safe.safe_cell("\tx") == "'\tx" and csv_safe.safe_cell("\rx") == "'\rx"
 
 
 def test_the_shipped_csv_writer_stays_as_it_is():

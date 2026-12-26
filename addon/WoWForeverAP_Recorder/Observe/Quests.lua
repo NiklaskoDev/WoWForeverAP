@@ -241,8 +241,9 @@ function Quests.request()
     local uiMapId = ns.currentMap()
     local info = uiMapId and ns.call(C_Map, "GetMapInfo", uiMapId)
     local now = plainNumber(ns.tryCall(GetTime))
-    -- an unknown map type gets no request either: only a known zone or dungeon map is asked for
-    if not (uiMapId and now and type(info) == "table") or NOT_QUEST_MAP_TYPES[info.mapType] then
+    -- an unknown map type gets no request either: only a map with a plain type that may list quests is asked for
+    local mapType = type(info) == "table" and plainNumber(info.mapType)
+    if not (uiMapId and now and mapType) or NOT_QUEST_MAP_TYPES[mapType] then
         return
     end
     local wait = lastRequestAt and (lastRequestAt + Quests.REQUEST_INTERVAL_S - now) or 0
