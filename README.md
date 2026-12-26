@@ -216,12 +216,16 @@ Provisional data files:
 
 - `zones.csv`: ids and names from the Classic UiMap table; level ranges and factions from published Classic
   Era values; Zephra's Isle (2521) from AllTheThings (its 1-12 range is provisional: ATT's quest levels there are
-  2-8). Cities, battlegrounds, dungeons and the other new Forever zones (Mount Hyjal 2482, Rivergladss 2548,
-  Shendralas 2652) are not in the data yet. Plan 021 adjusted 13 ranges with the rule in `tools/import_att.py`
+  2-8). Riverglades (2548, plan 028): its 36-44 range is the lowest and highest client area level
+  (`AreaTable.ExplorationLevel`) of its 14 exploration areas, not an ATT quest level, and both factions can enter it.
+  Cities, battlegrounds, dungeons and the other new Forever zones (Mount Hyjal 2482, Shen'dralas 2652) are not in
+  the data yet. Plan 021 adjusted 13 ranges with the rule in `tools/import_att.py`
   (report section 4): quest levels more than 10 outside a zone's range are ignored, the minimum moves to the 10th
   percentile of ATT's quest levels when more than 2 off (never in a start zone), the maximum is only raised to the
   90th percentile (a quest level is a minimum level, so zone maxima are only a lower bound); the result stays
-  provisional until checked in the live client.
+  provisional until checked in the live client. Report sections 6 and 7 of `tools/import_att.py` (plan 028)
+  compare the zone ranges with the client's area levels and the zone of every discovery area with the client's area
+  tree; they only report, and need the pinned ATT checkout.
 - `quests.csv`: generated from the AllTheThings Forever database (about 1,700 quests, 1,000 to 1,100 per faction), which is
   community-maintained and partly unverified for Forever; the ids, levels, prerequisites and the leaving-out rules
   need a check in the live client. `req_level` is ATT's minimum level (the zone's minimum when ATT has none).
@@ -245,9 +249,11 @@ Provisional data files:
   out. Rare and summoned bosses are left out too (`EXCLUDED` in the tool). Record those
   dungeons and a classic one with the Recorder addon (`evidence_encounters.csv` has one row per difficulty) to
   confirm; the boss category stays off by default until then.
-- `discoveries.csv`: 615 exploration areas taken from the ATT Forever exploration data (a mix of points harvested
+- `discoveries.csv`: 620 exploration areas taken from the ATT Forever exploration data (a mix of points harvested
   in the game and positions estimated from the WorldMapOverlay table); each area is on the zone map of its
-  top-level parent area. Whether every one of them can be discovered by walking is unconfirmed.
+  top-level parent area (plan 028: the 14 areas of Riverglades, three of them moved there from Burning Steppes and
+  Badlands, and six areas more than 5 levels above their zone's maximum removed). Whether every one of them can be
+  discovered by walking is unconfirmed.
 - `reputations.csv`: twelve Classic factions (the capital cities, Gnomeregan Exiles, Darkspear Trolls and the four
   Steamwheedle Cartel towns); the home zone and the level per standing are a game-design approximation, not game
   data. Whether Forever has the same faction set is unconfirmed.
@@ -260,13 +266,13 @@ Provisional data files:
   durations are game-design values to tune.
 - `recipes.csv` / `recipe_sources.csv` (plan 017): generated from ATT's Forever database, which is community-maintained
   and, for the new Forever professions, partly marked TODO upstream; every recipe, its skill and its trainer, vendor
-  or drop is only as good as ATT's. Kept: 906 recipes with 1,168 source rows (trainer recipes 443, vendor 302,
-  zone drop 142, dungeon drop 44, counted once per kind). Left out and listed in the report: world (random) drops, quests, reputation
+  or drop is only as good as ATT's. Kept: 976 recipes with 1,195 source rows (trainer recipes 422, vendor 296,
+  zone drop 220, dungeon drop 55, counted once per kind). Left out and listed in the report: world (random) drops, quests, reputation
   and currency vendors, holiday and event items, Merchant's Favor recipes, specialisation trainers and the 39 recipes
   the game teaches by itself (`AcquireMethod`; some are in ATT's trainer lists and may be trainable in Forever: check
   and add later). Capital-city vendors count as always open and trainers as always reachable (like the profession
   tier logic); Artisan trainers in Swamp of Sorrows and Feralas are not tied to zone items. Vendor recipes in the new
-  zones outside `zones.csv` (Mount Hyjal, Riverglades, Shendralas) are left out.
+  zones outside `zones.csv` (Mount Hyjal, Shen'dralas) are left out.
 
 The Recorder addon (below) and `python tools/import_capture.py <WoW folder>` are the intended way to confirm and
 replace the provisional rows: the importer writes review files in the shipped schemas, evidence files and a
