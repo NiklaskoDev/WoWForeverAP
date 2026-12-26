@@ -12,8 +12,7 @@ VERSION = "1.2.3"
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     out = tmp_path_factory.mktemp("dist")
-    apworld, addon = build.build(out, VERSION)
-    return apworld, addon
+    return build.build(out, VERSION)
 
 
 def names(path):
@@ -27,9 +26,10 @@ def read(path, name):
 
 
 def test_output_names(built):
-    apworld, addon = built
+    apworld, addon, recorder = built
     assert apworld.name == "wow_forever.apworld"
     assert addon.name == f"WoWForeverAP-{VERSION}.zip"
+    assert recorder.name == f"WoWForeverAP_Recorder-{VERSION}.zip"
 
 
 def test_apworld_has_a_single_root_folder_with_the_world_files(built):
@@ -77,6 +77,27 @@ def test_addon_zip_holds_both_addon_folders_and_no_specs(built):
     assert not [entry for entry in entries if "spec" in entry]
 
 
+def test_the_player_zip_has_no_recorder(built):
+    assert not [entry for entry in names(built[1]) if "Recorder" in entry]
+
+
+def test_the_recorder_zip_holds_only_its_own_folder_stamped_and_no_specs(built):
+    recorder = built[2]
+    entries = names(recorder)
+    for expected in ("WoWForeverAP_Recorder/WoWForeverAP_Recorder.toc", "WoWForeverAP_Recorder/Core.lua",
+                     "WoWForeverAP_Recorder/Store.lua", "WoWForeverAP_Recorder/Observe/Quests.lua"):
+        assert expected in entries
+    assert all(entry.startswith("WoWForeverAP_Recorder/") for entry in entries)
+    assert not [entry for entry in entries if "spec" in entry.lower() or entry.endswith(".py")]
+    toc = read(recorder, "WoWForeverAP_Recorder/WoWForeverAP_Recorder.toc").decode("utf-8").splitlines()
+    assert f"## Version: {VERSION}" in toc and "## Interface: 16001, 16002" in toc
+    assert "## SavedVariables: WoWForeverAP_RecorderDB" in toc
+    for entry in entries:
+        assert b"@version@" not in read(recorder, entry), entry
+    source = (build.ADDON_DIR / "WoWForeverAP_Recorder" / "WoWForeverAP_Recorder.toc").read_text(encoding="utf-8")
+    assert "@version@" in source  # the source keeps the placeholder
+
+
 def test_version_placeholder_is_replaced_in_both_tocs_and_nowhere_left(built):
     addon = built[1]
     for toc in ("WoWForeverAP/WoWForeverAP.toc", "WoWForeverAP_Inbox/WoWForeverAP_Inbox.toc"):
@@ -93,8 +114,11 @@ def test_the_source_tocs_keep_the_placeholder():
 
 
 def test_a_prerelease_keeps_its_suffix_in_the_names_and_tocs_but_not_in_world_version(tmp_path):
-    apworld, addon = build.build(tmp_path, "2.0.0-pr3")
+    apworld, addon, recorder = build.build(tmp_path, "2.0.0-pr3")
     assert addon.name == "WoWForeverAP-2.0.0-pr3.zip"
+    assert recorder.name == "WoWForeverAP_Recorder-2.0.0-pr3.zip"
+    assert "## Version: 2.0.0-pr3" in read(
+        recorder, "WoWForeverAP_Recorder/WoWForeverAP_Recorder.toc").decode("utf-8")
     assert "## Version: 2.0.0-pr3" in read(addon, "WoWForeverAP/WoWForeverAP.toc").decode("utf-8")
     assert json.loads(read(apworld, "wow_forever/archipelago.json"))["world_version"] == "2.0.0"
 
@@ -117,6 +141,7 @@ def test_main_uses_the_version_file_by_default(tmp_path, capsys):
     assert build.main(["--out", str(tmp_path)]) == 0
     version = build.read_version()
     assert (tmp_path / f"WoWForeverAP-{version}.zip").exists()
+    assert (tmp_path / f"WoWForeverAP_Recorder-{version}.zip").exists()
     assert "built" in capsys.readouterr().out
 
 

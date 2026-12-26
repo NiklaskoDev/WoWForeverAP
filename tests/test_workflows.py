@@ -151,7 +151,8 @@ def test_no_run_block_interpolates_an_expression():
 def test_publish_attaches_the_built_files_to_a_verified_or_newly_created_tag():
     run = "\n".join(step.get("run", "") for step in _load_release_workflow()["jobs"]["publish"]["steps"])
     for expected in ("gh release create", "--verify-tag", '--target "$SHA"', "gh api", "HTTP 404", "already exists",
-                     "release/wow_forever.apworld", "release/WoWForeverAP-$VERSION.zip", "release/SHA256SUMS"):
+                     "release/wow_forever.apworld", "release/WoWForeverAP-$VERSION.zip",
+                     "release/WoWForeverAP_Recorder-$VERSION.zip", "release/SHA256SUMS"):
         assert expected in run
 
 

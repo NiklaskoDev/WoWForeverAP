@@ -170,4 +170,5 @@ jobs:
           gh release create "$TAG" "${ARGS[@]}" \
             release/wow_forever.apworld \
             "release/WoWForeverAP-$VERSION.zip" \
+            "release/WoWForeverAP_Recorder-$VERSION.zip" \
             release/SHA256SUMS

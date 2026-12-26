@@ -21,5 +21,5 @@ python tools/release_check.py notes "$version"
 flags="--verify-tag --title $tag"
 [ "$prerelease" = "true" ] && flags="$flags --prerelease"
 if grep -q '[^[:space:]]' dist/notes.md; then flags="$flags --notes-file notes.md"; else flags="$flags --generate-notes"; fi
-echo "Would run: gh release create $tag $flags wow_forever.apworld WoWForeverAP-$version.zip SHA256SUMS"
+echo "Would run: gh release create $tag $flags wow_forever.apworld WoWForeverAP-$version.zip WoWForeverAP_Recorder-$version.zip SHA256SUMS"
 echo "Dry run finished; nothing was published."
