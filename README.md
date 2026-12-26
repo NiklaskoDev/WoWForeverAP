@@ -27,6 +27,9 @@ Binding for the whole project:
 - Client to game: the client writes only `Interface/AddOns/WoWForeverAP_Inbox/Inbox.lua`, which the
   game loads on the next player-initiated `/reload` or login. This is the same pattern as the TSM
   desktop app and WeakAuras Companion.
+- The optional Recorder addon only listens to game events and reads the same official in-game API. It writes
+  nothing but its own SavedVariables file `WoWForeverAP_RecorderDB`, which the game saves on `/reload` or
+  logout, and it never calls anything that acts, changes a setting or sends something (see "Data recorder").
 - Unlocks and restrictions are honor-system rules shown to the player. No in-game goods, gold or
   services are produced by the tool.
 
@@ -91,9 +94,23 @@ Client facts (D2):
   against Blizzard's 12.1.5 UI source. `GetProfessions` and `GetProfessionInfo` are confirmed in the live client (above);
   still unconfirmed there: `C_TradeSkillUI.GetProfessionInfoBySkillLineID` (profession fallback and localised
   profession names), `C_Map.GetMapInfo` (localised zone names), `C_QuestLog.GetTitleForQuestID`, `C_Map.GetMapLevels` and
-  `C_Map.GetBestMapForUnit` (capture mode), and the events `QUEST_TURNED_IN`, `PLAYER_LEVEL_UP`,
+  `C_Map.GetBestMapForUnit` (Recorder addon), and the events `QUEST_TURNED_IN`, `PLAYER_LEVEL_UP`,
   `SKILL_LINES_CHANGED`. A missing profession API shows one chat warning; if the client is Classic-style, the
   `Detect/*` files change (`GetSkillLineInfo` is not implemented: it does not exist in 12.x).
+- **Recorder addon (plan 027).** Checked against the Forever UI source of build 1.60.1.71619, unconfirmed in the
+  live game. Documented in the generated API documentation but not called by Blizzard's UI (the recorder guards
+  each and uses a fallback): `C_PvP.GetLevelUpBattlegrounds` (fallback: the level scan with `canEnter`),
+  `C_MerchantFrame.GetItemInfo(i).spellID` (fallback: the item's name and `C_Item.GetItemSpell`) and
+  `UnitCreatureID` (not used: the id is read from `UnitGUID`). Called by Blizzard's UI in a form the recorder
+  copies, and still unconfirmed on this client: `EJ_GetEncounterInfoByIndex(index, journalInstanceID)` (the
+  recorder accepts a row only when the 6th return equals the instance it asked for), `C_LFGList.GetActivityInfoTable`
+  and `GetAvailableActivities`, `C_QuestLine.RequestQuestLinesForMap` and `GetAvailableQuestLines`,
+  `C_Trainer.GetTrainerType` with `C_TooltipInfo.GetTrainerService`, `C_TradeSkillUI.GetFilteredRecipeIDs` and
+  `GetRecipeSourceText`, and the events `ENCOUNTER_START`, `ENCOUNTER_END`, `BOSS_KILL`, `QUESTLINE_UPDATE`,
+  `LFG_LIST_AVAILABILITY_UPDATE` and `FACTION_STANDING_CHANGED`. The TOC line `## Interface: 16001, 16002` (a
+  comma list, plan 027 D8) is unconfirmed: if the client ignores the second value the addon loads exactly like
+  `16001` and is only marked out of date after a client patch. Whether the saved-variable size limit is ever
+  reached (`SAVED_VARIABLES_TOO_LARGE`) is also unknown; the caps keep a file at about 2.5 MB, 6 MB at most.
 - **Economy warnings (plan 002).** Checked against the Gethe/wow-ui-source mirror (live branch, 12.x),
   unconfirmed for the Forever client: the event `PLAYER_INTERACTION_MANAGER_FRAME_SHOW` and
   `Enum.PlayerInteractionType` members `Auctioneer`, `MailInfo`, `TradePartner`, `GuildBanker` and
@@ -225,8 +242,9 @@ Provisional data files:
   (`tools/import_encounters.py`). Only one id has been seen live (3493, Hall of Thanes, which is not in the file).
   The difficulty choice is unconfirmed: rows with DifficultyID 0 or 1 are kept and the 198, 201 and 215 rows
   (Season of Discovery raid versions of Blackfathom Deeps, Gnomeregan and the Temple of Atal'Hakkar) are left
-  out. Rare and summoned bosses are left out too (`EXCLUDED` in the tool). Run `/wfap capture on` in those
-  dungeons and a classic one to confirm; the boss category stays off by default until then.
+  out. Rare and summoned bosses are left out too (`EXCLUDED` in the tool). Record those
+  dungeons and a classic one with the Recorder addon (`evidence_encounters.csv` has one row per difficulty) to
+  confirm; the boss category stays off by default until then.
 - `discoveries.csv`: 615 exploration areas taken from the ATT Forever exploration data (a mix of points harvested
   in the game and positions estimated from the WorldMapOverlay table); each area is on the zone map of its
   top-level parent area. Whether every one of them can be discovered by walking is unconfirmed.
@@ -250,10 +268,45 @@ Provisional data files:
   tier logic); Artisan trainers in Swamp of Sorrows and Feralas are not tied to zone items. Vendor recipes in the new
   zones outside `zones.csv` (Mount Hyjal, Riverglades, Shendralas) are left out.
 
-The dev capture mode (`/wfap capture on`, then `python tools/import_capture.py <WoW folder>`) logs zones
-and quests in the live client into review CSVs in `data_capture/`; it is the intended way to replace the
-provisional rows. Plan 001 step 16 (a manual live-client run: link, turn in a quest, `/reload`, check sent,
-inbox written, `/reload`, item shown) is also still open.
+The Recorder addon (below) and `python tools/import_capture.py <WoW folder>` are the intended way to confirm and
+replace the provisional rows: the importer writes review files in the shipped schemas, evidence files and a
+`compare_report.txt` into `data_capture/`. Plan 001 step 16 (a manual live-client run: link, turn in a quest,
+`/reload`, check sent, inbox written, `/reload`, item shown) is also still open.
+
+## Data recorder (optional addon)
+
+`WoWForeverAP_Recorder` is a separate addon for people who want to help confirm the game data. It works
+without WoWForeverAP and WoWForeverAP works without it; both can run side by side. It replaces the old
+`/wfap capture` command, which is gone (capture data already saved by it is still read by the importer).
+
+What it records, per client language and only the game's own data:
+- maps (names, parents, levels, entrances, the level of the mobs you meet, whether a zone is friendly or hostile
+  to your faction), quests (title, level, who offers and takes them, zones, quest lines, which quests you had
+  finished when one appeared), dungeon and raid journal, dungeon finder activities, battlegrounds, bosses you
+  fight with difficulty and group size, explored areas, professions with their trainers, vendors and recipe
+  sources, learned recipes, and reputations with the zones where you gain them;
+- the client build, and for each source whether it ran, was empty or the game did not offer the call.
+
+What it never records: character names, realm, guild, GUIDs of players, chat, gold, inventory, other players'
+names (a quest shared by a player has no giver) or anything the game hides from addons (secret values are
+skipped). It adds no command, window, sound or chat output, and it only reads: it does not select anything
+in the journal, expand a reputation header or change a filter. There is one request: after a zone change it asks
+for that zone's quest list with the same call the world map makes (at most once per 30 seconds, never for a
+continent or world map).
+
+Install: unzip `WoWForeverAP_Recorder-<version>.zip` into `_forever_/Interface/AddOns`, play, then log out or
+`/reload`. The recording is `WTF/Account/<account>/SavedVariables/WoWForeverAP_Recorder.lua` (2.5 MB typically,
+6 MB at most). Hand it over by sending that file, or run the importer yourself:
+
+```
+python tools/import_capture.py "D:\World of Warcraft\_forever_" --out data_capture
+```
+
+It writes review files in the shipped CSV schemas (`zones.csv`, `quests.csv`, `encounters.csv`, `discoveries.csv`,
+`instances.csv`, `professions.csv`, `recipes.csv`, `recipe_sources.csv`), `evidence_*.csv` with every recorded
+field, `sources.csv` and `compare_report.txt` (what the recording confirms, contradicts or adds against the
+shipped CSVs). Nothing is copied into the apworld automatically: check the rows, then copy them over. Only English
+(enUS) recordings fill name columns; other languages are kept in `name_local`. Details: `docs/plans/027-data-recorder-addon.md`.
 
 ## Development
 
@@ -266,7 +319,7 @@ python tools/gen_addon_data.py   # regenerate Generated.lua and the guide's item
 bash scripts/fetch_att.sh    # clone AllTheThings at the commit in tools/att_version.txt into .att/ (dev only)
 python tools/import_att.py   # regenerate quests.csv from it; the review report goes to data_capture/att_report.txt
 python tools/import_att.py --check   # exit 1 when quests.csv differs from what the import would write
-python tools/build.py        # dist/wow_forever.apworld and dist/WoWForeverAP-<version>.zip
+python tools/build.py        # dist/wow_forever.apworld, dist/WoWForeverAP-<version>.zip and dist/WoWForeverAP_Recorder-<version>.zip
 ```
 
 Python 3.12 is what CI uses; Archipelago supports 3.11 to 3.13.

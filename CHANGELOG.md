@@ -4,6 +4,12 @@ Versions follow `{major}.{minor}.{hotfix}[-prN]` — see `docs/ai/versioning.md`
 Sections per version: Added, Changed, Fixed, Removed, Security.
 
 ## [Unreleased]
+### Added
+- Data recorder (plan 027): the new optional addon `WoWForeverAP_Recorder` records the game data behind the CSVs (maps, mob levels, quests and quest lines, the dungeon journal, bosses with difficulty, explored areas, professions, trainers, vendors, recipes, reputations, battlegrounds and dungeon finder activities) into its own SavedVariables `WoWForeverAP_RecorderDB`, per client language, with caps and without character names, realm, guild, player GUIDs or secret values. It has no command, window or output and only reads the game; the one request it makes is the quest list of the player's zone (`C_QuestLine.RequestQuestLinesForMap`, at most one per 30 seconds). It ships as a third release file, `WoWForeverAP_Recorder-<version>.zip`.
+- `tools/import_capture.py` reads the recorder's file and the old capture data and writes review files in the shipped schemas for zones, quests, encounters, discoveries, instances, professions, recipes and recipe sources, `evidence_*.csv`, `sources.csv` and `compare_report.txt`; it still writes only into `--out`.
+
+### Removed
+- The developer command `/wfap capture on|off` and its help line and texts; the Recorder addon replaces it. Capture data already saved in `WoWForeverAP_DB` stays untouched and `tools/import_capture.py` still reads it.
 
 ## [0.5.0] - 2026-12-01
 ### Added
