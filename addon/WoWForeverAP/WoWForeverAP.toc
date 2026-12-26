@@ -30,7 +30,6 @@ Detect\Encounters.lua
 Detect\Discovery.lua
 Detect\Reputation.lua
 Detect\PvP.lua
-Detect\Capture.lua
 Rules\Economy.lua
 Rules\Warnings.lua
 Rules\Traps.lua
