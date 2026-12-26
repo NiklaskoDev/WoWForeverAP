@@ -285,7 +285,7 @@ No dependencies, `LoadOnDemand`, slash command or compartment entry (D6 a). The 
   - status is one of "ok", "empty", "missing", "error", or "partial" (`factionSides` only).
 - `Store.noteObservation(name, n, err)`:
   - `n > 0`: status "ok", `count + n`;
-  - `n == 0`: status "empty", only while there is no "ok";
+  - `n == 0`: status "empty", only while there is no "ok" and no "error" (an "error" stays until an "ok");
   - `err`: keeps the error text; the status becomes "error" only while there is no "ok".
   - A source with no entry means "not run yet".
 - `Store.noteMissing(name)`: status "missing" unless the source already has "ok".
@@ -392,7 +392,7 @@ No dependencies, `LoadOnDemand`, slash command or compartment entry (D6 a). The 
 - Requests (D9 a), `Quests.request()`:
   - triggers: `PLAYER_ENTERING_WORLD`, `ZONE_CHANGED_NEW_AREA`, `PLAYER_LEVEL_UP` and `QUESTLINE_UPDATE(true)`;
   - it calls `C_QuestLine.RequestQuestLinesForMap(currentMap)`;
-  - never when there is no current map, or when its type is Cosmic, World or Continent (the `ShouldMapTypeShowQuests` rule);
+  - never when there is no current map, when its type cannot be read, or when its type is Cosmic, World or Continent (the `ShouldMapTypeShowQuests` rule);
   - at most one request per `Quests.REQUEST_INTERVAL_S = 30`, measured with `GetTime()`;
   - a throttled trigger schedules one `C_Timer.After` for the remaining time, with at most one pending;
   - under D9 b, `Quests.request` does not exist.
@@ -649,7 +649,7 @@ Lua (`addon/spec/recorder_*_spec.lua`):
   - caps: the 3rd new key is dropped while an existing one updates; SET_LIMIT, MOB_LEVEL_LIMIT (70), LIST_LIMIT and RING_LIMIT hold; text is cut;
   - a string key is accepted only for trainerServices;
   - `Store.set` raises for a field unknown to that record's table (a quests field on a maps record);
-  - `noteObservation`: ok, then 0, then an error keeps "ok" and the error text; 0 alone gives "empty"; `noteMissing` gives "missing" but never replaces "ok";
+  - `noteObservation`: ok, then 0, then an error keeps "ok" and the error text; 0 alone gives "empty"; an error, then 0 keeps "error" and its text; `noteMissing` gives "missing" but never replaces "ok";
   - a handler that returns nil (it queued a job) writes no source entry, and the job's later `noteObservation` writes "ok";
   - `Store.FIELDS` equals the schema fixture.
 - **scheduler**:

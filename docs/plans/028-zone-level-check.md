@@ -1,6 +1,6 @@
 # 028 — Zone level check against the client's area levels, and Riverglades
 
-Status: draft
+Status: approved
 Type: feature
 Version impact: minor — one new zone item, new quest and discovery locations, three discovery locations renamed (same ids), new report sections in a dev tool. No schema or slot-data change. Default seeds change (re-pinned digests, as in plans 021 and 026). Pre-1.0, so the next release would be 0.6.0. No version bump or release without the programmer's word.
 
@@ -126,6 +126,8 @@ None in code. The addon shows Riverglades through the generated data: zone heade
 - Digests: re-pinned values (Step 9). The existing sweeps (`test_existing_character`, `test_outleveled_zones`, `test_goal_level`) pass unchanged; `LEVEL_ZONES` stays valid because Riverglades covers neither level 21 nor level 51.
 
 ## Decisions for the programmer
+Resolved (approved by the programmer on 2026-12-26, as recommended): D1 a, D2 a, D3 a, D4 b, D5 a, D6 a. Built after plan 027, in one pull request with it.
+
 - **D1 Change zone ranges because of the area levels?**
   - (a) No change. The check stays a report. Quests start below the level of the mobs, and plan 021 already set the minimums from quest levels on purpose. The high flags come from one or two corners (Alcaz Island 61, Dream Bough 60, The Dark Portal 63).
   - (b) Raise the minimum only. Rule: in zones with at least 8 levelled areas, outside the start zones, the minimum becomes area p10 − 2 when the shipped minimum is lower; the maximum is never changed. Result (10 zones): Darkshore 9-20, Redridge Mountains 14-25, Stonetalon Mountains 13-27, Alterac Mountains 28-44, Desolace 28-40, Badlands 34-45, Swamp of Sorrows 34-45, Dustwallow Marsh 34-45, Winterspring 53-60, Eastern Plaguelands 52-60. Searing Gorge, Moonglade and Deadwind Pass have too few levels and stay. The brackets stay covered for both factions.
