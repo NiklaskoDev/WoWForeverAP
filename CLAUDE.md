@@ -9,7 +9,7 @@ Guideline version: 1.4.1
 - Stack: Python, code compatible with 3.11–3.13 like Archipelago 0.6.8 (ruff target py311; CI runs 3.12) — apworld + AP client inside the Archipelago launcher; pinned Archipelago in `tools/ap_version.txt` · Lua 5.1 (WoW addon) · no database.
 - Commands: setup `bash scripts/setup_ap.sh` · test `pytest` and `bash scripts/ci.sh` · lint `ruff check .` and `luacheck addon` · build `python tools/build.py` → `dist/wow_forever.apworld`, `dist/WoWForeverAP-<version>.zip`
 - Version source of truth: `VERSION`
-- Layout: `apworld/wow_forever/` apworld (world + `client/` + `data/*.csv`) · `addon/WoWForeverAP/` main addon · `addon/WoWForeverAP_Inbox/` client-written data addon · `tools/` build/generators · `scripts/` setup/CI · `tests/` Python tests (run against a pinned Archipelago checkout in `.ap/`) · `addon/spec/` Lua tests · `docs/plans/` plans
+- Layout: `apworld/wow_forever/` apworld (world + `client/` + `data/*.csv`) · `addon/WoWForeverAP/` main addon · `addon/WoWForeverAP_Inbox/` client-written data addon · `addon/WoWForeverAP_Recorder/` optional data recorder addon · `tools/` build/generators · `scripts/` setup/CI · `tests/` Python tests (run against a pinned Archipelago checkout in `.ap/`) · `addon/spec/` Lua tests · `docs/plans/` plans
 
 ## 1. Workflow: plan → approve → code → test → review
 | Phase | Model | Effort | Agent | Output |
