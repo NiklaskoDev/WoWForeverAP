@@ -4,6 +4,8 @@ Versions follow `{major}.{minor}.{hotfix}[-prN]` — see `docs/ai/versioning.md`
 Sections per version: Added, Changed, Fixed, Removed, Security.
 
 ## [Unreleased]
+
+## [0.6.0] - 2026-12-27
 ### Added
 - Data recorder (plan 027): the new optional addon `WoWForeverAP_Recorder` records the game data behind the CSVs (maps, mob levels, quests and quest lines, the dungeon journal, bosses with difficulty, explored areas, professions, trainers, vendors, recipes, reputations, battlegrounds and dungeon finder activities) into its own SavedVariables `WoWForeverAP_RecorderDB`, per client language, with caps and without character names, realm, guild, player GUIDs or secret values. It has no command, window or output and only reads the game; the one request it makes is the quest list of the player's zone (`C_QuestLine.RequestQuestLinesForMap`, at most one per 30 seconds). It ships as a third release file, `WoWForeverAP_Recorder-<version>.zip`.
 - `tools/import_capture.py` reads the recorder's file and the old capture data and writes the review files in the shipped schemas (zones, quests, encounters, discoveries, instances, professions, recipes, recipe sources), the evidence files, `sources.csv` and `compare_report.txt`, only into `--out`. In `compare_report.txt` a value is "different" only when the recording contradicts the shipped one. The `origin` column of `sources.csv` is a number and the file name, never a path. Text that a spreadsheet would run as a formula gets a leading quote in the review and evidence files.
