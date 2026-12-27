@@ -1,8 +1,10 @@
 from pathlib import Path
 
 import pytest
-from worlds.wow_forever import data_loader
+from worlds.wow_forever import data_loader, ids
 from worlds.wow_forever.data_loader import DataError, load_game_data, parse_game_data, read_shipped_files
+from worlds.wow_forever.items import ITEM_NAME_TO_ID
+from worlds.wow_forever.locations import build_location_name_to_id
 
 QUEST_HEADER = "quest_id,name,zone_ui_map_id,req_level,faction,release,prereq_quest_ids,extra_zone_ids,name_suffix\n"
 
@@ -378,6 +380,45 @@ def test_shipped_category_files_load_and_every_foreign_key_resolves():
     for reputation in data.reputations:
         assert set(reputation.required_ui_map_ids) <= set(data.zones_by_id)
     assert all(encounter.instance_id in data.instances_by_id for encounter in data.encounters)
+
+
+RIVERGLADES = 2548
+RIVERGLADES_AREAS = {16685: "Twilight's Shroud", 16723: "Sunnyglade", 16724: "Farholde Keep", 16725: "Wheeler's Grange",
+                     16726: "Bolder'ok", 16727: "Powderfuse Port", 16729: "Terral's Watch", 16731: "Windstead",
+                     16734: "Elbrim's Farm", 16735: "Meadowsbrook", 16736: "Turner's Logging Camp",
+                     16737: "Bristle Hills", 16743: "Rog'mar", 17780: "Krol'dok Stronghold"}
+# D4 b of plan 028: areas more than 5 levels above their zone's maximum are not discoveries (their ids stay unused)
+DROPPED_DISCOVERIES = (72, 1111, 1113, 1316, 1444, 2079)
+
+
+def test_shipped_riverglades_is_a_both_faction_zone_of_levels_36_to_44():
+    zone = load_game_data().zones_by_id[RIVERGLADES]
+    assert (zone.name, zone.min_level, zone.max_level, zone.faction, zone.is_start, zone.release) == (
+        "Riverglades", 36, 44, "both", False, 1)
+    assert zone.item_name == "Zone: Riverglades"
+    assert ITEM_NAME_TO_ID["Zone: Riverglades"] == ids.item_id(ids.ItemCat.ZONE, RIVERGLADES)
+
+
+def test_shipped_riverglades_discoveries_are_exactly_its_fourteen_exploration_areas():
+    data = load_game_data()
+    found = {d.area_id: d.name for d in data.discoveries if d.ui_map_id == RIVERGLADES}
+    assert found == RIVERGLADES_AREAS
+    moved = data.discoveries_by_id[16737]
+    assert moved.location_name == "Discover Riverglades: Bristle Hills"
+    # the moved row keeps its location id: only the name changed from "Discover Burning Steppes: ..."
+    assert build_location_name_to_id(load_game_data())[moved.location_name] == ids.location_id(
+        ids.LocCat.AREA_DISCOVERY, 16737)
+
+
+def test_shipped_discoveries_dropped_for_their_level_stay_dropped():
+    assert not set(DROPPED_DISCOVERIES) & set(load_game_data().discoveries_by_id)
+
+
+def test_shipped_riverglades_has_quests_for_both_factions_and_recipe_sources():
+    data = load_game_data()
+    factions = {quest.faction for quest in data.quests if quest.zone_ui_map_id == RIVERGLADES}
+    assert factions == {"alliance", "horde", "both"}
+    assert any(source.ui_map_id == RIVERGLADES for source in data.recipe_sources)
 
 
 def test_shipped_raids_are_left_out_until_their_release_is_confirmed():

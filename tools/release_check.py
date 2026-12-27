@@ -49,7 +49,8 @@ def is_prerelease(version: str) -> bool:
 
 
 def expected_artifacts(dist: Path, version: str) -> list[Path]:
-    return [dist / f"{build.APWORLD_FOLDER}.apworld", dist / f"WoWForeverAP-{version}.zip"]
+    return [dist / f"{build.APWORLD_FOLDER}.apworld", dist / f"WoWForeverAP-{version}.zip",
+            dist / f"{build.RECORDER_FOLDER}-{version}.zip"]
 
 
 def _read_zip_text(path: Path, name: str) -> str:
@@ -67,12 +68,16 @@ def _check_apworld(apworld: Path, version: str) -> None:
         raise ReleaseError(f"{apworld.name} has world_version {manifest.get('world_version')}, expected {expected}")
 
 
-def _check_addon_zip(addon_zip: Path, version: str) -> None:
-    for folder in build.ADDON_FOLDERS:
+def _check_addon_zip(addon_zip: Path, version: str, folders: tuple[str, ...]) -> None:
+    for folder in folders:
         toc_name = f"{folder}/{folder}.toc"
         if f"## Version: {version}" not in _read_zip_text(addon_zip, toc_name).splitlines():
             raise ReleaseError(f"{addon_zip.name}: {toc_name} lacks the line '## Version: {version}'")
     with zipfile.ZipFile(addon_zip) as archive:
+        roots = {name.split("/", 1)[0] for name in archive.namelist()}
+        if roots != set(folders):
+            raise ReleaseError(f"{addon_zip.name}: holds the folders {', '.join(sorted(roots))}, "
+                               f"expected {', '.join(folders)}")
         for name in archive.namelist():
             if name.endswith(".toc") and build.VERSION_PLACEHOLDER in archive.read(name).decode("utf-8"):
                 raise ReleaseError(f"{addon_zip.name}: {name} still contains {build.VERSION_PLACEHOLDER}")
@@ -88,7 +93,8 @@ def verify_artifacts(dist: Path, version: str) -> list[Path]:
     if stray:
         raise ReleaseError(f"unexpected files in {dist}: {', '.join(stray)}")
     _check_apworld(expected[0], version)
-    _check_addon_zip(expected[1], version)
+    _check_addon_zip(expected[1], version, build.ADDON_FOLDERS)
+    _check_addon_zip(expected[2], version, (build.RECORDER_FOLDER,))
     return expected
 
 

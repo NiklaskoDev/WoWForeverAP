@@ -311,6 +311,7 @@ Each zone is one item, `Zone: <zone>`. Once it has arrived you may quest, kill f
 | Zone: Silithus | both factions | 55-60 |  |  | Launch |
 | Zone: Moonglade | both factions | 55-60 |  |  | Launch |
 | Zone: Deadwind Pass | both factions | 55-60 |  |  | Launch |
+| Zone: Riverglades | both factions | 36-44 |  |  | Launch |
 
 ### Professions
 

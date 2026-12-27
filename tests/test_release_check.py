@@ -59,9 +59,46 @@ def test_is_prerelease():
     assert release_check.is_prerelease("1.2.3-pr1")
 
 
-def test_verify_returns_apworld_then_addon_zip(built):
+def test_verify_returns_apworld_then_addon_zip_then_recorder_zip(built):
     paths = release_check.verify_artifacts(built, VERSION)
-    assert [path.name for path in paths] == ["wow_forever.apworld", f"WoWForeverAP-{VERSION}.zip"]
+    assert [path.name for path in paths] == ["wow_forever.apworld", f"WoWForeverAP-{VERSION}.zip",
+                                             f"WoWForeverAP_Recorder-{VERSION}.zip"]
+
+
+def test_verify_fails_when_the_recorder_zip_is_missing(dist):
+    (dist / f"WoWForeverAP_Recorder-{VERSION}.zip").unlink()
+    with pytest.raises(ReleaseError, match="WoWForeverAP_Recorder"):
+        release_check.verify_artifacts(dist, VERSION)
+
+
+def test_verify_fails_on_a_recorder_toc_without_the_version_line(dist):
+    def change(name, content):
+        if not name.endswith("WoWForeverAP_Recorder.toc"):
+            return content
+        return b"".join(line for line in content.splitlines(keepends=True) if not line.startswith(b"## Version"))
+
+    rewrite_zip(dist / f"WoWForeverAP_Recorder-{VERSION}.zip", change)
+    with pytest.raises(ReleaseError, match=r"WoWForeverAP_Recorder.toc lacks the line '## Version: 1.2.3'"):
+        release_check.verify_artifacts(dist, VERSION)
+
+
+def test_verify_fails_on_an_unstamped_recorder_toc(dist):
+    rewrite_zip(dist / f"WoWForeverAP_Recorder-{VERSION}.zip",
+                lambda name, content: content.replace(VERSION.encode(), build.VERSION_PLACEHOLDER.encode())
+                if name.endswith(".toc") else content)
+    with pytest.raises(ReleaseError, match="Version"):
+        release_check.verify_artifacts(dist, VERSION)
+
+
+def test_verify_fails_when_a_zip_holds_the_wrong_folders(dist):
+    """The recorder must not ride in the player zip (and the player addons not in the recorder zip)."""
+    with zipfile.ZipFile(dist / f"WoWForeverAP_Recorder-{VERSION}.zip") as archive:
+        extra = [(name, archive.read(name)) for name in archive.namelist()]
+    with zipfile.ZipFile(dist / f"WoWForeverAP-{VERSION}.zip") as archive:
+        player = [(name, archive.read(name)) for name in archive.namelist()]
+    build.write_zip(dist / f"WoWForeverAP-{VERSION}.zip", player + extra)
+    with pytest.raises(ReleaseError, match="holds the folders"):
+        release_check.verify_artifacts(dist, VERSION)
 
 
 def test_verify_fails_when_built_for_another_version(built):
@@ -124,7 +161,7 @@ def test_write_checksums_uses_the_sha256sum_format(built, tmp_path):
     expected = "".join(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n" for path in paths)
     assert out.read_text(encoding="utf-8") == expected
     names = [line.split("  ")[1] for line in expected.splitlines()]
-    assert names == ["wow_forever.apworld", f"WoWForeverAP-{VERSION}.zip"]
+    assert names == ["wow_forever.apworld", f"WoWForeverAP-{VERSION}.zip", f"WoWForeverAP_Recorder-{VERSION}.zip"]
 
 
 CHANGELOG = """# Changelog
@@ -191,7 +228,7 @@ def test_main_tag_mismatch_returns_one(tmp_path, monkeypatch, capsys):
 
 def test_main_verify_writes_checksums(dist, capsys):
     assert release_check.main(["verify", VERSION, "--dist", str(dist)]) == 0
-    assert (dist / "SHA256SUMS").read_text(encoding="utf-8").count("\n") == 2
+    assert (dist / "SHA256SUMS").read_text(encoding="utf-8").count("\n") == 3
     assert "verified" in capsys.readouterr().out
 
 

@@ -217,11 +217,6 @@ ns.locales.enUS = {
     TRACKER_PROFESSION_CAP = "Skill allowed up to %d",
     TRACKER_PROFESSION_LOCKED = "Locked: no tier received yet",
 
-    -- capture (developer tool)
-    CAPTURE_ON = "Capture is on: zones and turned-in quests are logged for the data review.",
-    CAPTURE_OFF = "Capture is off.",
-    CAPTURE_USAGE = "Use /wfap capture on or /wfap capture off.",
-
     -- help
     HELP_HEADER = "WoWForeverAP commands:",
     HELP_STATUS = "/wfap status - linked slot, items and checks",
@@ -234,5 +229,4 @@ ns.locales.enUS = {
     HELP_TRAPS = "/wfap traps - active traps and the time left",
     HELP_PANEL = "/wfap - open or close the window",
     HELP_OPTIONS = "/wfap options - open the addon options",
-    HELP_CAPTURE = "/wfap capture on|off - log zones and quests for the data review",
 }

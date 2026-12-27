@@ -1,6 +1,9 @@
 import csv
 
+import _recorder as recorder
+import _recorder_review as review
 import import_capture as tool
+from recorder_fixtures import shipped
 from worlds.wow_forever.client.lua_table import render
 from worlds.wow_forever.data_loader import read_shipped_files
 
@@ -42,25 +45,45 @@ CAPTURE = {
 }
 
 
-def test_review_files_use_the_shipped_schemas_and_hold_the_captured_rows(tmp_path, capsys):
+def test_review_files_use_the_shipped_schemas_and_hold_the_captured_rows_without_german_names(tmp_path, capsys):
     source = write_saved_variables(tmp_path / "SavedVariables" / "WoWForeverAP.lua", CAPTURE)
     out = tmp_path / "out"
     assert tool.main([str(source), "--out", str(out)]) == 0
     zones, quests = read_csv(out / "zones.csv"), read_csv(out / "quests.csv")
     assert zones[0] == shipped_header("zones.csv")
     assert quests[0] == shipped_header("quests.csv")
-    assert zones[1:] == [
-        ["1429", "Wald von Elwynn", "1", "10", "both", "0", "1"],
-        ["1519", "Sturmwind, Stadt", "", "", "both", "0", "1"],
-    ]
-    assert quests[1:] == [
-        ["99", 'Tricky, "quoted" title', "1519", "9", "horde", "1", "", "", ""],
-        ["783", "Eine Gefahr, die lauert", "1429", "4", "alliance", "1", "", "", ""],
-    ]
+    # the capture is German: an English name column stays empty, the German text is in the evidence files
+    assert zones[1:] == [["1429", "", "1", "10", "both", "0", "1"], ["1519", "", "", "", "both", "0", "1"]]
+    assert quests[1:] == [["99", "", "1519", "9", "horde", "1", "", "", ""],
+                          ["783", "", "1429", "4", "alliance", "1", "", "", ""]]
+    evidence = {line[0]: line[2] for line in read_csv(out / "evidence_zones.csv")[1:]}
+    assert evidence == {"1429": "deDE:Wald von Elwynn", "1519": "deDE:Sturmwind, Stadt"}
     assert "1.60.1 (70938)" in capsys.readouterr().out
 
 
+def test_an_english_capture_keeps_its_names_and_collapses_quotes_and_line_breaks(tmp_path):
+    english = {**CAPTURE, "locale": "enUS"}
+    source = write_saved_variables(tmp_path / "SavedVariables" / "WoWForeverAP.lua", english)
+    out = tmp_path / "out"
+    assert tool.main([str(source), "--out", str(out)]) == 0
+    assert read_csv(out / "zones.csv")[1:] == [
+        ["1429", "Wald von Elwynn", "1", "10", "both", "0", "1"],
+        ["1519", "Sturmwind, Stadt", "", "", "both", "0", "1"]]
+    assert read_csv(out / "quests.csv")[1:] == [
+        ["99", 'Tricky, "quoted" title', "1519", "9", "horde", "1", "", "", ""],
+        ["783", "Eine Gefahr, die lauert", "1429", "4", "alliance", "1", "", "", ""]]
+
+
+def test_a_capture_without_a_locale_gives_no_english_names(tmp_path):
+    capture = {"zones": {1429: {"name": "Elwynn Forest"}}, "quests": {}}
+    source = write_saved_variables(tmp_path / "WoWForeverAP.lua", capture)
+    assert tool.main([str(source), "--out", str(tmp_path / "out")]) == 0
+    assert read_csv(tmp_path / "out" / "zones.csv")[1][1] == ""
+    assert read_csv(tmp_path / "out" / "sources.csv")[1][1] == "unknown"
+
+
 EXTRA_CAPTURE = {
+    "locale": "enUS",
     "zones": {},
     "quests": {},
     "encounters": {
@@ -86,7 +109,7 @@ def test_encounter_and_area_review_files_hold_kills_and_explored_areas_only(tmp_
     assert discoveries[0] == shipped_header("discoveries.csv")
     assert encounters[1:] == [["1000", "Edwin Test", "36", "1"], ["1002", "Outside", "", "1"]]
     assert discoveries[1:] == [["18", "Crystal Lake", "1429", "1"], ["19", "", "1429", "1"]]
-    assert "2 boss kills and 2 areas" in capsys.readouterr().out
+    assert "2 boss kills, 2 areas" in capsys.readouterr().out
 
 
 def test_review_files_are_written_empty_for_a_capture_without_encounters_or_areas(tmp_path):
@@ -97,13 +120,29 @@ def test_review_files_are_written_empty_for_a_capture_without_encounters_or_area
     assert read_csv(out / "discoveries.csv") == [shipped_header("discoveries.csv")]
 
 
-def test_the_first_capture_that_names_an_encounter_or_area_wins():
+def merged_captures(tmp_path, *captures):
+    """The captures as the tool reads and merges them, in the order given."""
+    files = [write_saved_variables(tmp_path / f"{index}" / "WoWForeverAP.lua", {"locale": "enUS", **capture})
+             for index, capture in enumerate(captures)]
+    return recorder.merge(recorder.read_inputs(files))
+
+
+def test_the_first_capture_that_names_an_encounter_or_area_wins(tmp_path):
     first = {"encounters": {5: {"name": "First", "instanceId": 1, "success": True}},
              "areas": {6: {"name": "First", "uiMapId": 1}}}
     second = {"encounters": {5: {"name": "Second", "instanceId": 2, "success": True}},
               "areas": {6: {"name": "Second", "uiMapId": 2}}}
-    assert tool.merge_encounters([first, second])[5] == {"name": "First", "instance": 1}
-    assert tool.merge_areas([first, second])[6] == {"name": "First", "zone": 1}
+    merged = merged_captures(tmp_path, first, second)
+    assert (merged.table("encounters")[5]["name"], merged.table("encounters")[5]["instance"]) == ("First", 1)
+    assert merged.table("areas")[6]["name"] == "First"
+    assert merged.table("areas")[6]["maps"] == {1: True, 2: True}  # the maps an area was seen on add up
+
+
+def test_first_capture_names_a_zone(tmp_path):
+    first = {"zones": {1429: {"name": "First", "minLevel": 1, "maxLevel": 10}}, "quests": {}}
+    second = {"zones": {1429: {"name": "Second", "minLevel": 2, "maxLevel": 9}}, "quests": {}}
+    zone = merged_captures(tmp_path, first, second).table("maps")[1429]
+    assert (zone["name"], zone["min"], zone["max"]) == ("First", 1, 10)
 
 
 def test_a_wow_folder_is_searched_for_every_accounts_file_and_the_lowest_level_wins(tmp_path):
@@ -116,15 +155,8 @@ def test_a_wow_folder_is_searched_for_every_accounts_file_and_the_lowest_level_w
     assert read_csv(out / "quests.csv")[1][3] == "3"
 
 
-def test_first_capture_names_a_zone(tmp_path):
-    first = {"zones": {1429: {"name": "First", "minLevel": 1, "maxLevel": 10}}, "quests": {}}
-    second = {"zones": {1429: {"name": "Second", "minLevel": 2, "maxLevel": 9}}, "quests": {}}
-    merged = tool.merge_zones([first, second])
-    assert merged[1429] == {"name": "First", "min": 1, "max": 10}
-
-
 def test_warns_about_untitled_quests_and_names_that_would_collide(tmp_path, capsys):
-    capture = {"zones": {1429: {"name": "Elwynn Forest"}}, "quests": {
+    capture = {"locale": "enUS", "zones": {1429: {"name": "Elwynn Forest"}}, "quests": {
         10: {"title": "Same", "uiMapId": 1429, "level": 1},
         11: {"title": "Same", "uiMapId": 1429, "level": 1},
         12: {"uiMapId": 1429, "level": 1},
@@ -153,12 +185,13 @@ def test_fails_with_a_message_on_a_malformed_file(tmp_path, capsys):
     assert str(broken) in capsys.readouterr().err
 
 
-def test_a_faction_that_is_not_a_string_counts_as_unknown():
+def test_a_faction_that_is_not_a_string_counts_as_unknown(tmp_path):
     capture = {"quests": {
         1: {"title": "A", "faction": {"unexpected": "table"}},
         2: {"title": "B", "faction": 7},
         3: {"title": "C", "faction": "Horde"},
         4: {"title": "D"},
     }}
-    quests = tool.merge_quests([capture])
-    assert [quests[quest_id]["faction"] for quest_id in (1, 2, 3, 4)] == ["both", "both", "horde", "both"]
+    merged = merged_captures(tmp_path, capture)
+    rows = review.build_rows(merged, shipped())
+    assert [rows.quests[quest_id]["faction"] for quest_id in (1, 2, 3, 4)] == ["both", "both", "horde", "both"]

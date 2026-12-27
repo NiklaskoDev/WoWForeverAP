@@ -4,6 +4,8 @@
 
   dist/wow_forever.apworld            the apworld, root folder wow_forever/, world_version stamped
   dist/WoWForeverAP-<version>.zip     the WoWForeverAP and WoWForeverAP_Inbox addon folders, @version@ replaced
+  dist/WoWForeverAP_Recorder-<version>.zip
+                                      the optional WoWForeverAP_Recorder addon folder alone, @version@ replaced
 
 The version comes from the VERSION file unless --version is given. The sources are never modified: the
 version is stamped into the zip contents only. Zips are byte-for-byte reproducible.
@@ -21,6 +23,7 @@ from _apworld import APWORLD_DIR, ROOT
 VERSION_FILE = ROOT / "VERSION"
 ADDON_DIR = ROOT / "addon"
 ADDON_FOLDERS = ("WoWForeverAP", "WoWForeverAP_Inbox")
+RECORDER_FOLDER = "WoWForeverAP_Recorder"  # optional and standalone, so it ships in its own zip
 APWORLD_FOLDER = "wow_forever"
 MANIFEST_NAME = "archipelago.json"
 VERSION_PLACEHOLDER = "@version@"
@@ -83,9 +86,9 @@ def apworld_entries(version: str) -> list[Entry]:
     return entries
 
 
-def addon_entries(version: str) -> list[Entry]:
+def addon_entries(version: str, folders: tuple[str, ...] = ADDON_FOLDERS) -> list[Entry]:
     entries = []
-    for folder in ADDON_FOLDERS:
+    for folder in folders:
         for path in _source_files(ADDON_DIR / folder):
             content = path.read_bytes()
             if path.suffix == ".toc":
@@ -118,14 +121,16 @@ def ensure_generated_data_is_current() -> None:
 
 
 def build(out_dir: Path, version: str) -> list[Path]:
-    """Write the apworld and the addon zip into ``out_dir``; returns their paths."""
+    """Write the apworld, the addon zip and the recorder zip into ``out_dir``; returns their paths."""
     check_version(version)
     ensure_generated_data_is_current()
     apworld_path = out_dir / f"{APWORLD_FOLDER}.apworld"
     addon_path = out_dir / f"WoWForeverAP-{version}.zip"
     write_zip(apworld_path, apworld_entries(version))
+    recorder_path = out_dir / f"{RECORDER_FOLDER}-{version}.zip"
     write_zip(addon_path, addon_entries(version))
-    return [apworld_path, addon_path]
+    write_zip(recorder_path, addon_entries(version, (RECORDER_FOLDER,)))
+    return [apworld_path, addon_path, recorder_path]
 
 
 def main(argv: list[str] | None = None) -> int:

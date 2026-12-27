@@ -227,22 +227,11 @@ function handlers.options()
     end
 end
 
-function handlers.capture(argument)
-    local choice = argument:lower()
-    if (choice ~= "on" and choice ~= "off") or not ns.ready then
-        ns.Notify.say("CAPTURE_USAGE")
-        return
-    end
-    ns.Capture.setEnabled(ns.db, choice == "on")
-    ns.Notify.say(choice == "on" and "CAPTURE_ON" or "CAPTURE_OFF")
-end
-
 function handlers.help()
     ns.Notify.say("HELP_HEADER")
     local keys = {
         "HELP_PANEL", "HELP_STATUS", "HELP_START", "HELP_LINK", "HELP_UNLINK", "HELP_ITEMS", "HELP_RULES", "HELP_CARE",
-        "HELP_TRAPS",
-        "HELP_OPTIONS", "HELP_CAPTURE",
+        "HELP_TRAPS", "HELP_OPTIONS",
     }
     for _, key in ipairs(keys) do
         ns.Notify.print(ns.L[key])

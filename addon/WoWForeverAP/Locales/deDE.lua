@@ -217,11 +217,6 @@ ns.locales.deDE = {
     TRACKER_PROFESSION_CAP = "Fertigkeit erlaubt bis %d",
     TRACKER_PROFESSION_LOCKED = "Gesperrt: noch keine Stufe erhalten",
 
-    -- capture (developer tool)
-    CAPTURE_ON = "Capture ist an: Zonen und abgegebene Quests werden für die Datenprüfung protokolliert.",
-    CAPTURE_OFF = "Capture ist aus.",
-    CAPTURE_USAGE = "Nutze /wfap capture on oder /wfap capture off.",
-
     -- help
     HELP_HEADER = "WoWForeverAP-Befehle:",
     HELP_STATUS = "/wfap status - verknüpfter Slot, Gegenstände und Checks",
@@ -234,5 +229,4 @@ ns.locales.deDE = {
     HELP_TRAPS = "/wfap traps - aktive Fallen und die verbleibende Zeit",
     HELP_PANEL = "/wfap - Fenster öffnen oder schließen",
     HELP_OPTIONS = "/wfap options - Addon-Optionen öffnen",
-    HELP_CAPTURE = "/wfap capture on|off - Zonen und Quests für die Datenprüfung protokollieren",
 }

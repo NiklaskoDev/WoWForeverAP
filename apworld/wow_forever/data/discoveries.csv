@@ -7,6 +7,8 @@
 # ui_map_id: the zone map the area belongs to. An area listed on several maps is kept on the map of its top-level parent area
 #   (UiMapAssignment.1.60.1.70938.csv in the same folder); areas on maps that are not in zones.csv (cities, the Ironforge area
 #   shown on two zone maps) and the instance copy of Darkwhisper Gorge (16005) are left out. Cities and dungeon wings are not here.
+# Plan 028: the Riverglades rows and the zone of 16685, 16737 and 17780 from AreaTable/UiMapAssignment 1.60.1.71139 (top parent area 16591 = Riverglades).
+# Plan 028 (D4 b): dropped 72 The Dark Portal, 1111 Dream Bough, 1113 Oneiros, 1316 Razorfen Downs, 1444 The Sea of Cinders and 2079 Alcaz Island: AreaTable.ExplorationLevel more than 5 above the zone maximum, and discovery logic needs only the zone item. Their ids are not reused.
 area_id,name,ui_map_id,release
 9,Northshire Valley,1429,1
 18,Crystal Lake,1429,1
@@ -26,7 +28,6 @@ area_id,name,ui_map_id,release
 69,Lakeshire,1433,1
 70,Stonewatch,1433,1
 71,Stonewatch Falls,1433,1
-72,The Dark Portal,1419,1
 73,The Tainted Scar,1419,1
 74,Pool of Tears,1435,1
 75,Stonard,1435,1
@@ -402,8 +403,6 @@ area_id,name,ui_map_id,release
 1105,Feral Scar Vale,1444,1
 1106,Frayfeather Highlands,1444,1
 1108,The Forgotten Coast,1444,1
-1111,Dream Bough,1444,1
-1113,Oneiros,1444,1
 1114,Ruins of Ravenwind,1444,1
 1119,The Twin Colossals,1444,1
 1120,Sardor Isle,1444,1
@@ -428,7 +427,6 @@ area_id,name,ui_map_id,release
 1237,Valormok,1447,1
 1256,The Ruined Reaches,1447,1
 1277,The Talondeep Path,1442,1
-1316,Razorfen Downs,1413,1
 1336,Lost Rigger Cove,1446,1
 1357,Gallows' Corner,1416,1
 1437,Dreadmaul Hold,1419,1
@@ -437,7 +435,6 @@ area_id,name,ui_map_id,release
 1440,Serpent's Coil,1419,1
 1441,Altar of Storms,1419,1
 1442,Firewatch Ridge,1427,1
-1444,The Sea of Cinders,1427,1
 1457,Garrison Armory,1419,1
 1497,Undercity,1420,1
 1517,Uldaman,1418,1
@@ -506,7 +503,6 @@ area_id,name,ui_map_id,release
 1959,Dustfire Valley,1427,1
 1978,Misty Reed Post,1435,1
 1998,Talonbranch Glade ,1448,1
-2079,Alcaz Island,1445,1
 2097,Darkcloud Pinnacle,1441,1
 2198,Shadowbreak Ravine,1443,1
 2237,Whitereach Post,1441,1
@@ -612,8 +608,19 @@ area_id,name,ui_map_id,release
 16636,Falaath Village,2521,1
 16638,Valanaar,2521,1
 16663,Windfield Orchard,2521,1
-16685,Twilight's Shroud,1428,1
-16737,Bristle Hills,1428,1
+16685,Twilight's Shroud,2548,1
+16723,Sunnyglade,2548,1
+16724,Farholde Keep,2548,1
+16725,Wheeler's Grange,2548,1
+16726,Bolder'ok,2548,1
+16727,Powderfuse Port,2548,1
+16729,Terral's Watch,2548,1
+16731,Windstead,2548,1
+16734,Elbrim's Farm,2548,1
+16735,Meadowsbrook,2548,1
+16736,Turner's Logging Camp,2548,1
+16737,Bristle Hills,2548,1
+16743,Rog'mar,2548,1
 16833,Ruins of Ban'aethal,2521,1
 17045,Skywatcher Plateau,1412,1
 17674,West Pylon Watchtower,2521,1
@@ -622,4 +629,4 @@ area_id,name,ui_map_id,release
 17677,Overlook Standing Stones,2521,1
 17678,Thendal Standing Stones,2521,1
 17684,Fairweather Stables,2521,1
-17780,Krol'dok Stronghold,1418,1
+17780,Krol'dok Stronghold,2548,1

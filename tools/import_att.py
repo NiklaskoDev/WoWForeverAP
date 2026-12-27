@@ -5,8 +5,9 @@
 
 ATT (github.com/ATTWoWAddon/AllTheThings, MIT) is cloned at the commit in tools/att_version.txt. Its Lua is parsed as
 data by tools/att_lua.py, never executed. Every quest that is left out is listed with its reason in the review report
-(data_capture/att_report.txt), which also cross-checks zones.csv levels and the profession tiers against ATT. Neither
-check changes any CSV other than quests.csv. See docs/plans/005-att-quest-import.md for the rules.
+(data_capture/att_report.txt), which also cross-checks zones.csv levels, the zone of every discovery area (plan 028)
+and the profession tiers against ATT and the client's AreaTable. None of these checks changes any CSV other than
+quests.csv. See docs/plans/005-att-quest-import.md for the rules.
 """
 import argparse
 import csv
@@ -35,6 +36,7 @@ DEFAULT_REPORT = ROOT / "data_capture" / "att_report.txt"
 FIRST_RELEASE = 1
 MAX_LEVEL = 60
 MAX_NAME_LENGTH = 100
+AREA_TOP_STEPS = 10  # ParentAreaID chains are 2 or 3 deep in AreaTable; more than this means a loop
 LEVEL_TOLERANCE = 2  # a zone's min_level is only moved when it is more than this far from ATT's p10 quest level
 LEVEL_SAMPLE_MIN = 8  # zones with fewer ATT-levelled quests are left as they are
 LOW_QUANTILE = 0.10
@@ -101,6 +103,14 @@ class Exclusion:
     @property
     def category(self) -> str:
         return self.reason.split(":", 1)[0]
+
+
+@dataclass(frozen=True)
+class Area:
+    area_id: int
+    name: str
+    parent_id: int
+    level: int  # AreaTable.ExplorationLevel; 0 when the client has none
 
 
 @dataclass
@@ -573,6 +583,105 @@ def _zone_level_lines(rows: list[AttQuestRow], zones: Mapping[int, Any]) -> list
     return lines
 
 
+def _csv_rows(text: str, table: str, columns: tuple[str, ...]) -> list[dict[str, str]]:
+    reader = csv.DictReader(io.StringIO(text))
+    for column in columns:
+        if column not in (reader.fieldnames or ()):
+            raise AttImportError(f"{table}: no column {column}")
+    return list(reader)
+
+
+def _int_cell(value: str) -> int:
+    return int(value) if value.strip().lstrip("-").isdigit() else 0
+
+
+def load_area_table(text: str) -> dict[int, Area]:
+    """AreaTable: id -> Area. An empty ExplorationLevel counts as 0 (no level)."""
+    rows = _csv_rows(text, "AreaTable", ("ID", "AreaName_lang", "ParentAreaID", "ExplorationLevel"))
+    return {int(row["ID"]): Area(int(row["ID"]), row["AreaName_lang"], _int_cell(row["ParentAreaID"]),
+                                 _int_cell(row["ExplorationLevel"])) for row in rows}
+
+
+def load_area_maps(text: str) -> dict[int, frozenset[int]]:
+    """UiMapAssignment: AreaID -> the UiMapIDs it is placed on. Rows with AreaID 0 (whole-map rows) are skipped."""
+    maps: dict[int, set[int]] = defaultdict(set)
+    for row in _csv_rows(text, "UiMapAssignment", ("UiMapID", "AreaID")):
+        area_id = _int_cell(row["AreaID"])
+        if area_id:
+            maps[area_id].add(int(row["UiMapID"]))
+    return {area_id: frozenset(ui_maps) for area_id, ui_maps in maps.items()}
+
+
+def top_area(area_id: int, areas: Mapping[int, Area]) -> int:
+    """The top parent area: follows ParentAreaID until 0 or an id AreaTable does not know."""
+    for _ in range(AREA_TOP_STEPS):
+        area = areas.get(area_id)
+        if area is None or area.parent_id == 0:
+            return area_id
+        area_id = area.parent_id
+    raise AttImportError(f"AreaTable: the parent areas of {area_id} loop or are more than {AREA_TOP_STEPS} deep")
+
+
+def client_zones(area_id: int, areas: Mapping[int, Area], area_maps: Mapping[int, frozenset[int]],
+                 zone_ids: Iterable[int]) -> frozenset[int]:
+    """The zones.csv zones the client places the area's top parent area on."""
+    return area_maps.get(top_area(area_id, areas), frozenset()) & frozenset(zone_ids)
+
+
+def _outlier_text(found: list[tuple[str, int]], zone: Any) -> str:
+    low, high = zone.min_level - LEVEL_TOLERANCE, zone.max_level + LEVEL_TOLERANCE
+    return "; ".join(f"{name} {level}" for name, level in found if not low <= level <= high)
+
+
+def _area_level_lines(discoveries: Iterable[Any], zones: Mapping[int, Any], areas: Mapping[int, Area]) -> list[str]:
+    found: dict[int, list[tuple[str, int]]] = defaultdict(list)
+    for discovery in discoveries:
+        area = areas.get(discovery.area_id)
+        if area is not None and area.level > 0:
+            found[discovery.ui_map_id].append((area.name, area.level))
+    lines = ["zone                   zones.csv    n  area lvl (min / p10 / median / p90 / max)  flag      "
+             f"areas more than {LEVEL_TOLERANCE} outside the range (name level)"]
+    for zone_id, zone in zones.items():
+        named = found.get(zone_id, [])
+        head = f"{zone.name:<22} {f'{zone.min_level}-{zone.max_level}':<9}"
+        if not named:
+            lines.append(f"{head}  no area levels")
+            continue
+        levels = sorted(level for _, level in named)
+        low, high = nearest_rank(levels, LOW_QUANTILE), nearest_rank(levels, HIGH_QUANTILE)
+        if len(levels) < LEVEL_SAMPLE_MIN:
+            flag = "too few"
+        else:
+            flags = ["LOW"] if not zone.is_start and abs(zone.min_level - low) > LEVEL_TOLERANCE else []
+            flags += ["HIGH"] if high - zone.max_level > LEVEL_TOLERANCE else []
+            flag = "+".join(flags)
+        spread = f"{levels[0]:>3} / {low:>3} / {statistics.median(levels):>5g} / {high:>3} / {levels[-1]:>3}"
+        lines.append(f"{head} {len(levels):>4}  {spread:<41}  {flag:<8}  {_outlier_text(named, zone)}".rstrip())
+    return lines
+
+
+def _discovery_zone_lines(discoveries: Iterable[Any], zones: Mapping[int, Any], areas: Mapping[int, Area],
+                          area_maps: Mapping[int, frozenset[int]]) -> list[str]:
+    lines, flagged = [], 0
+    for discovery in discoveries:
+        label = f"{discovery.area_id} {discovery.name}"
+        if discovery.area_id not in areas:
+            lines.append(f"FLAG {label}: not in AreaTable")
+            flagged += 1
+            continue
+        client = client_zones(discovery.area_id, areas, area_maps, zones)
+        if discovery.ui_map_id in client:
+            continue
+        shipped = f"zones.csv {zones[discovery.ui_map_id].name}"
+        if client:
+            lines.append(f"FLAG {label}: {shipped}, client {', '.join(sorted(zones[zone].name for zone in client))}")
+            flagged += 1
+        else:
+            lines.append(f"{label}: {shipped}, client map not in zones.csv "
+                         f"(top area {top_area(discovery.area_id, areas)})")
+    return [*lines, f"{flagged} flagged"]
+
+
 def parse_skill_ranks(text: str) -> dict[str, dict[str, int]]:
     """Profession name -> rank name -> the lowest skill at which ATT lists the rank as learnable."""
     ranks: dict[str, dict[str, int]] = defaultdict(dict)
@@ -609,7 +718,8 @@ def _profession_lines(game_data: Any, skill_lines: set[int], ranks: Mapping[str,
 
 
 def build_report(result: ImportResult, game_data: Any, skill_lines: set[int], ranks: Mapping[str, Mapping[str, int]],
-                 raw_count: int) -> str:
+                 raw_count: int, areas: Mapping[int, Area] | None = None,
+                 area_maps: Mapping[int, frozenset[int]] | None = None) -> str:
     zones = game_data.zones_by_id
     lines = [f"ATT import report: commit {result.sha}, build {result.build}",
              f"{raw_count} quests read, {len(result.rows)} kept, {len(result.exclusions)} excluded.", "",
@@ -646,6 +756,19 @@ def build_report(result: ImportResult, game_data: Any, skill_lines: set[int], ra
     lines += ["  " + line for line in _profession_lines(game_data, skill_lines, ranks)]
     lines += ["  ATT has no character-level requirement for profession tiers and no material data: "
               "required_level and the material tables stay design values."]
+    if areas is None or area_maps is None:
+        level_lines = tree_lines = ["not read"]
+    else:
+        level_lines = _area_level_lines(game_data.discoveries, zones, areas)
+        tree_lines = _discovery_zone_lines(game_data.discoveries, zones, areas, area_maps)
+    lines += ["", "6. Zone levels against the client's area levels (AreaTable.ExplorationLevel of the discovery areas; "
+              f"LOW: not a start zone and min_level more than {LEVEL_TOLERANCE} from the p10 area level; "
+              f"HIGH: p90 area level more than {LEVEL_TOLERANCE} above max_level; fewer than {LEVEL_SAMPLE_MIN} "
+              "levelled areas: too few, not flagged; report only, zones.csv is never changed)"]
+    lines += ["  " + line for line in level_lines]
+    lines += ["", "7. Discovery zones against the client's area tree (UiMapAssignment of the area's top parent area; "
+              "FLAG: the zones.csv zone is not one of the client's zones for the area)"]
+    lines += ["  " + line for line in tree_lines]
     return "\n".join(lines) + "\n"
 
 
@@ -701,6 +824,12 @@ def _read_report_inputs(att_root: Path, build: str) -> tuple[set[int], dict[str,
     return skill_lines, ranks
 
 
+def _read_area_inputs(att_root: Path, build: str) -> tuple[dict[int, Area], dict[int, frozenset[int]]]:
+    wago = att_root / ".config" / ".wago"
+    return (load_area_table(_read(wago / f"AreaTable.{build}.csv")),
+            load_area_maps(_read(wago / f"UiMapAssignment.{build}.csv")))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--att-root", type=Path,
@@ -727,7 +856,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{args.out} matches the ATT import")
             return 0
         skill_lines, ranks = _read_report_inputs(att_root, result.build)
-        report = build_report(result, game_data, skill_lines, ranks, raw_count)
+        areas, area_maps = _read_area_inputs(att_root, result.build)
+        report = build_report(result, game_data, skill_lines, ranks, raw_count, areas, area_maps)
     except (AttImportError, data_loader.DataError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

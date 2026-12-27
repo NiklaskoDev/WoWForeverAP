@@ -5,8 +5,9 @@ local Linked = {}
 
 --- Returns ns, game, db, character. `locations` is a list of location ids the seed holds, `baselines` what the
 --- character had when it linked (nil: none), `extraSlot` more inbox slot fields (checked, options, ...).
-function Linked.new(locations, baselines, extraSlot)
-    local ns, game = Env.new()
+--- `existingGame` loads the addon into a game that is already set up.
+function Linked.new(locations, baselines, extraSlot, existingGame)
+    local ns, game = Env.new(nil, existingGame)
     local db = ns.DB.init(nil)
     ns.db, ns.ready = db, true
     local set = {}

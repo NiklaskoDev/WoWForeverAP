@@ -19,9 +19,9 @@ describe("Commands", function()
             local word, rest = ns.Commands.parse("  LINK   2  ")
             assert.equals("link", word)
             assert.equals("2", rest)
-            word, rest = ns.Commands.parse("capture on")
-            assert.equals("capture", word)
-            assert.equals("on", rest)
+            word, rest = ns.Commands.parse("care use")
+            assert.equals("care", word)
+            assert.equals("use", rest)
         end)
 
         it("accepts an empty or missing message", function()
@@ -139,9 +139,9 @@ describe("Commands", function()
             ns.Commands.run("frobnicate")
             ns.Commands.run("help")
             assert.equals(ns.L.HELP_HEADER, chat()[1])
-            assert.equals(ns.L.HELP_HEADER, chat()[13]) -- the header plus eleven command lines come first
+            assert.equals(ns.L.HELP_HEADER, chat()[12]) -- the header plus ten command lines come first
             local expected = { "HELP_PANEL", "HELP_STATUS", "HELP_START", "HELP_LINK", "HELP_UNLINK", "HELP_ITEMS",
-                               "HELP_RULES", "HELP_CARE", "HELP_TRAPS", "HELP_OPTIONS", "HELP_CAPTURE" }
+                               "HELP_RULES", "HELP_CARE", "HELP_TRAPS", "HELP_OPTIONS" }
             for index, key in ipairs(expected) do
                 assert.equals(ns.L[key], chat()[index + 1], key)
             end
@@ -328,22 +328,28 @@ describe("Commands", function()
             assert.equals(ns.L.ITEMS_EMPTY, chat()[2])
         end)
 
-        it("capture switches the developer logging on and off and explains bad input", function()
+        it("capture is gone (the Recorder addon replaced it): the help shows and nothing is logged", function()
             ns.Commands.run("capture on")
-            assert.is_true(ns.Capture.isEnabled(db))
-            assert.equals(ns.L.CAPTURE_ON, chat()[1])
-            ns.Commands.run("capture off")
-            assert.is_false(ns.Capture.isEnabled(db))
-            assert.equals(ns.L.CAPTURE_OFF, chat()[2])
-            ns.Commands.run("capture maybe")
-            assert.equals(ns.L.CAPTURE_USAGE, chat()[3])
+            assert.equals(ns.L.HELP_HEADER, chat()[1])
+            assert.is_nil(db.capture)
+            assert.is_nil(ns.Capture)
+            for _, key in ipairs({ "CAPTURE_ON", "CAPTURE_OFF", "CAPTURE_USAGE", "HELP_CAPTURE" }) do
+                assert.is_nil(ns.locales.enUS[key], key)
+                assert.is_nil(ns.locales.deDE[key], key)
+            end
+        end)
+
+        it("leaves capture data of an older version in the saved variable alone", function()
+            local old = { zones = { [1429] = { name = "Elwynn Forest" } } }
+            local kept = ns.DB.init({ schema = 1, capture = old })
+            assert.equals(old, kept.capture)
+            assert.is_nil(kept.capture.enabled)
         end)
 
         it("does nothing harmful before the addon is ready", function()
             ns.ready = false
             ns.Commands.run("status")
             ns.Commands.run("unlink")
-            ns.Commands.run("capture on")
             assert.is_nil(db.capture)
         end)
     end)
